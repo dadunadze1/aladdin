@@ -537,13 +537,85 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
  .g2{grid-template-columns:1fr}.at{margin-left:0;order:3;width:100%}.cat .ci{width:60px;height:60px}.cat .ci svg{width:46px;height:46px}.sh{flex-wrap:wrap}.ph:after{width:110px;height:110px}}
 .promo .pt h3,.promo .pt p{max-width:none!important}
 @media(prefers-reduced-motion:reduce){.stk,.rk,.fl,.br,.hrt{animation:none!important}}
+
+/* ===== v5: Arabian Nights (Aladdin tale) ===== */
+:root{--ink:#1b1f5e;--ink3:#2a2f8f;--gold:#f2b632;--gold2:#ffd36b;--goldtx:#3b2300;--rose:#c2185b;--teal:#1fb5a8;--sand:#fbf3e4;--line:#ecdcbc;--tx:#1f1d4a;--mut:#6d6585}
+body{color:var(--tx)}
+.bgfx{background:#fbf3e4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 8l5.5 7.5 9-1.8-1.8 9 7.5 5.3-7.5 5.3 1.8 9-9-1.8L28 48l-5.5-7.5-9 1.8 1.8-9L7.8 28l7.5-5.3-1.8-9 9 1.8z' fill='none' stroke='%23b8862b' stroke-opacity='.16' stroke-width='1.2'/%3E%3C/svg%3E")}
+.bgfx:before{background:#ffd36b}.bgfx:after{background:#9fe3db}.bgfx .blob.a{background:#f7b6cf}.bgfx .blob.b{background:#c9c2ff}
+.bgfx:before,.bgfx:after,.bgfx .blob{opacity:.28}
+.bgfx i{display:none}
+.hdr{background:rgba(251,243,228,.85)}
+.brand{color:var(--ink)}
+.nav a:hover,.nav a.on{background:#f3e3c2;color:var(--ink)}
+.sh h2:after{width:.5em;height:.5em;border-radius:0;background:#f2b632;clip-path:polygon(50% 0,61% 26%,85% 15%,74% 39%,100% 50%,74% 61%,85% 85%,61% 74%,50% 100%,39% 74%,15% 85%,26% 61%,0 50%,26% 39%,15% 15%,39% 26%)}
+
+/* hero: desert night */
+.hero{background:linear-gradient(180deg,#121548 0%,#1f2378 38%,#4b2a8c 68%,#a8326e 88%,#e0743c 100%);color:#fbf3e4;border:0;box-shadow:0 30px 60px -30px #1b1f5e88}
+.hero:before{background-image:radial-gradient(#ffffff55 1px,transparent 1.4px);background-size:34px 34px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+.hero-in{padding-bottom:150px}.p1 .b-gold{display:inline-flex!important}
+.sky{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:150px;display:block}
+.cl,.bl{display:none}
+.eyebrow{background:#ffffff14;border:1.5px solid #f2b63299;color:#ffd36b}
+.hero h1 em{background:none;color:#ffd36b;padding:0}
+.hero p{color:#e8e2ff}
+.stats{color:#cfc8f0}.stats b{color:#fff}
+.b-gold{background:linear-gradient(180deg,#ffd36b,#f2b632);color:#3b2300;border:0;box-shadow:0 8px 22px -8px #f2b632cc,inset 0 -3px 0 #d68f12}
+.b-gold:hover{transform:translateY(-2px);box-shadow:0 14px 28px -10px #f2b632,inset 0 -3px 0 #d68f12}
+.b-ghost{background:#ffffff10;border:1.5px solid #ffffff55;color:#fff}
+.b-ghost:hover{background:#ffffff22}
+.b-ink{background:var(--ink);border:0;color:#fff}
+.b-ink:hover{background:#2a2f8f}
+.carpet{animation:carpet 6s ease-in-out infinite;transform-origin:50% 70%}
+@keyframes carpet{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
+
+/* categories: palace arches */
+.cat{border:2px solid #e7cf9a;box-shadow:0 6px 18px -8px #8a5a0044;border-radius:70px 70px 18px 18px;padding-top:26px;background:#fffaf0}
+.cat:hover{transform:translateY(-4px);box-shadow:0 14px 26px -10px #8a5a0066;border-color:#f2b632}
+.cat.on{border-color:#c2185b;box-shadow:0 0 0 2px #c2185b}
+.cat .ci{border-radius:50%;box-shadow:inset 0 0 0 2px #e7cf9a}
+
+/* product cards */
+.pc{border:1.5px solid #ecdcbc;background:#fffdf8}
+.pc:hover{border-color:#f2b632}
+.tag{background:var(--ink)}.tag.sale{background:#c2185b}
+.pc .add{background:#f6e7c8}.pc .add:hover{background:var(--ink);color:#fff}
+.chip{border-color:#ecdcbc;background:#fffaf0}.chip.on{background:var(--ink);border-color:var(--ink)}
+.sel{background-color:#fffaf0;border-color:#ecdcbc}
+.ab{border-color:#ecdcbc;background:#fffaf0}
+
+/* promos */
+.promo{border:0;box-shadow:0 24px 48px -26px #1b1f5e99;color:#fff}
+.promo:hover{transform:translateY(-4px);box-shadow:0 30px 56px -26px #1b1f5ecc}
+.promo:before{content:"";position:absolute;inset:12px;border:1.5px solid #f2b63288;border-radius:22px;pointer-events:none;z-index:0}
+.promo h3,.promo p{color:#fff}
+.promo .lbl{background:#ffffff1a;border:1px solid #f2b632aa;color:#ffd36b}
+.p1{background:radial-gradient(80% 100% at 100% 0,#c2185b,transparent 60%),#3a1458}
+.p2{background:radial-gradient(80% 100% at 0 100%,#1fb5a8,transparent 60%),#16566b}
+.p2 .b-ink{background:#fbf3e4;color:#16566b}
+.promo .pat{display:none}
+.stk{transform-origin:150px 110px;animation:wob 8s ease-in-out infinite}
+
+/* page headers + footer */
+.ph{background:linear-gradient(180deg,#151a52,#2a2380 60%,#7a2c86);color:#fbf3e4;border:0;box-shadow:0 24px 48px -28px #1b1f5e99;padding-bottom:120px}
+.ph:after{display:none}.ph p{color:#e8e2ff}
+#pgContact .ph{background:linear-gradient(180deg,#0f3b52,#16566b 60%,#1fb5a8)}
+.ph .sky{height:110px}
+.ft{background:#15184a;overflow:visible;margin-top:190px}
+.ftsky{top:-149px;bottom:auto;height:150px}
+.ft .ftsky path:first-child{fill:#2a2f8f}.ft .ftsky path:nth-child(2){fill:#15184a}
+.box{background:#fffdf8;border-color:#ecdcbc}
+.trust{border-color:#ecdcbc;background:#fffdf8}.trust div+div{border-color:#ecdcbc}
+@media(max-width:860px){.hero-in{padding-bottom:110px}.sky{height:110px}}
+@media(max-width:640px){.sky{height:80px}.hero-in{padding-bottom:84px}.ph{padding-bottom:90px}.ph .sky{height:70px}.promo{padding:26px 24px 200px}}
+@media(prefers-reduced-motion:reduce){.carpet{animation:none!important}}
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#e9b949"/><stop offset="1" stop-color="#b9821b"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#f2b632"/><stop offset="1" stop-color="#d68f12"/></linearGradient>
     <linearGradient id="goldl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#e9b949"/></linearGradient>
     <symbol id="lamp" viewBox="0 0 64 64"><path d="M8 40c9 0 11-7 20-7h12c5 0 8-4 10-8-1 8-5 13-12 15H24c-5 0-11 1-16 0z" fill="url(#gold)"/><path d="M26 33c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="url(#gold)" stroke-width="3"/><circle cx="33" cy="23.5" r="2.4" fill="url(#gold)"/><path d="M24 41h18l-3 5H27z" fill="#c8901f"/><circle cx="52" cy="14" r="1.8" fill="#e9b949"/><circle cx="57" cy="20" r="1.1" fill="#e9b949"/></symbol>
   </defs>
@@ -571,6 +643,11 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
   <section class="hero" aria-label="მთავარი">
     <div class="stars" id="stars"></div><div class="aur"></div>
     <div class="hfx" aria-hidden="true">
+      <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">
+<path fill="#3b2c8f" d="M0 200V140h60v-30h20c0-20 20-30 30-46 10 16 30 26 30 46h20v20h100v-30c0-20 30-34 40-60 10 26 40 40 40 60v30h80v-40h10v-20h10v20h10v60h110v-30c0-20 30-32 40-54 10 22 40 34 40 54v30h120v-40h20v-50h10v-20h10v20h10v50h20v30h90v-35c0-20 25-33 35-53 10 20 35 33 35 53v35h90v-20h120v80z"/>
+<path fill="#15184a" d="M0 200v-30h120v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h160v-10h20v-40h8v-16h8v16h8v40h136v-15c0-20 35-35 50-63 15 28 50 43 50 63v15h240v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h120v-40h8v-16h8v16h8v40h136v30z"/>
+<g fill="#ffcf5a"><rect x="560" y="176" width="8" height="12" rx="4"/><rect x="586" y="176" width="8" height="12" rx="4"/><rect x="142" y="178" width="6" height="10" rx="3"/><rect x="884" y="178" width="6" height="10" rx="3"/><rect x="368" y="170" width="5" height="9" rx="2.5"/></g>
+</svg>
       <span class="cl c1"></span><span class="cl c2"></span><span class="cl c3"></span>
       <svg class="bl b1" viewBox="0 0 40 60"><ellipse cx="20" cy="20" rx="16" ry="19" fill="#ff8fb1"/><path d="M12 12q2-6 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M20 39l-3 4h6z" fill="#ff8fb1"/><path d="M20 43c-4 6 4 10 0 16" fill="none" stroke="#2a2650" stroke-width="1.4"/></svg>
       <svg class="bl b2" viewBox="0 0 40 60"><ellipse cx="20" cy="20" rx="16" ry="19" fill="#6cc4ff" stroke="#2a2650" stroke-width="2.2"/><path d="M12 12q2-6 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M20 39l-3 4h6z" fill="#6cc4ff"/><path d="M20 43c-4 6 4 10 0 16" fill="none" stroke="#2a2650" stroke-width="1.4"/></svg>
@@ -579,7 +656,7 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
     </div>
     <div class="hero-in wrap">
       <div>
-        <span class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>ახალი კოლექცია · ზამთარი 2026</span>
+        <span class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>ათასერთი ღამის ჯადოსნური კოლექცია</span>
         <h1>ყოველი სათამაშო —<br><em>პატარა სასწაული</em></h1>
         <p>შერჩეული სათამაშოები, რომლებიც ავითარებს ფანტაზიას. უსაფრთხო მასალები, სწრაფი მიწოდება და სიურპრიზი ყოველ შეკვეთაში.</p>
         <div class="ctas">
@@ -590,28 +667,27 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
       </div>
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 400 400">
-          <circle cx="210" cy="215" r="150" fill="#ffd66b"/>
-          <circle cx="210" cy="215" r="150" fill="none" stroke="#2a2650" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".35"/>
-          <path class="smoke" d="M286 206c26-26 18-60-10-70-30-10-28-46 0-56 22-8 44 8 38 30-5 16-26 16-28 2" fill="none" stroke="#2a2650" stroke-width="4" stroke-linecap="round"/>
-          <g class="lamp-g" stroke="#2a2650" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-            <ellipse cx="200" cy="318" rx="92" ry="9" fill="#2a2650" opacity=".14" stroke="none"/>
-            <path d="M286 206c-4 16-12 26-28 34" fill="none" stroke-width="10"/>
-            <path d="M286 206c-4 16-12 26-28 34" fill="none" stroke="#ffb020" stroke-width="4"/>
-            <path d="M74 262c34 8 48-28 92-28h60c22 0 32-10 40-22-2 36-22 60-58 68h-98c-20 0-28-8-36-18z" fill="#ffb020"/>
-            <path d="M152 234c0-22 18-38 44-38s44 16 44 38z" fill="#ffc94d"/>
-            <circle cx="196" cy="186" r="10" fill="#ff8fab"/>
-            <path d="M158 280h76l-10 20h-56z" fill="#ff9f5a"/>
-            <rect x="140" y="298" width="112" height="16" rx="8" fill="#ffc94d"/>
-            <path d="M80 254c-26-6-38 12-32 28 4 10 16 14 26 6" fill="none"/>
-            <path d="M170 220h52" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>
+          <defs><mask id="moonm"><rect width="400" height="400" fill="#fff"/><circle cx="330" cy="70" r="54" fill="#000"/></mask></defs>
+          <circle cx="300" cy="96" r="62" fill="#ffe7a3" mask="url(#moonm)"/>
+          <g fill="#ffe7a3">
+            <path class="spark" d="M90 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+            <path class="spark" style="animation-delay:1s" d="M190 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+            <path class="spark" style="animation-delay:1.8s" d="M360 200l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+            <circle class="spark" style="animation-delay:.5s" cx="140" cy="130" r="2.5"/><circle class="spark" style="animation-delay:1.4s" cx="230" cy="100" r="2"/>
           </g>
-          <g stroke="#2a2650" stroke-width="3" stroke-linejoin="round">
-            <path class="spark" d="M318 84l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#fff"/>
-            <path class="spark" style="animation-delay:.9s" d="M84 118l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ff8fab"/>
-            <path class="spark" style="animation-delay:1.7s" d="M352 226l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z" fill="#5cc8b8"/>
+          <path d="M30 300c40-10 60 30 110 10" fill="none" stroke="#ffe7a3" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
+          <g class="carpet">
+            <path d="M70 258c40-16 80 14 130-2s96-16 140 4l-26 52c-40-18-86-12-130 4s-90 0-136-6z" fill="#c2185b"/>
+            <path d="M84 266c36-12 74 12 118-2s86-14 124 4l-18 36c-36-14-78-8-118 6s-80 2-122-4z" fill="none" stroke="#f2b632" stroke-width="4"/>
+            <path d="M120 290l10-10 10 10-10 10zM180 282l10-10 10 10-10 10zM240 276l10-10 10 10-10 10z" fill="#1fb5a8"/>
+            <g stroke="#f2b632" stroke-width="3" stroke-linecap="round"><path d="M70 258l-12 6M48 306l-12 4M340 260l12 2M314 312l10 8"/></g>
+            <g fill="#f2b632"><circle cx="56" cy="265" r="4"/><circle cx="34" cy="311" r="4"/><circle cx="354" cy="262" r="4"/><circle cx="326" cy="322" r="4"/></g>
+            <g transform="translate(150 196) scale(1.35)"><path d="M0 26c14 4 20-12 38-12h26c10 0 15-5 19-10-1 16-10 27-26 30H18C9 34 5 31 0 26z" fill="#f2b632"/>
+<path d="M33 14c0-10 8-17 19-17s19 7 19 17z" fill="#ffd36b"/><circle cx="52" cy="-6" r="4.5" fill="#c2185b"/>
+<path d="M36 34h32l-4 8H40z" fill="#d68f12"/><rect x="31" y="41" width="42" height="7" rx="3.5" fill="#f2b632"/>
+<path d="M3 23c-10-3-15 5-12 11 2 4 7 5 11 2" fill="none" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/></g>
+            <path class="smoke" d="M268 196c22-22 10-50-14-56-22-6-22-32 0-38" fill="none" stroke="#ffe7a3" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
           </g>
-          <path d="M60 330c14-10 24 10 38 0s24 10 38 0" fill="none" stroke="#8c6cf2" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="340" cy="320" r="10" fill="#6aa8ff" stroke="#2a2650" stroke-width="3"/>
         </svg>
       </div>
     </div>
@@ -637,50 +713,43 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
     <!-- PROMOS -->
     <section class="sec rv promos" aria-label="შეთავაზებები">
       <a class="promo p1" href="#sale">
-        <svg class="pat" aria-hidden="true"><defs><pattern id="dt1" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#fff" opacity=".35"/></pattern></defs><rect width="100%" height="100%" fill="url(#dt1)"/></svg>
         <div class="pt">
-          <span class="lbl">ზამთრის აქცია</span>
-          <h3>ნახევარ ფასად<br>მთელი თვე</h3>
-          <p>შერჩეულ სათამაშოებზე, სანამ მარაგი იწურება.</p>
-          <span class="b b-ink">ნახე აქციები →</span>
+          <span class="lbl">ბაზრობის დღეები</span>
+          <h3>ჯადოსნური ფასები<br>ბაზრობაზე</h3>
+          <p>შერჩეულ სათამაშოებზე ნახევარ ფასად, სანამ მარაგი იწურება.</p>
+          <span class="b b-gold">ნახე აქციები →</span>
         </div>
         <svg class="pa" viewBox="0 0 260 260" aria-hidden="true">
-          <g stroke="#2a2650" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-            <g class="stk"><circle cx="160" cy="110" r="74" fill="#ffd66b"/><circle cx="160" cy="110" r="62" fill="none" stroke-dasharray="3 9"/>
-              <text x="160" y="128" text-anchor="middle" font-family="Noto Sans Georgian,sans-serif" font-weight="800" font-size="40" fill="#2a2650" stroke="none">-50%</text></g>
-            <g class="rk"><path d="M62 120c22 16 28 52 16 84H46C34 172 40 136 62 120z" fill="#fff"/><circle cx="62" cy="160" r="11" fill="#6aa8ff"/>
-              <path d="M46 196l-18 20 20-4zM78 196l18 20-20-4z" fill="#8c6cf2"/><path class="fl" d="M50 206h24l-12 30z" fill="#ffb020"/><path d="M47 182h30" fill="none"/></g>
-            <path d="M190 214c10-8 18 8 28 0s18 8 28 0" fill="none" stroke="#fff" stroke-width="5"/>
-            <path d="M20 40l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#fff"/>
+          <g class="stk">
+            <rect x="80" y="40" width="140" height="140" rx="14" fill="#f2b632"/>
+            <rect x="80" y="40" width="140" height="140" rx="14" fill="#f2b632" transform="rotate(45 150 110)"/>
+            <circle cx="150" cy="110" r="62" fill="#5a1550"/>
+            <circle cx="150" cy="110" r="54" fill="none" stroke="#f2b632" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+            <text x="150" y="124" text-anchor="middle" font-family="Noto Sans Georgian,sans-serif" font-weight="800" font-size="40" fill="#ffe7a3">-50%</text>
           </g>
+          <g fill="#f2b632" stroke="#a86a00" stroke-width="2"><ellipse cx="54" cy="214" rx="22" ry="8"/><ellipse cx="54" cy="204" rx="22" ry="8"/><ellipse cx="54" cy="194" rx="22" ry="8"/><ellipse cx="92" cy="222" rx="18" ry="7"/><ellipse cx="92" cy="213" rx="18" ry="7"/></g>
+          <path d="M30 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe7a3"/>
         </svg>
       </a>
       <a class="promo p2" href="#shop" data-cat="d6">
-        <svg class="pat" aria-hidden="true"><defs><pattern id="dt2" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M4 13h6M7 10v6" stroke="#2a2650" stroke-width="1.6" stroke-linecap="round" opacity=".18"/></pattern></defs><rect width="100%" height="100%" fill="url(#dt2)"/></svg>
         <div class="pt">
           <span class="lbl">საჩუქრები</span>
-          <h3>ჩახუტება,<br>რომელიც ახსოვს</h3>
-          <p>რბილი სათამაშოები ყველა ასაკისთვის.</p>
+          <h3>საჩუქარი,<br>რომელიც მიფრინავს</h3>
+          <p>რბილი სათამაშოები და ნაკრებები ყველა ასაკისთვის.</p>
           <span class="b b-ink">აირჩიე საჩუქარი →</span>
         </div>
         <svg class="pa" viewBox="0 0 260 260" aria-hidden="true">
-          <g stroke="#2a2650" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-            <circle cx="150" cy="128" r="92" fill="#fff6e0"/>
-            <g class="br">
-              <circle cx="104" cy="70" r="20" fill="#e3a26f"/><circle cx="196" cy="70" r="20" fill="#e3a26f"/><circle cx="104" cy="70" r="9" fill="#f7cfa8"/><circle cx="196" cy="70" r="9" fill="#f7cfa8"/>
-              <ellipse cx="150" cy="186" rx="56" ry="50" fill="#e3a26f"/>
-              <circle cx="150" cy="104" r="50" fill="#e3a26f"/>
-              <ellipse cx="150" cy="122" rx="20" ry="15" fill="#f7cfa8"/>
-              <ellipse cx="150" cy="114" rx="7" ry="5" fill="#2a2650"/>
-              <path d="M143 128q7 6 14 0" fill="none"/>
-              <path d="M126 96q5-5 10 0M164 96q5-5 10 0" fill="none"/>
-              <circle cx="120" cy="116" r="6" fill="#ff8fab" stroke="none" opacity=".8"/><circle cx="180" cy="116" r="6" fill="#ff8fab" stroke="none" opacity=".8"/>
-              <rect x="118" y="168" width="64" height="50" rx="6" fill="#8c6cf2"/><rect x="142" y="168" width="16" height="50" fill="#ffd66b"/>
-              <path d="M150 168c-10-18-30-18-26-4 3 8 18 6 26 4zM150 168c10-18 30-18 26-4-3 8-18 6-26 4z" fill="#ffd66b"/>
-              <path d="M110 176c-10 4-12 18-2 22M190 176c10 4 12 18 2 22" fill="#e3a26f"/>
-            </g>
-            <path class="hrt" d="M222 46c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z" fill="#ff6b8b"/>
-            <path class="hrt" style="animation-delay:-1.2s" d="M40 150c-4-6-13-1-9 6l9 7 9-7c4-7-5-12-9-6z" fill="#ff8fab"/>
+          <g class="carpet">
+            <rect x="96" y="72" width="76" height="66" rx="8" fill="#6a2c91"/><rect x="126" y="72" width="16" height="66" fill="#f2b632"/>
+            <rect x="88" y="60" width="92" height="20" rx="6" fill="#7e3aa8"/><rect x="126" y="60" width="16" height="20" fill="#f2b632"/>
+            <path d="M134 60c-12-22-38-22-34-6 3 10 22 8 34 6zM134 60c12-22 38-22 34-6-3 10-22 8-34 6z" fill="#f2b632"/>
+            <path d="M24 150c28-12 56 10 92-2s70-12 104 4l-18 38c-30-14-64-8-96 4s-62 0-96-6z" fill="#c2185b"/>
+            <path d="M36 156c26-9 52 9 84-1s64-10 92 3l-12 26c-26-10-58-6-88 5s-58 1-86-4z" fill="none" stroke="#f2b632" stroke-width="3"/>
+            <g fill="#f2b632"><circle cx="16" cy="154" r="4"/><circle cx="4" cy="196" r="4"/><circle cx="232" cy="154" r="4"/><circle cx="210" cy="200" r="4"/></g>
+          </g>
+          <g fill="#fff">
+            <path class="hrt" d="M214 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+            <path class="hrt" style="animation-delay:-1.4s" d="M40 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
           </g>
         </svg>
       </a>
@@ -710,7 +779,11 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
 <!-- SALE PAGE -->
 <div id="pgSale" class="page wrap" hidden>
   <a class="back" href="#top">‹ მთავარი</a>
-  <div class="ph"><span class="conf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><h1>აქციები ✨</h1><p>ყველა ფასდაკლებული სათამაშო ერთ ადგილას — სანამ მარაგი იწურება.</p></div>
+  <div class="ph"><svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">
+<path fill="#3b2c8f" d="M0 200V140h60v-30h20c0-20 20-30 30-46 10 16 30 26 30 46h20v20h100v-30c0-20 30-34 40-60 10 26 40 40 40 60v30h80v-40h10v-20h10v20h10v60h110v-30c0-20 30-32 40-54 10 22 40 34 40 54v30h120v-40h20v-50h10v-20h10v20h10v50h20v30h90v-35c0-20 25-33 35-53 10 20 35 33 35 53v35h90v-20h120v80z"/>
+<path fill="#15184a" d="M0 200v-30h120v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h160v-10h20v-40h8v-16h8v16h8v40h136v-15c0-20 35-35 50-63 15 28 50 43 50 63v15h240v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h120v-40h8v-16h8v16h8v40h136v30z"/>
+<g fill="#ffcf5a"><rect x="560" y="176" width="8" height="12" rx="4"/><rect x="586" y="176" width="8" height="12" rx="4"/><rect x="142" y="178" width="6" height="10" rx="3"/><rect x="884" y="178" width="6" height="10" rx="3"/><rect x="368" y="170" width="5" height="9" rx="2.5"/></g>
+</svg><h1>აქციები</h1><p>ყველა ფასდაკლებული სათამაშო ერთ ადგილას — სანამ მარაგი იწურება.</p></div>
   <div class="bar" style="margin-top:24px"><span id="saleN" style="flex:1;color:var(--mut)"></span><select class="sel" id="saleSort"><option value="ds">ყველაზე დიდი ფასდაკლება</option><option value="pa">ფასი ↑</option><option value="pd">ფასი ↓</option></select></div>
   <div class="grid" id="saleG"></div>
 </div>
@@ -718,7 +791,11 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
 <!-- CONTACT PAGE -->
 <div id="pgContact" class="page wrap" hidden>
   <a class="back" href="#top">‹ მთავარი</a>
-  <div class="ph"><h1>კონტაქტი</h1><p>გვიკითხე ნებისმიერი რამ — სიამოვნებით დაგეხმარებით სწორი სათამაშოს არჩევაში.</p></div>
+  <div class="ph"><svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">
+<path fill="#3b2c8f" d="M0 200V140h60v-30h20c0-20 20-30 30-46 10 16 30 26 30 46h20v20h100v-30c0-20 30-34 40-60 10 26 40 40 40 60v30h80v-40h10v-20h10v20h10v60h110v-30c0-20 30-32 40-54 10 22 40 34 40 54v30h120v-40h20v-50h10v-20h10v20h10v50h20v30h90v-35c0-20 25-33 35-53 10 20 35 33 35 53v35h90v-20h120v80z"/>
+<path fill="#15184a" d="M0 200v-30h120v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h160v-10h20v-40h8v-16h8v16h8v40h136v-15c0-20 35-35 50-63 15 28 50 43 50 63v15h240v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h120v-40h8v-16h8v16h8v40h136v30z"/>
+<g fill="#ffcf5a"><rect x="560" y="176" width="8" height="12" rx="4"/><rect x="586" y="176" width="8" height="12" rx="4"/><rect x="142" y="178" width="6" height="10" rx="3"/><rect x="884" y="178" width="6" height="10" rx="3"/><rect x="368" y="170" width="5" height="9" rx="2.5"/></g>
+</svg><h1>კონტაქტი</h1><p>გვიკითხე ნებისმიერი რამ — სიამოვნებით დაგეხმარებით სწორი სათამაშოს არჩევაში.</p></div>
   <div class="cg">
     <div class="box" style="--c:#ffd3e0"><h3><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>დაგვიკავშირდი</h3>
       <div class="kv"><a id="cPh" href="#"></a><a id="cEm" href="#"></a><div id="cAd"></div></div></div>
@@ -733,7 +810,11 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
 </div>
 </main>
 
-<footer class="ft" id="ft">
+<footer class="ft" id="ft"><svg class="sky ftsky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">
+<path fill="#3b2c8f" d="M0 200V140h60v-30h20c0-20 20-30 30-46 10 16 30 26 30 46h20v20h100v-30c0-20 30-34 40-60 10 26 40 40 40 60v30h80v-40h10v-20h10v20h10v60h110v-30c0-20 30-32 40-54 10 22 40 34 40 54v30h120v-40h20v-50h10v-20h10v20h10v50h20v30h90v-35c0-20 25-33 35-53 10 20 35 33 35 53v35h90v-20h120v80z"/>
+<path fill="#15184a" d="M0 200v-30h120v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h160v-10h20v-40h8v-16h8v16h8v40h136v-15c0-20 35-35 50-63 15 28 50 43 50 63v15h240v-20c0-14 20-22 30-38 10 16 30 24 30 38v20h120v-40h8v-16h8v16h8v40h136v30z"/>
+<g fill="#ffcf5a"><rect x="560" y="176" width="8" height="12" rx="4"/><rect x="586" y="176" width="8" height="12" rx="4"/><rect x="142" y="178" width="6" height="10" rx="3"/><rect x="884" y="178" width="6" height="10" rx="3"/><rect x="368" y="170" width="5" height="9" rx="2.5"/></g>
+</svg>
   <div class="wrap">
     <div class="ft-top">
       <div><a class="brand" href="#top"><svg><use href="#lamp"/></svg>Aladdin</a><p>სათამაშოები, რომლებიც ბავშვობას ჯადოსნურს ხდის.</p></div>
