@@ -1,0 +1,500 @@
+/* Aladdin Toy Shop — shop logic. Loaded after js/data.js. */
+
+/* ---------- security: everything read from storage or from an imported file is validated before use ---------- */
+const ID_RE=/^[\w-]{1,40}$/,
+ IMG_RE=/^(?:data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/]+=*|img\/[\w/.-]{1,120}\.(?:svg|webp|jpe?g|png))$/,
+ PIN_RE=/^-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/,HEX_RE=/^#[0-9a-f]{6}$/i,TKEY_RE=/^[a-z]+\.[a-z0-9]+$/i;
+const cStr=(v,n)=>(typeof v==='string'||typeof v==='number')?String(v).slice(0,n):'';
+const cNum=v=>{v=+v;return Number.isFinite(v)&&v>=0&&v<1e7?Math.round(v*100)/100:0};
+function cleanData(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;const o={};
+ if(Array.isArray(d.products))o.products=d.products.filter(p=>p&&typeof p==='object'&&ID_RE.test(p.id)).slice(0,5000).map(p=>{
+  const q={id:p.id,name:cStr(p.name,200),price:cNum(p.price),old:cNum(p.old),cat:ID_RE.test(p.cat)?p.cat:'',brand:cStr(p.brand,80),age:cStr(p.age,12),desc:cStr(p.desc,4000),pop:!!p.pop,t:cNum(p.t)};
+  if(typeof p.k==='string'&&Object.prototype.hasOwnProperty.call(PK,p.k))q.k=p.k;else q.img=IMG_RE.test(p.img||'')?p.img:'';
+  if(/^\d{5}$/.test(p.code))q.code=p.code;return q});
+ if(d.contact&&typeof d.contact==='object'){const c=d.contact,r={};
+  ['phone','email','cur','orders','address','map','payNote'].forEach(k=>{if(k in c)r[k]=cStr(c[k],400)});
+  if('pin' in c){const v=cStr(c.pin,60).trim();r.pin=PIN_RE.test(v)?v:''}
+  if(Array.isArray(c.hours))r.hours=c.hours.slice(0,14).filter(Array.isArray).map(h=>[cStr(h[0],80),cStr(h[1],80)]);
+  ['delivery','pay'].forEach(k=>{if(Array.isArray(c[k]))r[k]=c[k].slice(0,30).map(x=>cStr(x,400)).filter(Boolean)});
+  o.contact=r}
+ if(Array.isArray(d.cats)){const seen=new Set();o.cats=[];d.cats.forEach(c=>{if(!c||!ID_RE.test(c.id)||seen.has(c.id))return;const n=cStr(c.name,80).trim();if(n){seen.add(c.id);o.cats.push({id:c.id,name:n})}})}
+ if(d.texts&&typeof d.texts==='object'&&!Array.isArray(d.texts)){o.texts={};Object.keys(d.texts).slice(0,500).forEach(k=>{const v=d.texts[k];if(!TKEY_RE.test(k)||!v||typeof v!=='object')return;
+  const r={};if(typeof v.t==='string')r.t=v.t.slice(0,1000);if(HEX_RE.test(v.c))r.c=v.c;const z=Math.round(+v.k);if(z>=50&&z<=200&&z!==100)r.k=z;if(Object.keys(r).length)o.texts[k]=r})}
+ const w=d.pw;if(w&&typeof w==='object'&&/^[0-9a-f]{32}$/.test(w.s)&&/^[0-9a-f]{64}$/.test(w.h)&&Number.isInteger(w.i)&&w.i>=1e5&&w.i<=5e6)o.pw={s:w.s,h:w.h,i:w.i};
+ return o}
+/* admin password: the code keeps only a salted PBKDF2-SHA-256 fingerprint of it, never the password itself.
+   PW0 is the starting password ("0000") — change it in admin → მონაცემები. */
+const PW0={s:'572d2853743bcc2c7b8350513a3a8219',h:'b39b73ed29af5a51ec90be5ae5bf833db694adcad29f315f38b6b79ee0dbd601',i:300000};
+let PW=null;
+let TXO={};
+(()=>{try{const d=cleanData(JSON.parse(localStorage.getItem('al_data')||'null'));if(!d)return;if(d.products)P=d.products.map(p=>({...p,img:p.k?(PK[p.k]||''):p.img||''}));if(d.contact)Object.assign(CONTACT,d.contact);if(d.texts)TXO=d.texts;if(d.pw)PW=d.pw;if(d.cats&&d.cats.length){CATS.length=0;d.cats.forEach(c=>CATS.push(c))}}catch(e){}})();
+/* ---------- editable texts: every [data-t] element can get its own text, colour and size from the admin ---------- */
+const TXD={};
+const txEls=k=>document.querySelectorAll('[data-t="'+k+'"]');
+const tx=k=>{const o=TXO[k];return o&&typeof o.t==='string'?o.t:(TXD[k]??'')};
+function txInit(){document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;if(k in TXD)return;TXD[k]=el.classList.contains('lg')?'':el.hasAttribute('data-tp')?el.placeholder:el.textContent})}
+function txApply(only){document.querySelectorAll(only?'[data-t="'+only+'"]':'[data-t]').forEach(el=>{const k=el.dataset.t,o=TXO[k]||{};
+ if(el.classList.contains('lg')){el.style.backgroundColor=o.c||'';if(el.classList.contains('lg-a'))el.parentNode.style.setProperty('--lk',o.k?String(o.k/100):'');return}
+ if(!el.hasAttribute('data-tj')){const t=typeof o.t==='string'?o.t:TXD[k];if(el.hasAttribute('data-tp')){if(el.placeholder!==t)el.placeholder=t;return}if(el.textContent!==t)el.textContent=t;if('hq' in el.dataset)el.dataset.hq=t.trim()}
+ el.style.color=o.c||'';el.style.webkitTextFillColor=o.c||'';el.style.backgroundImage=o.c&&el.hasAttribute('data-tclip')?'none':'';
+ el.style.fontSize='';if(o.k&&o.k!==100){const b=parseFloat(getComputedStyle(el).fontSize)||16;el.style.fontSize=(b*o.k/100).toFixed(2)+'px'}})}
+txInit();txApply();
+{let rt=0;addEventListener('resize',()=>{if(!Object.values(TXO).some(o=>o&&o.k&&o.k!==100))return;clearTimeout(rt);rt=setTimeout(()=>txApply(),200)})}
+/* every product has a permanent unique 5-digit code. Built-in products derive it from their id
+   (bijective mapping, so every visitor's browser shows the same code); new ones get a free random code. */
+const codeFor=id=>{const m=/^s(\d+)$/.exec(id);return m?String(10000+(+m[1]*7919+31337)%90000):''};
+function ensureCodes(){const used=new Set();P.forEach(p=>{const c=codeFor(p.id);if(c){p.code=c;used.add(c)}});
+ P.forEach(p=>{if(codeFor(p.id))return;let c=String(p.code||'');while(!/^\d{5}$/.test(c)||used.has(c))c=String(10000+Math.floor(Math.random()*90000));used.add(p.code=c)})}
+ensureCodes();
+
+/* line icons per category (24x24, stroke) */
+const CI={"d0": "<rect x=\"8\" y=\"20\" width=\"28\" height=\"28\" rx=\"7\" fill=\"#fff\"/><circle cx=\"16\" cy=\"28\" r=\"2.6\" fill=\"#2a2650\"/><circle cx=\"22\" cy=\"34\" r=\"2.6\" fill=\"#2a2650\"/><circle cx=\"28\" cy=\"40\" r=\"2.6\" fill=\"#2a2650\"/><circle cx=\"47\" cy=\"22\" r=\"6.5\" fill=\"#ff8fab\"/><path d=\"M41 50l3-20h6l3 20z\" fill=\"#ff8fab\"/><rect x=\"38\" y=\"48\" width=\"18\" height=\"7\" rx=\"3.5\" fill=\"#ff8fab\"/>", "d1": "<path d=\"M20 8l13 22H7z\" fill=\"#ffc94d\"/><circle cx=\"45\" cy=\"21\" r=\"11\" fill=\"#6aa8ff\"/><rect x=\"20\" y=\"33\" width=\"24\" height=\"22\" rx=\"5\" fill=\"#ff8fab\"/>", "d2": "<path d=\"M40 10h12M46 10l-5 36\" fill=\"none\"/><rect x=\"10\" y=\"42\" width=\"38\" height=\"8\" rx=\"4\" fill=\"#8c6cf2\"/><circle cx=\"16\" cy=\"53\" r=\"5.5\" fill=\"#ffc94d\"/><circle cx=\"46\" cy=\"53\" r=\"5.5\" fill=\"#ffc94d\"/>", "d3": "<path d=\"M14 8h17v22c8 0 19 3 19 14v4H14z\" fill=\"#ff8fab\"/><path d=\"M14 16h11M14 23h11\" fill=\"none\"/><circle cx=\"20\" cy=\"54\" r=\"4.5\" fill=\"#ffc94d\"/><circle cx=\"32\" cy=\"54\" r=\"4.5\" fill=\"#ffc94d\"/><circle cx=\"44\" cy=\"54\" r=\"4.5\" fill=\"#ffc94d\"/>", "d4": "<path d=\"M38 8a22 22 0 1 0 18 32A18 18 0 0 1 38 8z\" fill=\"#ffc94d\"/><path d=\"M27 34q3 3 6 0M37 38q3 3 6 0\" fill=\"none\"/><path d=\"M12 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#fff\"/>", "d5": "<rect x=\"14\" y=\"22\" width=\"32\" height=\"26\" rx=\"7\" fill=\"#5cc8b8\"/><rect x=\"19\" y=\"28\" width=\"22\" height=\"10\" rx=\"5\" fill=\"#fff\"/><circle cx=\"25\" cy=\"33\" r=\"2\" fill=\"#2a2650\"/><circle cx=\"35\" cy=\"33\" r=\"2\" fill=\"#2a2650\"/><path d=\"M30 22v-8M46 35h7M53 29v12\" fill=\"none\"/><circle cx=\"30\" cy=\"11\" r=\"3.5\" fill=\"#ff8fab\"/><rect x=\"18\" y=\"48\" width=\"8\" height=\"7\" rx=\"2\" fill=\"#5cc8b8\"/><rect x=\"34\" y=\"48\" width=\"8\" height=\"7\" rx=\"2\" fill=\"#5cc8b8\"/>", "d6": "<circle cx=\"18\" cy=\"17\" r=\"7.5\" fill=\"#e3a26f\"/><circle cx=\"46\" cy=\"17\" r=\"7.5\" fill=\"#e3a26f\"/><circle cx=\"32\" cy=\"34\" r=\"19\" fill=\"#e3a26f\"/><ellipse cx=\"32\" cy=\"41\" rx=\"8.5\" ry=\"6.5\" fill=\"#f7cfa8\"/><circle cx=\"25\" cy=\"31\" r=\"2.2\" fill=\"#2a2650\"/><circle cx=\"39\" cy=\"31\" r=\"2.2\" fill=\"#2a2650\"/><ellipse cx=\"32\" cy=\"38.5\" rx=\"2.8\" ry=\"2\" fill=\"#2a2650\"/>", "d7": "<path d=\"M6 42v-7l7-11h24l9 11h8a4 4 0 0 1 4 4v3z\" fill=\"#ff6b6b\"/><path d=\"M17 27l-4 8h14v-8zM31 27v8h11l-6-8z\" fill=\"#d8ecff\"/><circle cx=\"18\" cy=\"45\" r=\"6\" fill=\"#2a2650\"/><circle cx=\"46\" cy=\"45\" r=\"6\" fill=\"#2a2650\"/><path d=\"M40 24l5-13\" fill=\"none\"/><circle cx=\"46\" cy=\"9\" r=\"3\" fill=\"#ffc94d\"/>", "d8": "<rect x=\"21\" y=\"28\" width=\"22\" height=\"13\" rx=\"6.5\" fill=\"#8c6cf2\"/><path d=\"M21 33H11M43 33h10M14 33v-7M50 33v-7M26 41l-3 9M38 41l3 9\" fill=\"none\"/><ellipse cx=\"14\" cy=\"24\" rx=\"9\" ry=\"3\" fill=\"#d8ecff\"/><ellipse cx=\"50\" cy=\"24\" rx=\"9\" ry=\"3\" fill=\"#d8ecff\"/><circle cx=\"32\" cy=\"34.5\" r=\"3\" fill=\"#ffc94d\"/>", "d9": "<path d=\"M16 32c-3-16 6-23 16-23s19 7 16 23c-3 4-29 4-32 0z\" fill=\"#b8734a\"/><circle cx=\"32\" cy=\"27\" r=\"11\" fill=\"#f7d6b8\"/><circle cx=\"28\" cy=\"27\" r=\"1.8\" fill=\"#2a2650\"/><circle cx=\"36\" cy=\"27\" r=\"1.8\" fill=\"#2a2650\"/><path d=\"M29.5 32q2.5 2 5 0\" fill=\"none\"/><path d=\"M20 57l5-19h14l5 19z\" fill=\"#ff8fab\"/>", "d10": "<rect x=\"6\" y=\"26\" width=\"24\" height=\"18\" rx=\"3\" fill=\"#6aa8ff\"/><rect x=\"10\" y=\"15\" width=\"13\" height=\"11\" rx=\"2\" fill=\"#6aa8ff\"/><path d=\"M13 15V9h8\" fill=\"none\"/><rect x=\"31\" y=\"31\" width=\"26\" height=\"13\" rx=\"3\" fill=\"#ffc94d\"/><circle cx=\"13\" cy=\"48\" r=\"4.5\" fill=\"#2a2650\"/><circle cx=\"25\" cy=\"48\" r=\"4.5\" fill=\"#2a2650\"/><circle cx=\"38\" cy=\"48\" r=\"4.5\" fill=\"#2a2650\"/><circle cx=\"50\" cy=\"48\" r=\"4.5\" fill=\"#2a2650\"/>", "d11": "<path d=\"M10 54l4-13 30-30 9 9-30 30z\" fill=\"#ffc94d\"/><path d=\"M14 41l9 9M39 16l9 9\" fill=\"none\"/><path d=\"M10 54l2.5-7 4.5 4.5z\" fill=\"#2a2650\"/><rect x=\"40\" y=\"36\" width=\"10\" height=\"22\" rx=\"3\" fill=\"#ff8fab\"/>", "d13": "<path d=\"M10 22h44l-4 34H14z\" fill=\"#6aa8ff\"/><path d=\"M23 22v-4a9 9 0 0 1 18 0v4\" fill=\"none\"/><path d=\"M32 29l2.6 5.4 6 .8-4.4 4.2 1 6-5.2-2.8-5.2 2.8 1-6-4.4-4.2 6-.8z\" fill=\"#fff\"/>", "d14": "<rect x=\"20\" y=\"34\" width=\"18\" height=\"22\" rx=\"4\" fill=\"#8c6cf2\"/><rect x=\"22.5\" y=\"24\" width=\"13\" height=\"10\" fill=\"#ffc94d\"/><path d=\"M23.5 24V13l11-5v16z\" fill=\"#ff6b8b\"/><path d=\"M48 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#fff\"/>", "d15": "<path d=\"M6 54L32 12l26 42z\" fill=\"#ff9f5a\"/><path d=\"M32 12v42\" fill=\"none\"/><path d=\"M25 54l7-15 7 15z\" fill=\"#2a2650\"/><path d=\"M28 12l-5-6M36 12l5-6\" fill=\"none\"/><path d=\"M14 46l6-10M50 46l-6-10\" fill=\"none\"/>", "d16": "<rect x=\"21\" y=\"23\" width=\"22\" height=\"33\" rx=\"7\" fill=\"#fff\"/><path d=\"M23 23l2.5-7h13l2.5 7z\" fill=\"#5cc8b8\"/><path d=\"M27 16c0-8 10-8 10 0\" fill=\"#ffc94d\"/><path d=\"M21 34h8M21 42h8\" fill=\"none\"/>", "d17": "<circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"#ff6b6b\"/><path d=\"M32 10c-10 12-10 32 0 44V10z\" fill=\"#ffc94d\"/><path d=\"M32 10c10 12 10 32 0 44z\" fill=\"#6aa8ff\"/><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"4\" fill=\"#fff\"/>"};
+const CT=['#ece6ff','#fff0d6','#e2f0ff','#ffe4ec','#dcf6ea','#fff4c4','#ffe6f5','#def6f3'];
+const tintOf=i=>['#f3f0fb','#fbf3e4','#eaf3fa','#fbeef1','#ecf6ef','#f5f1fb'][i%6];
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=k=>{try{return JSON.parse(localStorage.getItem('al_'+k))||{}}catch(e){return{}}};
+const sv=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v))}catch(e){}};
+let fav=ld('fav'),crt=ld('crt'),cat='',onlySale=false,sort='pop',shown=12;
+/* entrance animation: elements with .ani pop in (staggered) when they first enter the viewport */
+const aio=new IntersectionObserver(es=>{let k=0;es.forEach(x=>{if(x.isIntersecting){const el=x.target;el.style.setProperty('--d',(Math.min(k++,10)*55)+'ms');el.classList.add('go');aio.unobserve(el)}})},{rootMargin:'0px 0px -4% 0px',threshold:.01});
+function anim(root){(root||document).querySelectorAll('.ani:not(.go)').forEach(el=>aio.observe(el))}
+function put(id,html){const el=$(id);el.innerHTML=html;anim(el)}
+let age='',from=0,ageN='',ageC='',curCat='';
+const AGES=[['','ყველა ასაკი'],['2-4','2–4 წელი'],['5-7','5–7 წელი'],['8+','8+ წელი']];
+const ageChips=(sel,pg)=>AGES.map(([v,l])=>`<button class="chip ${sel===v?'on':''}" data-age="${v}" data-pg="${pg}">${l}</button>`).join('');
+const fmt=n=>(Math.round(n*100)/100)+' '+CONTACT.cur;
+const disc=p=>p.old>p.price?Math.round(100-p.price/p.old*100):0;
+const catName=id=>(CATS.find(c=>c.id===id)||{}).name||'';
+const ix=p=>(+String(p.id).slice(1))%997||0;
+const I={
+ heart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>',
+ bag:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v8M8 12h8"/></svg>',
+ check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+ x:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ minus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+ plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
+};
+
+/* ---------- toast ---------- */
+let tT;function toast(t){const e=$('toast');e.querySelector('span').textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* ---------- cards ---------- */
+function card(p,i=-1){const d=disc(p);return `<article class="pc${i>=0?' ani':''}" data-p="${p.id}" style="--tint:${tintOf(ix(p))}" tabindex="0" aria-label="${esc(p.name)}">
+ ${d?`<span class="tag sale">-${d}%</span>`:(p.pop&&ix(p)%3===0?'<span class="tag">ჰიტი</span>':'')}
+ <button class="fav ${fav[p.id]?'on':''}" data-fav="${p.id}" aria-label="რჩეულებში დამატება">${I.heart}</button>
+ <div class="pi"><img src="${esc(p.img)}" alt="" loading="lazy"></div>
+ <div class="pb"><span class="meta">${p.age?`<b class="m-a">${esc(p.age)} წ.</b>`:''}<span class="m-c">${esc(catName(p.cat))}</span></span><h3>${esc(p.name)}</h3>
+ <div class="pr"><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}" aria-label="კალათაში დამატება">${I.bag}</button></div></div></article>`}
+
+/* ---------- categories ---------- */
+/* categories: a numbered list (no icons); each category keeps its colour on every page */
+const CPAL=[['#ffe3ec','#c2185b'],['#e3f1ff','#1a5fc0'],['#fff1c9','#8a5800'],['#e4f8ee','#17724a'],['#efe8ff','#5b3fd6'],['#ffe8d9','#a94a0a']];
+const cpal=c=>CPAL[Math.max(0,CATS.indexOf(c))%CPAL.length];
+const cnum=c=>String(CATS.indexOf(c)+1).padStart(2,'0');
+const cCount=id=>P.filter(p=>p.cat===id).length;
+const catRow=c=>{const [b,f]=cpal(c),n=cCount(c.id);return `<a class="cl-i ani" href="#cat/${c.id}" style="--cb:${b};--cf:${f}"><span class="cl-n" aria-hidden="true">${cnum(c)}</span><span class="cl-t"><b>${esc(c.name)}</b><small>${n?n+' სათამაშო':'მალე დაემატება'}</small></span><span class="cl-a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`};
+const catPill=c=>{const [b,f]=cpal(c);return `<a class="cpill ani" href="#cat/${c.id}" style="--cb:${b};--cf:${f}">${esc(c.name)}<small>${cCount(c.id)}</small></a>`};
+function renderCats(){$('chips').innerHTML=`<button class="chip ${!cat&&!onlySale?'on':''}" data-cat="">ყველა</button><button class="chip ${onlySale?'on':''}" data-sale>აქციები</button>`+CATS.filter(c=>P.some(p=>p.cat===c.id)).map(c=>`<button class="chip ${cat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('')}
+
+/* ---------- carousel ---------- */
+function renderNew(){const L=P.filter(p=>p.pop).slice(0,12);put('newT',L.map((p,i)=>card(p,i)).join(''));updProg()}
+function updProg(){const t=$('newT'),max=t.scrollWidth-t.clientWidth,w=Math.max(.15,t.clientWidth/t.scrollWidth);$('newP').style.width=(w*100)+'%';$('newP').style.transform=`translateX(${max>0?(t.scrollLeft/max)*((1-w)/w)*100:0}%)`;$('nL').disabled=t.scrollLeft<4;$('nR').disabled=t.scrollLeft>max-4}
+$('newT').addEventListener('scroll',()=>requestAnimationFrame(updProg),{passive:true});
+
+/* ---------- shop grid ---------- */
+function list(){let L=P.filter(p=>(!cat||p.cat===cat)&&(!onlySale||p.old>p.price)&&(!age||p.age===age));
+ if(sort==='pa')L.sort((a,b)=>a.price-b.price);else if(sort==='pd')L.sort((a,b)=>b.price-a.price);else if(sort==='ds')L.sort((a,b)=>disc(b)-disc(a));else L.sort((a,b)=>(b.pop-a.pop)||(a.t-b.t));return L}
+function renderGrid(){const L=list();put('grid',L.slice(0,shown).map((p,i)=>card(p,i>=from?i-from:-1)).join('')||'<div class="empty">ამ ფილტრით სათამაშო ვერ მოიძებნა</div>');from=0;
+ $('moreB').style.display=L.length>shown?'':'none';
+ ($('shopT').dataset.dflt=(!onlySale&&!cat)?'1':'',$('shopT').textContent=onlySale?'აქციები':cat?catName(cat):tx('shop.h'));
+ $('shopS').textContent=L.length+' სათამაშო';renderCats()}
+function setCat(c){cat=c;onlySale=false;shown=12;renderGrid()}
+function setSale(){onlySale=true;cat='';shown=12;sort='ds';$('sort').value='ds';renderGrid()}
+$('sort').onchange=e=>{sort=e.target.value;renderGrid()};
+$('moreB').onclick=()=>{from=shown;shown+=12;renderGrid()};
+$('ageS').onchange=e=>{age=e.target.value;shown=12;renderGrid()};
+
+/* ---------- counters ---------- */
+let lastF=-1,lastN=-1;
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function counts(){const f=Object.keys(fav).length,n=Object.values(crt).reduce((a,b)=>a+b,0);
+ $('favN').textContent=f;$('favN').classList.toggle('on',f>0);$('cartN').textContent=n;$('cartN').classList.toggle('on',n>0);
+ if(lastF>=0&&f>lastF)bump('favN');if(lastN>=0&&n>lastN)bump('cartN');lastF=f;lastN=n}
+
+/* ---------- overlays ---------- */
+let openEl=null,lastFocus=null;
+/* page lock while a window is open. Desktop: hide the scrollbar and pad for it (no jump).
+   Phones/tablets: pin the body at the current position (iOS Safari ignores overflow:hidden),
+   keep the sticky header in place, restore the exact scroll position on close. */
+let lockY=0;const touchUI=matchMedia('(pointer:coarse)');
+function lockPage(){const h=document.documentElement,b=document.body;if(h.classList.contains('lock'))return;lockY=scrollY;const gap=innerWidth-h.clientWidth;h.classList.add('lock');
+ if(gap>0)b.style.paddingRight=gap+'px';
+ if(touchUI.matches){b.classList.add('lock');b.style.top=-lockY+'px';const hd=document.querySelector('.hdr');if(hd)hd.style.transform=`translateY(${lockY}px)`}}
+function unlockPage(){const h=document.documentElement,b=document.body;if(!h.classList.contains('lock'))return;h.classList.remove('lock');b.style.paddingRight='';
+ if(b.classList.contains('lock')){b.classList.remove('lock');b.style.top='';const hd=document.querySelector('.hdr');if(hd)hd.style.transform='';h.style.scrollBehavior='auto';scrollTo(0,lockY);h.style.scrollBehavior=''}}
+function openSheet(el){closeSheet(true);lastFocus=document.activeElement;openEl=el;el.classList.add('on');$('scrim').classList.add('on');lockPage();el.tabIndex=-1;setTimeout(()=>{const f=el.querySelector('input');(f||el).focus({preventScroll:true})},60)}
+function closeSheet(silent){if(!openEl)return;openEl.classList.remove('on');$('scrim').classList.remove('on');unlockPage();const was=openEl;openEl=null;if(was===$('pd')&&location.hash.startsWith('#p/'))history.replaceState(null,'',location.pathname+location.search);if(!silent&&lastFocus)lastFocus.focus({preventScroll:true})}
+$('scrim').onclick=()=>closeSheet();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.matches('.pc'))openP(e.target.dataset.p)});
+
+/* ---------- product view ---------- */
+let pq=1;
+function openP(id,keepHash){const p=P.find(x=>x.id===id);if(!p)return;pq=1;const d=disc(p);
+ const rel=P.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,4);
+ $('pd').style.setProperty('--tint',tintOf(ix(p)));
+ $('pd').innerHTML=`<div class="grab"></div><button class="x" data-close aria-label="დახურვა">${I.x}</button><div class="pd-in">
+ <div class="pd-g"><button class="pd-code" data-copy="${p.code}" title="დააჭირე კოდის დასაკოპირებლად" aria-label="პროდუქტის კოდი ${p.code} — დაკოპირება">კოდი <b>${p.code}</b></button><div class="pd-main"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div></div>
+ <div><div class="pd-d"><span class="meta">${esc(catName(p.cat))}${p.brand?' · '+esc(p.brand):''}</span><h2 id="pdT">${esc(p.name)}</h2>
+ <div><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span>${d?`<span class="save">დაზოგე ${fmt(p.old-p.price)}</span>`:''}</div>
+ <div class="facts"><div>ასაკი<b>${esc(p.age||'—')}${p.age?' წ.':''}</b></div><div>ბრენდი<b>${esc(p.brand||'—')}</b></div><div>მარაგი<b style="color:var(--ok)">მარაგშია</b></div></div>
+ <p class="desc">${esc(p.desc)}</p>
+ <div class="buy"><div class="qty"><button data-q="-1" aria-label="ნაკლები">${I.minus}</button><span id="pqN">1</span><button data-q="1" aria-label="მეტი">${I.plus}</button></div><button class="b b-gold" data-addq="${p.id}">კალათაში დამატება</button><button class="tb fav-b ${fav[p.id]?'on':''}" data-fav="${p.id}" aria-label="რჩეულები" style="border:1px solid var(--line);width:52px;height:52px;color:${fav[p.id]?'var(--rose)':'var(--ink)'}">${I.heart}</button></div>
+ <div class="perks"><div>${I.ok}მიწოდება მთელ საქართველოში</div><div>${I.ok}ბავშვებისთვის უსაფრთხო მასალა</div></div></div>
+ ${rel.length?`<div class="rel"><h4>შეიძლება მოეწონოს</h4><div class="row">${rel.map(r=>`<button class="mini" data-open="${r.id}" style="--tint:${tintOf(ix(r))}"><div class="im"><img src="${r.img}" alt="" loading="lazy"></div><span>${esc(r.name)}</span><b>${fmt(r.price)}</b></button>`).join('')}</div></div>`:''}
+ </div></div>`;
+ if(!$('pd').classList.contains('on'))openSheet($('pd'));else $('pd').querySelector('.pd-in').scrollTop=0;
+ if(!keepHash)history.replaceState(null,'','#p/'+p.id)}
+
+/* ---------- cart ---------- */
+function add(id,n=1){crt[id]=(crt[id]||0)+n;sv('crt',crt);counts();renderCart();toast('დაემატა კალათაში ✨')}
+function renderCart(){const items=Object.keys(crt).map(id=>[P.find(p=>p.id===id),crt[id]]).filter(x=>x[0]);
+ $('cartF').style.display=items.length?'':'none';
+ $('cartL').innerHTML=items.length?items.map(([p,n])=>`<div class="ci"><div class="im" style="--tint:${tintOf(ix(p))}"><img src="${esc(p.img)}" alt=""></div><div class="t">${esc(p.name)}<b>${fmt(p.price*n)}</b></div><div class="qty"><button data-cq="${p.id}" data-d="-1" aria-label="ნაკლები">${I.minus}</button><span>${n}</span><button data-cq="${p.id}" data-d="1" aria-label="მეტი">${I.plus}</button></div></div>`).join(''):
+ `<div class="cart-e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 10.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b style="color:var(--tx)">კალათა ცარიელია</b>დაამატე სათამაშო და აქ გამოჩნდება<a class="b b-ink" href="#shop" data-close style="margin-top:8px">მაღაზიაში გადასვლა</a></div>`;
+ $('cartT').textContent=fmt(items.reduce((a,[p,n])=>a+p.price*n,0));
+ if(!items.length){$('ord').hidden=true;$('chk').hidden=false;$('cart').classList.remove('step2')}else updOrd()}
+/* order: the customer's messenger opens with a ready message (name, code, price) addressed to the shop's order number */
+const ordDigits=()=>{let d=String(CONTACT.orders||CONTACT.phone).replace(/\D/g,'');if(d.length===9)d='995'+d;return d};
+function ordText(){const items=Object.keys(crt).map(id=>[P.find(p=>p.id===id),crt[id]]).filter(x=>x[0]),base=location.origin+location.pathname;
+ return 'გამარჯობა! მინდა შევუკვეთო Aladdin-ის საიტიდან:\n\n'+items.map(([p,n],i)=>`${i+1}. ${p.name}\nკოდი: ${p.code}\n${n} ც × ${fmt(p.price)} = ${fmt(p.price*n)}\n${base}#p/${p.id}`).join('\n\n')+`\n\nჯამი: ${fmt(items.reduce((a,[p,n])=>a+p.price*n,0))}`}
+function updOrd(){if($('ord').hidden)return;const t=ordText(),d=ordDigits(),e=encodeURIComponent(t);
+ $('ordNum').textContent=CONTACT.orders||CONTACT.phone;$('ordTx').textContent=t;
+ $('oWa').href=`https://wa.me/${d}?text=${e}`;$('oVb').href=`viber://chat?number=%2B${d}&draft=${e}`;$('oSm').href=`sms:+${d}?&body=${e}`}
+$('chk').onclick=()=>{$('ord').hidden=false;$('chk').hidden=true;$('cart').classList.add('step2');updOrd();$('cartF').scrollTop=0};
+$('ordBack').onclick=()=>{$('ord').hidden=true;$('chk').hidden=false;$('cart').classList.remove('step2');$('chk').focus()};
+$('ord').addEventListener('click',e=>{if(!e.target.closest('.ob'))return;const t=ordText();try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}toast('შეტყობინება მზადაა — დააჭირე „გაგზავნას"')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.stopPropagation();const t=b.dataset.copy;
+ const ok=()=>toast('კოდი '+t+' დაკოპირდა'),no=()=>toast('პროდუქტის კოდი: '+t);try{navigator.clipboard.writeText(t).then(ok,no)}catch(x){no()}});
+
+/* ---------- search ---------- */
+/* findP: Georgian-aware product search. Strips common suffixes (თოჯინები -> თოჯინ),
+   treats near letters alike (ტ/თ, ქ/კ/ყ, ფ/პ, წ/ც, ჭ/ჩ, ღ/გ, ჟ/ზ), turns Latin typing into Georgian
+   (manqana -> მანქანა) and knows a few everyday synonyms. Name hits rank above category/brand/description. */
+const SUF=['ებისთვის','ებით','ების','ებს','ები','ისთვის','ის','ით','ად','ს','ა','ი','ე','ო','უ'];
+const stem=w=>{if(w.length<4||!/[ა-ჰ]/.test(w))return w;for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3)return w.slice(0,-x.length);return w};
+const LZ={'ტ':'თ','ქ':'კ','ყ':'კ','ფ':'პ','წ':'ც','ჭ':'ჩ','ღ':'გ','ჟ':'ზ'};
+const lz=s=>s.replace(/[ტქყფწჭღჟ]/g,c=>LZ[c]);
+const nrm=s=>String(s??'').toLowerCase().replace(/[„“"'«»().,!?:;\/–—]/g,' ').replace(/\s+/g,' ').trim();
+const TL=[['sh','შ'],['ch','ჩ'],['ts','ც'],['dz','ძ'],['kh','ხ'],['gh','ღ'],['zh','ჟ'],['th','თ'],['ph','ფ'],['a','ა'],['b','ბ'],['g','გ'],['d','დ'],['e','ე'],['v','ვ'],['z','ზ'],['t','თ'],['i','ი'],['k','კ'],['l','ლ'],['m','მ'],['n','ნ'],['o','ო'],['p','პ'],['r','რ'],['s','ს'],['u','უ'],['f','ფ'],['q','ქ'],['y','ყ'],['c','ც'],['j','ჯ'],['h','ჰ'],['x','ხ'],['w','წ']];
+const tl=w=>{let o='',i=0;while(i<w.length){const m=TL.find(([a])=>w.startsWith(a,i));if(m){o+=m[1];i+=m[0].length}else o+=w[i++]}return o};
+const SYN={'პაზლ':'თავსატეხ','ლეგ':'კონსტრუქტორ','ლეგო':'კონსტრუქტორ','მიშკ':'დათუნ','ტედ':'დათუნ','ბარბ':'თოჯინ','ვერტოლიოტ':'ვერტმფრენ','puzzle':'თავსატეხ','lego':'კონსტრუქტორ','doll':'თოჯინ','car':'მანქან','bear':'დათუნ','ball':'ბურთ','train':'მატარებ','robot':'რობოტ'};
+function findP(q){const T=nrm(q).split(' ').filter(w=>w.length>1||/\d/.test(w)).map(w=>{const g=/[a-z]/.test(w)?tl(w):w,st=stem(g),v=new Set([w,lz(st)]),y=SYN[w]||SYN[g]||SYN[st];if(y)v.add(lz(y));return[...v]});
+ if(!T.length)return[];const R=[];
+ P.forEach((p,o)=>{const n=' '+lz(nrm(p.name)),c=lz(nrm(catName(p.cat))),b=nrm(p.brand),d=lz(nrm(String(p.desc||'').split('.')[0]));let sc=0;
+  for(const V of T){let best=0;for(const v of V){const h=(n.includes(v)?4+(n.includes(' '+v)?1:0):0)+(c.includes(v)?2:0)+(b.includes(v)?2:0)+(p.age===v?2:0)+(p.code===v?10:0)+(d.includes(v)?1:0);if(h>best)best=h}if(!best)return;sc+=best}
+  R.push([sc+(p.pop?.5:0),o,p])});
+ return R.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
+
+$('q').oninput=()=>{const q=$('q').value.trim();const L=q?findP(q).slice(0,8):P.filter(p=>p.pop).slice(0,5);
+ $('srchR').innerHTML=(q?'':'<div style="padding:8px 10px;font-size:12.5px;color:var(--mut);font-weight:600">პოპულარული</div>')+(L.map(p=>`<button class="sr-it" data-open="${p.id}"><span class="im" style="--tint:${tintOf(ix(p))}"><img src="${esc(p.img)}" alt=""></span><span>${esc(p.name)}</span><b>${fmt(p.price)}</b></button>`).join('')||'<div class="empty" style="padding:30px 0">ვერაფერი მოიძებნა</div>')};
+
+/* ---------- home search ---------- */
+let hsN=8,hsF=0,hsT;
+const rmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hsRun(go){const q=$('hq').value.trim();$('hqX').hidden=!q;$('hsRes').hidden=!q;
+ document.querySelectorAll('#hsTags [data-hq]').forEach(b=>b.classList.toggle('on',b.dataset.hq===q));
+ if(!q){$('hsG').innerHTML='';$('hsN').textContent='';$('hsMore').hidden=true;return}
+ const L=findP(q);
+ $('hsN').innerHTML=L.length?`ნაპოვნია <b>${L.length}</b> სათამაშო`:'';
+ put('hsG',L.length?L.slice(0,hsN).map((p,i)=>card(p,i>=hsF?i-hsF:-1)).join(''):`<div class="hs-empty"><b>„${esc(q)}“ ვერ ვიპოვეთ</b><span>სცადე სხვა სიტყვა ან ნახე კატეგორიები</span><a class="link all" href="#cats">ყველა კატეგორია <span aria-hidden="true">→</span></a></div>`);
+ hsF=0;$('hsMore').hidden=L.length<=hsN;
+ if(go)$('hSearch').scrollIntoView({behavior:rmo()?'auto':'smooth',block:'start'})}
+$('hq').addEventListener('input',()=>{clearTimeout(hsT);hsN=8;hsF=0;hsT=setTimeout(hsRun,140)});
+$('hsF').addEventListener('submit',e=>{e.preventDefault();clearTimeout(hsT);hsN=8;hsF=0;hsRun(!!$('hq').value.trim());if(matchMedia('(max-width:900px)').matches)$('hq').blur()});
+$('hqX').onclick=()=>{$('hq').value='';hsRun();$('hq').focus()};
+$('hsMoreB').onclick=()=>{hsF=hsN;hsN+=8;hsRun()};
+$('hsTags').addEventListener('click',e=>{const b=e.target.closest('[data-hq]');if(!b)return;$('hq').value=b.dataset.hq;clearTimeout(hsT);hsN=8;hsF=0;hsRun(true)});
+/* rotating example in the empty field */
+{const X=['თოჯინა','დისტანციური მანქანა','დათუნია','რობოტი','სკუტერი','თავსატეხი','კარავი','მატარებელი'];let k=0;
+ setInterval(()=>{const i=$('hq');if(i.value||document.activeElement===i)return;k=(k+1)%X.length;i.placeholder='მაგ. '+X[k]},2600)}
+
+/* ---------- global clicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fav],[data-add],[data-addq],[data-q],[data-cq],[data-open],[data-close],[data-age],[data-cat],[data-sale],[data-s],.pc');if(!t)return;
+ if('age' in t.dataset){if(t.dataset.pg==='n'){ageN=t.dataset.age;renderNewPage()}else if(t.dataset.pg==='c'){ageC=t.dataset.age;renderCatPage(curCat)}return}
+ if(t.dataset.fav){e.preventDefault();e.stopPropagation();const id=t.dataset.fav;fav[id]?delete fav[id]:fav[id]=1;sv('fav',fav);counts();document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{b.classList.toggle('on',!!fav[id]);if(b.classList.contains('fav-b'))b.style.color=fav[id]?'var(--rose)':'var(--ink)'});if(fav[id])toast('დაემატა რჩეულებში');return}
+ if(t.dataset.add){e.stopPropagation();add(t.dataset.add);t.classList.add('done');t.innerHTML=I.check;setTimeout(()=>{t.classList.remove('done');t.innerHTML=I.bag},1200);return}
+ if(t.dataset.addq){add(t.dataset.addq,pq);closeSheet();return}
+ if(t.dataset.q){pq=Math.max(1,pq+ +t.dataset.q);$('pqN').textContent=pq;return}
+ if(t.dataset.cq){const id=t.dataset.cq;crt[id]+= +t.dataset.d;if(crt[id]<1)delete crt[id];sv('crt',crt);counts();renderCart();return}
+ if(t.dataset.open){openP(t.dataset.open);return}
+ if(t.hasAttribute('data-close')){closeSheet();return}
+ if(t.dataset.s){const el=$(t.dataset.s);el.scrollBy({left:+t.dataset.d*el.clientWidth*.9,behavior:'smooth'});return}
+ if('sale' in t.dataset){e.preventDefault();closeSheet(true);setSale();$('shop').scrollIntoView({behavior:'smooth'});return}
+ if('cat' in t.dataset){e.preventDefault();closeSheet(true);setCat(t.dataset.cat);$('shop').scrollIntoView({behavior:'smooth'});return}
+ if(t.classList.contains('pc')){openP(t.dataset.p)}
+});
+$('cartB').onclick=()=>{renderCart();openSheet($('cart'))};
+$('srchB').onclick=()=>{openSheet($('srch'));$('q').oninput()};
+$('menuB').onclick=()=>openSheet($('mnav'));
+$('mnav').addEventListener('click',e=>{if(e.target.closest('a'))closeSheet(true)});
+$('favB').onclick=()=>{const L=P.filter(p=>fav[p.id]);if(!L.length)return toast('რჩეულები ჯერ ცარიელია — დააჭირე ♡ სათამაშოზე');$('q').value='';openSheet($('srch'));$('srchR').innerHTML='<div style="padding:8px 10px;font-size:12.5px;color:var(--mut);font-weight:600">რჩეულები</div>'+L.map(p=>`<button class="sr-it" data-open="${p.id}"><span class="im" style="--tint:${tintOf(ix(p))}"><img src="${esc(p.img)}" alt=""></span><span>${esc(p.name)}</span><b>${fmt(p.price)}</b></button>`).join('')};
+$('nl').onsubmit=e=>{e.preventDefault();const m=$('nlE').value.trim();if(!m)return;
+ location.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('სიახლეების გამოწერა')+'&body='+encodeURIComponent('გამარჯობა! გთხოვთ, ჩამწეროთ Aladdin Toy Shop-ის სიახლეების გამოწერაში.\nჩემი ელფოსტა: '+m);
+ e.target.reset();toast('გაიხსნა ელფოსტა — გაგზავნე წერილი და გამოწერაში ჩაგწერთ')};
+
+/* swipe-down to close sheet on mobile */
+let sy=null;$('pd').addEventListener('touchstart',e=>{const sc=$('pd').querySelector('.pd-in');sy=(sc&&sc.scrollTop<=0)?e.touches[0].clientY:null},{passive:true});
+$('pd').addEventListener('touchend',e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>90)closeSheet();sy=null},{passive:true});
+
+/* ---------- header / reveal / stars ---------- */
+addEventListener('scroll',()=>$('hdr').classList.toggle('sc',scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+if($('stars'))$('stars').innerHTML=Array.from({length:46},(_,i)=>{const r=(n=>{let x=Math.sin(n*9301+49297)*233280;return x-Math.floor(x)});return `<i style="left:${(r(i)*100).toFixed(1)}%;top:${(r(i+99)*100).toFixed(1)}%;animation-delay:${(r(i+7)*4).toFixed(2)}s;${r(i+3)>.85?'width:3px;height:3px':''}"></i>`}).join('');
+
+/* ---------- init ---------- */
+$('ftPh').textContent=CONTACT.phone;$('ftPh').href='tel:'+CONTACT.phone.replace(/[^\d+]/g,'');
+$('ftEm').textContent=CONTACT.email;$('ftEm').href='mailto:'+CONTACT.email;
+if($('stN')){$('stN').textContent=P.length+'+';$('stC').textContent=CATS.length}
+renderNew();renderGrid();counts();renderCart();
+addEventListener('resize',updProg);
+const VIEWS={home:'home',sale:'pgSale',contact:'pgContact',new:'pgNew',cats:'pgCats',cat:'pgCat'};
+function show(v){const prev=lastView;Object.entries(VIEWS).forEach(([k,id])=>{$(id).hidden=k!==v});
+ const nv=v==='cat'?'cats':v;document.querySelectorAll('.nav a,.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+nv));
+ if(prev&&(prev!==v||v==='cat')){const el=$(VIEWS[v]);el.classList.remove('pg-in');void el.offsetWidth;el.classList.add('pg-in')}}
+function sortL(L,s){if(s==='pa')L.sort((a,b)=>a.price-b.price);else if(s==='pd')L.sort((a,b)=>b.price-a.price);else if(s==='ds')L.sort((a,b)=>disc(b)-disc(a));else L.sort((a,b)=>(b.pop-a.pop)||(a.t-b.t));return L}
+function renderNewPage(){const L=sortL(P.filter(p=>p.pop&&(!ageN||p.age===ageN)),$('newSort').value);
+ $('newAge').innerHTML=ageChips(ageN,'n');$('newN').textContent=L.length+' სათამაშო';
+ put('newG',L.map((p,i)=>card(p,i)).join('')||'<div class="empty">ამ ასაკისთვის სიახლე ჯერ არ არის</div>')}
+function renderCatsPage(){put('catG',CATS.map(catRow).join(''))}
+function renderCatPage(id){if(curCat!==id){curCat=id;ageC=''}const c=CATS.find(x=>x.id===id);if(!c)return;const all=P.filter(p=>p.cat===id);
+ const L=sortL(all.filter(p=>!ageC||p.age===ageC),$('catSort').value);const ns=all.filter(p=>p.old>p.price).length;
+ const [cb,cf]=cpal(c);$('catH').innerHTML=`<div><span class="cath-e" style="--cb:${cb};--cf:${cf}">კატეგორია</span><h1>${esc(c.name)}</h1><p>${all.length?all.length+' სათამაშო'+(ns?' · '+ns+' ფასდაკლებით':''):'სათამაშოები მალე დაემატება'}</p></div>`;
+ $('catAge').innerHTML=ageChips(ageC,'c');$('catN').textContent=L.length+' სათამაშო';
+ put('catPG',L.map((p,i)=>card(p,i)).join('')||`<div class="empty">${all.length?'ამ ასაკისთვის სათამაშო ჯერ არ არის':'ამ კატეგორიაში სათამაშოები მალე დაემატება'}</div>`);
+ put('catO',CATS.filter(x=>x.id!==id).map(catPill).join(''));$('catO').scrollLeft=0}
+$('newSort').onchange=renderNewPage;$('catSort').onchange=()=>renderCatPage(curCat);
+function renderSale(){const s=$('saleSort').value;let L=P.filter(p=>p.old>p.price);
+ if(s==='pa')L.sort((a,b)=>a.price-b.price);else if(s==='pd')L.sort((a,b)=>b.price-a.price);else L.sort((a,b)=>disc(b)-disc(a));
+ $('saleN').textContent=L.length+' ფასდაკლებული სათამაშო';put('saleG',L.map((p,i)=>card(p,i)).join(''))}
+$('saleSort').onchange=renderSale;
+/* ---------- shop location: exact pin ---------- */
+/* accepts "41.7151, 44.8271" or a Google Maps link (…!3dLAT!4dLNG…, …@LAT,LNG,…, ?q=LAT,LNG) */
+function parsePin(s){s=String(s||'');const m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/);
+ if(!m)return null;const a=+m[1],b=+m[2];return Math.abs(a)<=90&&Math.abs(b)<=180?[+a.toFixed(6),+b.toFixed(6)]:null}
+const PIN_SVG='<svg width="36" height="46" viewBox="0 0 36 46"><path d="M18 1.5C9 1.5 1.5 8.6 1.5 17.4 1.5 29.6 18 44.5 18 44.5S34.5 29.6 34.5 17.4C34.5 8.6 27 1.5 18 1.5z" fill="#6b4ee6" stroke="#fff" stroke-width="2.5"/><circle cx="18" cy="17.5" r="6.5" fill="#ffd36b"/></svg>';
+let LFp=null,adMap=null,adMk=null;
+/* Leaflet + OpenStreetMap only for the admin picker (loaded on demand, pinned with SRI) */
+function loadLF(){return LFp||(LFp=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';c.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';c.crossOrigin='';document.head.appendChild(c);
+ const j=document.createElement('script');j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';j.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';j.crossOrigin='';j.onload=()=>res(window.L);j.onerror=()=>{LFp=null;rej()};document.head.appendChild(j)}))}
+function setPin(lat,lng,fly){if($('pinIn'))$('pinIn').value=lat.toFixed(6)+', '+lng.toFixed(6);if(adMk){adMk.setLatLng([lat,lng]).setOpacity(1);if(fly)adMap.setView([lat,lng],17)}}
+function initAdMap(){const el=$('adMap');if(!el)return;adMap=adMk=null;
+ loadLF().then(L=>{if(!el.isConnected)return;el.innerHTML='';const p=parsePin($('pinIn').value),start=p||[41.7151,44.8271];
+  adMap=L.map(el,{scrollWheelZoom:false}).setView(start,p?17:12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(adMap);
+  adMk=L.marker(start,{draggable:true,opacity:p?1:.55,icon:L.divIcon({className:'ad-pin',html:PIN_SVG,iconSize:[36,46],iconAnchor:[18,45]})}).addTo(adMap);
+  adMap.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));adMk.on('dragend',()=>{const q=adMk.getLatLng();setPin(q.lat,q.lng)})})
+ .catch(()=>{if(el.isConnected)el.innerHTML='<span>რუკა ვერ ჩაიტვირთა — ჩაწერე კოორდინატები ქვემოთ</span>'})}
+function renderContact(){const c=CONTACT;
+ $('cPh').innerHTML=`<span>${esc(c.phone)}<small>დარეკე ან მოგვწერე</small></span>`;$('cPh').href='tel:'+c.phone.replace(/[^\d+]/g,'');
+ $('cEm').innerHTML=`<span>${esc(c.email)}<small>ვპასუხობთ 24 საათში</small></span>`;$('cEm').href='mailto:'+c.email;
+ $('cAd').innerHTML=`<span>${esc(c.address)}<small>მაღაზიის მისამართი</small></span>`;
+ $('cHr').innerHTML=c.hours.map(([d,h])=>`<div style="justify-content:space-between"><span style="font-weight:500">${esc(d)}</span><span>${esc(h)}</span></div>`).join('');
+ {const pin=parsePin(c.pin),src=pin?`https://www.google.com/maps?q=${pin[0]},${pin[1]}&z=17&hl=ka&output=embed`:'https://www.google.com/maps?q='+encodeURIComponent(c.map)+'&hl=ka&output=embed';
+  if($('cMap').getAttribute('src')!==src)$('cMap').src=src;
+  $('cMapA').textContent=c.address;$('cDir').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(pin?pin.join(','):c.map)}
+ $('cDel').innerHTML=c.delivery.map(x=>`<li>${esc(x)}</li>`).join('');
+ $('cPay').innerHTML=c.pay.map(x=>`<span>${esc(x)}</span>`).join('');$('cPayN').textContent=c.payNote}
+let lastView='';
+const top0=()=>scrollTo({top:0,left:0,behavior:'instant'});
+function route(){const h=location.hash;const m=/^#p\/([su]\d+)$/.exec(h);if(m){if(!lastView){show('home');lastView='home'}openP(m[1],true);return}
+ if(openEl)closeSheet(true);
+ const go=(v,fn)=>{fn();show(v);lastView=v;top0()};
+ if(h==='#sale')return go('sale',renderSale);
+ if(h==='#contact')return go('contact',renderContact);
+ if(h==='#new')return go('new',renderNewPage);
+ if(h==='#cats')return go('cats',renderCatsPage);
+ const cm=/^#cat\/([\w-]+)$/.exec(h);if(cm&&CATS.some(x=>x.id===cm[1]))return go('cat',()=>renderCatPage(cm[1]));
+ const was=lastView;show('home');lastView='home';
+ const el=h&&h.length>1&&document.getElementById(h.slice(1));
+ if(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:was==='home'?'smooth':'auto'}))}else if(was!=='home')top0()}
+route();addEventListener('hashchange',route);
+/* ================= ADMIN (local) ================= */
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pwHash(p,s,i){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new Uint8Array(s.match(/../g).map(h=>parseInt(h,16))),iterations:i},k,256))}
+const pwEq=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
+async function pwCheck(p){const w=PW||PW0;return pwEq(await pwHash(String(p).slice(0,128),w.s,w.i),w.h)}
+const pwDefault=()=>!PW||PW.h===PW0.h;
+const LK_MAX=5,lkGet=()=>{try{const v=JSON.parse(localStorage.getItem('al_lk'));return v&&typeof v.n==='number'&&typeof v.u==='number'?v:{n:0,u:0}}catch(e){return{n:0,u:0}}};
+const lkMsg=u=>'ძალიან ბევრი არასწორი ცდა — შესვლა დაბლოკილია '+Math.max(1,Math.ceil((u-Date.now())/60000))+' წუთით';
+function saveData(){const products=P.map(p=>{const o={...p};if(o.k)delete o.img;return o});try{localStorage.setItem('al_data',JSON.stringify({products,contact:CONTACT,cats:CATS,texts:TXO,pw:PW||undefined}));return true}catch(e){toast('მეხსიერება გადაივსო — სურათი ძალიან დიდია');return false}}
+function refreshAll(){if($('hq').value.trim())hsRun();renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgCat').hidden)renderCatPage(curCat);$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email}
+$('admB').onclick=()=>{if(sessionStorage.getItem('al_adm')==='1')return openAdm();$('lgE').textContent='';$('lgP').value='';openSheet($('login'))};
+$('lgF').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button'),lk=lkGet();
+ if(lk.u>Date.now()){$('lgE').textContent=lkMsg(lk.u);return}
+ if(!window.crypto||!crypto.subtle){$('lgE').textContent='შესვლა შესაძლებელია მხოლოდ დაცული (https://) კავშირით';return}
+ btn.disabled=true;$('lgE').textContent='';let ok=false;try{ok=await pwCheck($('lgP').value)}catch(x){}btn.disabled=false;
+ if(ok){localStorage.removeItem('al_lk');sessionStorage.setItem('al_adm','1');closeSheet(true);openAdm();return}
+ lk.n++;if(lk.n>=LK_MAX)lk.u=Date.now()+Math.min(30*60e3,60e3*2**(lk.n-LK_MAX));try{localStorage.setItem('al_lk',JSON.stringify(lk))}catch(x){}
+ $('lgE').textContent=lk.n>=LK_MAX?lkMsg(lk.u):'პაროლი არასწორია — დარჩა '+(LK_MAX-lk.n)+' ცდა';$('lgP').select()};
+let AT='p',AQ='',AE=null,ACAT='';
+const AI={p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+ k:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
+ c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+ d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>',
+ out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg>',
+ q:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
+function openAdm(){$('adm').hidden=false;lockPage();renderAdm()}
+function closeAdm(){$('adm').hidden=true;unlockPage();AE=null}
+function renderAdm(){const tabs=[['p','პროდუქტები','პროდუქტი'],['k','კატეგორიები','კატეგორია'],['t','ტექსტები','ტექსტი'],['c','კონტაქტი','კონტაქტი'],['d','მონაცემები','მონაცემი']];const sc=$('adm').querySelector('.ad-main');const st=sc?sc.scrollTop:0;
+ $('adm').innerHTML=`<div class="adx"><aside class="ad-side"><div class="ad-brand"><span class="logo" aria-hidden="true"><i class="lg lg-a"></i><i class="lg lg-b"></i></span><small>ადმინ პანელი</small></div>
+ <nav class="ad-tabs" aria-label="ადმინის განყოფილებები">${tabs.map(([k,l,sl])=>`<button class="${AT===k?'on':''}" data-at="${k}" ${AT===k?'aria-current="page"':''}>${AI[k]}<span class="tl">${l}</span><span class="ts">${sl}</span></button>`).join('')}</nav><span class="sp"></span>
+ <div class="ad-foot"><button data-ax="close" aria-label="საიტზე დაბრუნება">${AI.back}<span>საიტზე დაბრუნება</span></button><button data-ax="out" aria-label="გასვლა">${AI.out}<span>გასვლა</span></button></div></aside>
+ <section class="ad-main"><div class="ad-in">${pwDefault()&&AT!=='d'?'<div class="ad-warn-b" role="note">⚠ ადმინის პაროლი ჯერ ისევ საწყისია (0000) — ნებისმიერს შეუძლია გამოიცნოს.<button type="button" data-at="d">შეცვლა</button></div>':''}${AT==='p'?admP():AT==='k'?admK():AT==='t'?admT():AT==='c'?admC():admD()}</div></section></div>`;
+ if((AT==='p'||AT==='t')&&st)$('adm').querySelector('.ad-main').scrollTop=st;if(AT==='c')initAdMap()}
+function admP(){const q=AQ.trim().toLowerCase().replace(/^#/,'');const L=P.filter(p=>(!q||p.name.toLowerCase().includes(q)||String(p.code||'').includes(q))&&(!ACAT||p.cat===ACAT));
+ const st=[[P.length,'სულ პროდუქტი'],[P.filter(p=>p.old>p.price).length,'ფასდაკლებით'],[P.filter(p=>p.pop).length,'სიახლეებში'],[CATS.length,'კატეგორია']];
+ return `<header class="ad-top"><div><h1>პროდუქტები</h1><p>დააჭირე პროდუქტს რედაქტირებისთვის</p></div><span class="sp" style="flex:1"></span><button class="pri" data-ax="new">+ ახალი პროდუქტი</button></header>
+ <div class="ad-stats">${st.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="ad-bar"><label class="ad-search">${AI.q}<span class="sr">ძებნა</span><input id="aq" placeholder="ძებნა სახელით ან კოდით…" value="${esc(AQ)}" autocomplete="off"></label>
+ <label class="sr" for="acat">კატეგორია</label><select class="ad-sel" id="acat"><option value="">ყველა კატეგორია</option>${CATS.map(c=>`<option value="${c.id}" ${ACAT===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="ad-table"><div class="ad-tr ad-th"><span>პროდუქტი</span><span>კატეგორია</span><span>ასაკი</span><span>ფასი</span><span>სტატუსი</span><span></span></div>
+ ${L.slice(0,200).map(p=>`<div class="ad-tr" data-ae="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} — რედაქტირება"><span class="ad-p"><span class="im"><img src="${esc(p.img)}" alt="" loading="lazy"></span><span class="nm">${esc(p.name)}<small><span class="ad-code">${p.code||''}</span>${esc(p.brand||'')}<span class="mob">${p.brand?' · ':''}${esc(catName(p.cat))}</span></small></span></span><span class="ad-c">${esc(catName(p.cat))}</span><span class="ad-c">${esc(p.age||'—')}</span><span class="ad-pr"><b>${fmt(p.price)}</b>${p.old>p.price?`<s>${fmt(p.old)}</s>`:''}</span><span>${p.pop?'<i class="bdg n">სიახლე</i>':''}${p.old>p.price?`<i class="bdg s">-${disc(p)}%</i>`:''}</span><span class="ad-ed">${AI.ed}</span></div>`).join('')||'<p class="hint" style="padding:24px 16px;margin:0">ვერაფერი მოიძებნა</p>'}
+ ${L.length>200?`<div class="ad-more">ნაჩვენებია 200 / ${L.length} — დააზუსტე ძებნა ან აირჩიე კატეგორია</div>`:`<div class="ad-more">${L.length} პროდუქტი</div>`}</div>`}
+function edForm(p){return `<div class="amo" id="amo"><form class="amb" id="aeF" aria-labelledby="aeT"><div class="amb-h"><h3 id="aeT">${p.id?'რედაქტირება':'ახალი პროდუქტი'}${p.code?`<span class="ad-code lg">კოდი ${p.code}</span>`:''}</h3><button type="button" class="amb-x" data-ax="cancel" aria-label="დახურვა">${I.x}</button></div>
+ <div class="amb-g"><div class="amb-img"><img id="aeI" src="${esc(p.img||'')}" alt=""><label class="up">სურათის არჩევა<input type="file" accept="image/*" id="aeFile" hidden></label></div><div>
+ <label>სახელი<input name="name" required value="${esc(p.name||'')}"></label>
+ <div class="g2"><label>ფასი (₾)<input name="price" type="number" step="0.01" min="0" required value="${p.price??''}"></label><label>ძველი ფასი (ფასდაკლებისთვის)<input name="old" type="number" step="0.01" min="0" value="${p.old||''}"></label></div>
+ <div class="g2"><label>კატეგორია<select name="cat">${CATS.map(c=>`<option value="${c.id}" ${p.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>ასაკი<select name="age">${['','2-4','5-7','8+'].map(a=>`<option ${p.age===a?'selected':''}>${a}</option>`).join('')}</select></label></div>
+ <label>ბრენდი<input name="brand" value="${esc(p.brand||'')}"></label>
+ <label>აღწერა<textarea name="desc" rows="4">${esc(p.desc||'')}</textarea></label>
+ <label class="ck"><input type="checkbox" name="pop" ${p.pop?'checked':''}> „სიახლეებში" ჩვენება</label>
+ </div></div>
+ <div class="amb-a"><button class="pri">შენახვა</button><button type="button" data-ax="cancel">გაუქმება</button>${p.id?`<span class="sp"></span><button type="button" class="dg" data-ax="del">წაშლა</button>`:''}</div></form></div>`}
+function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/webp',.82))};im.onerror=rej;im.src=u})}
+function admK(){
+ return `<header class="ad-top"><div><h1>კატეგორიები</h1><p>ახალი კატეგორია მაშინვე გამოჩნდება საიტის კატეგორიების გვერდზე და პროდუქტის ფორმაში</p></div></header>
+ <form class="acard" id="akF"><h4>ახალი კატეგორია</h4><div class="arw" style="margin:0"><label class="sr" for="akN">კატეგორიის სახელი</label><input id="akN" name="name" maxlength="40" placeholder="მაგ. ზაფხულის სათამაშოები" autocomplete="off" required><button class="pri">+ დამატება</button></div></form>
+ <div class="ad-table ak-t">${CATS.map(c=>{const [b,f]=cpal(c),n=cCount(c.id);return `<div class="ak-r" data-cid="${c.id}"><span class="ak-n" style="--cb:${b};--cf:${f}" aria-hidden="true">${cnum(c)}</span><input class="ak-in" data-cid="${c.id}" value="${esc(c.name)}" maxlength="40" aria-label="კატეგორიის სახელი — ჩაასწორე და დააჭირე Enter"><span class="ak-c">${n} სათამაშო</span><button type="button" class="ak-b ak-v" data-ax="kview" data-cid="${c.id}">ნახვა</button><button type="button" class="ak-b ak-d dg" data-ax="kdel" data-cid="${c.id}"${n?' aria-disabled="true" title="ჯერ გადაიტანე სათამაშოები სხვა კატეგორიაში"':''}>წაშლა</button></div>`}).join('')}
+ <div class="ad-more">${CATS.length} კატეგორია · სახელის შესაცვლელად ჩაასწორე ველში და დააჭირე Enter · წაიშლება მხოლოდ ცარიელი კატეგორია</div></div>`}
+function renameCat(inp){const c=CATS.find(x=>x.id===inp.dataset.cid);if(!c)return;const v=inp.value.trim().replace(/\s+/g,' ');
+ if(!v){inp.value=c.name;toast('სახელი ცარიელი ვერ იქნება');return}
+ if(v===c.name){inp.value=v;return}
+ if(CATS.some(x=>x!==c&&x.name.toLowerCase()===v.toLowerCase())){inp.value=c.name;toast('ასეთი კატეგორია უკვე არსებობს');return}
+ const old=c.name;c.name=v;inp.value=v;if(saveData()){refreshAll();toast('სახელი შეიცვალა ✓')}else{c.name=old;inp.value=old}}
+const TXG=[['logo','ლოგო'],['nav','მენიუ (ზედა, მობილური და ქვედა)'],['hero','მთავარი — დიდი სათაური'],['hs','მთავარი — ძებნა'],['hnew','მთავარი — სიახლეები'],['promo','მთავარი — შეთავაზებები'],['shop','მთავარი — ყველა სათამაშო'],['trust','მთავარი — უპირატესობები'],['back','ღილაკები „უკან“'],['sale','აქციების გვერდი'],['new','სიახლეების გვერდი'],['cats','კატეგორიების გვერდები'],['ct','კონტაქტის გვერდი'],['cart','კალათა და შეკვეთა'],['srch','ძებნის ფანჯარა'],['ft','ქვედა ზოლი']];
+const TXL={'logo.a':'Aladdin — ზედა ზოლი და მენიუ','logo.b':'Toy shop — ზედა ზოლი და მენიუ','logo.fa':'Aladdin — ქვედა ზოლი','logo.fb':'Toy shop — ქვედა ზოლი'};
+const toHex=c=>{c=String(c||'').trim();if(c[0]==='#')return c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c.slice(0,7);const m=c.match(/[\d.]+/g)||[0,0,0];return '#'+m.slice(0,3).map(n=>Math.min(255,Math.round(+n)).toString(16).padStart(2,'0')).join('')};
+function txDefColor(el){const lg=el.classList.contains('lg'),st=el.style,keep=[st.color,st.webkitTextFillColor,st.backgroundImage,st.backgroundColor];
+ if(lg)st.backgroundColor='';else{st.color='';st.webkitTextFillColor='';st.backgroundImage=''}
+ const cs=getComputedStyle(el);let c=lg?cs.backgroundColor:cs.color;
+ if(!lg&&/^rgba\(.*,\s*0\)$|^transparent$/.test(c)){const m=cs.backgroundImage.match(/rgba?\([^)]*\)/);if(m)c=m[0]}
+ [st.color,st.webkitTextFillColor,st.backgroundImage,st.backgroundColor]=keep;return toHex(c)}
+function txRow(k){const el=txEls(k)[0],o=TXO[k]||{},lg=el.classList.contains('lg'),ph=el.hasAttribute('data-tp'),d=TXD[k]||'',cur=tx(k);
+ const lab=TXL[k]||(ph?'მინიშნება ველში: ':'')+'„'+(d.length>70?d.slice(0,68)+'…':d)+'“';
+ return `<div class="tx-r" data-k="${k}"><div class="tx-l">${esc(lab)}${TXO[k]?'<b>შეცვლილი</b>':''}</div>
+ ${lg?'':cur.length>60||d.length>60?`<textarea class="tx-i" data-k="${k}" rows="2" aria-label="ტექსტი">${esc(cur)}</textarea>`:`<input class="tx-i" data-k="${k}" value="${esc(cur)}" aria-label="ტექსტი">`}
+ ${ph?'':`<label class="tx-c" title="ფერი"><span class="sr">ფერი</span><input type="color" class="tx-cc" data-k="${k}" value="${o.c||txDefColor(el)}"></label>`}
+ ${ph||k==='logo.b'||k==='logo.fb'?'':`<label class="tx-s" title="ზომა"><span class="sr">ზომა</span><input type="range" class="tx-ss" data-k="${k}" min="50" max="200" step="5" value="${o.k||100}"><output>${o.k||100}%</output></label>`}
+ <button type="button" class="tx-b tx-v" data-ax="tview" data-k="${k}">ნახვა</button><button type="button" class="tx-b tx-x" data-ax="treset" data-k="${k}" title="საწყისზე დაბრუნება" aria-label="საწყისზე დაბრუნება">↺</button></div>`}
+function admT(){const keys=[...new Set([...document.querySelectorAll('[data-t]')].map(e=>e.dataset.t))],n=keys.filter(k=>TXO[k]).length;
+ return `<header class="ad-top"><div><h1>ტექსტები</h1><p>შეცვალე საიტის ნებისმიერი წარწერა, მისი ფერი და ზომა — ცვლილება მაშინვე ჩანს საიტზე</p></div><span class="sp" style="flex:1"></span>${n?'<button class="dg" data-ax="txall">ყველა ტექსტის საწყისზე დაბრუნება</button>':''}</header>
+ <div class="tx-top"><label class="ad-search">${AI.q}<span class="sr">ტექსტის ძებნა</span><input id="txq" placeholder="მოძებნე ტექსტი…" autocomplete="off"></label><span class="tx-st" id="txSt" aria-live="polite">${n?n+' ტექსტი შეცვლილია':''}</span></div>
+ ${TXG.map(([g,gl])=>{const ks=keys.filter(k=>k.split('.')[0]===g);return ks.length?`<section class="tx-g" data-g="${g}"><h4>${gl}</h4><div class="ad-table">${ks.map(txRow).join('')}</div></section>`:''}).join('')}`}
+let txT=0;
+function txSave(){clearTimeout(txT);txT=setTimeout(()=>{if(saveData()){const s=$('txSt');if(s)s.textContent='✓ შენახულია'}},450)}
+function txMark(k){const r=$('adm').querySelector('.tx-r[data-k="'+k+'"] .tx-l');if(!r)return;const b=r.querySelector('b');if(TXO[k]&&!b)r.insertAdjacentHTML('beforeend','<b>შეცვლილი</b>');if(!TXO[k]&&b)b.remove()}
+function txSet(k,f,v){const o=TXO[k]||(TXO[k]={});if(v===null||v===undefined)delete o[f];else o[f]=v;if(!Object.keys(o).length)delete TXO[k];
+ txApply(k);if(k==='shop.h'&&$('shopT').dataset.dflt)$('shopT').textContent=tx(k);txMark(k);txSave()}
+function txFilter(q){q=q.trim().toLowerCase();$('adm').querySelectorAll('.tx-g').forEach(g=>{let any=0;g.querySelectorAll('.tx-r').forEach(r=>{const k=r.dataset.k,hit=!q||(TXL[k]||'').toLowerCase().includes(q)||(TXD[k]||'').toLowerCase().includes(q)||tx(k).toLowerCase().includes(q);r.hidden=!hit;if(hit)any=1});g.hidden=!any})}
+function txView(k){const els=[...txEls(k)],pg=els.map(e=>e.closest('#home,#pgSale,#pgContact,#pgNew,#pgCats,#pgCat')).find(Boolean);
+ closeAdm();
+ if(pg){const h={home:'#top',pgSale:'#sale',pgContact:'#contact',pgNew:'#new',pgCats:'#cats',pgCat:'#cat/'+(curCat||CATS[0].id)}[pg.id];if(location.hash!==h)location.hash=h;else route()}
+ setTimeout(()=>{const shown=e=>e.offsetParent!==null&&!(e.closest('.sheet')&&!e.closest('.sheet.on'));let el=els.find(shown);
+  if(!el){const sh=els[0].closest('.sheet');if(sh)openSheet(sh);el=els[0]}
+  if(!el.closest('.sheet'))el.scrollIntoView({block:'center',behavior:'smooth'});
+  const t=el.classList.contains('lg')?el.parentNode:el;t.classList.remove('tx-flash');void t.offsetWidth;t.classList.add('tx-flash');setTimeout(()=>t.classList.remove('tx-flash'),2600)},450)}
+function admC(){const c=CONTACT;const f=(k,l,v,ta)=>`<label>${l}${ta?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>`;
+ return `<header class="ad-top"><div><h1>კონტაქტი</h1><p>ეს ინფორმაცია ჩანს კონტაქტის გვერდზე და საიტის ქვედა ნაწილში</p></div></header><form class="acard" id="acF"><h4>საკონტაქტო ინფორმაცია</h4><div class="g2">${f('phone','ტელეფონი',c.phone)}${f('email','ელფოსტა',c.email)}${f('address','მისამართი (ტექსტი)',c.address)}${f('map','მისამართი რუკისთვის (თუ პინი არ არის დასმული)',c.map)}</div>
+ <h4>შეკვეთები</h4><p class="hint" style="margin:-6px 0 12px">კალათიდან გაფორმებული შეკვეთა ამ ნომერზე მოვა WhatsApp-ით, Viber-ით ან SMS-ით — სათამაშოს სახელით, კოდით, ფასით და ბმულით.</p><div class="g2">${f('orders','შეკვეთების მიმღები ნომერი',c.orders||c.phone)}</div>
+ <h4>მაღაზიის ლოკაცია რუკაზე</h4><p class="hint" style="margin:-6px 0 12px">დააჭირე რუკაზე მაღაზიის ზუსტ ადგილს ან გადაათრიე პინი. შეგიძლია ჩასვა კოორდინატები ან Google Maps-ის ბმულიც (Google Maps-ში ადგილზე მარჯვენა ღილაკით დაჭერისას პირველივე ხაზი კოორდინატებია).</p>
+ <div class="ad-map" id="adMap"><span>რუკა იტვირთება…</span></div>
+ <div class="pin-row"><label>კოორდინატები ან Google Maps ბმული<input name="pin" id="pinIn" value="${esc(c.pin||'')}" placeholder="მაგ. 41.715100, 44.827100" autocomplete="off"></label><button type="button" data-ax="geo">ჩემი მდებარეობა</button></div>
+ <h4>საათები, მიწოდება, გადახდა</h4><div class="g2">${f('hours','სამუშაო საათები (თითო ხაზზე: დღე | საათი)',c.hours.map(h=>h.join(' | ')).join('\n'),1)}${f('pay','გადახდის მეთოდები (თითო ხაზზე ერთი)',c.pay.join('\n'),1)}</div>${f('delivery','მიწოდების წესები (თითო ხაზზე ერთი)',c.delivery.join('\n'),1)}${f('payNote','შენიშვნა გადახდაზე',c.payNote)}
+ <div class="arw"><button class="pri">შენახვა</button></div></form>`}
+function admD(){return `<header class="ad-top"><div><h1>მონაცემები</h1><p>ცვლილებების შენახვა, გადატანა და აღდგენა</p></div></header><div class="acard"><h4>სად ინახება ცვლილებები?</h4><p class="hint">ცვლილებები ინახება <b>მხოლოდ ამ ბრაუზერში</b>. სხვა მომხმარებლები მათ ვერ ნახავენ, სანამ საიტი არ განახლდება. ცვლილებების ყველასთვის გამოსაქვეყნებლად ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს.</p>
+ <div class="arw"><button class="pri" data-ax="exp">ფაილის ჩამოტვირთვა (JSON)</button><label class="up">ფაილის ატვირთვა<input type="file" accept="application/json" id="impF" hidden></label><button class="dg" data-ax="reset">საწყისზე დაბრუნება</button></div></div>${pwCard()}`}
+function pwCard(){return `<form class="acard" id="pwF"><h4>ადმინის პაროლი</h4>
+ ${pwDefault()?'<p class="pw-st bad">⚠ ჯერ ისევ საწყისი პაროლია (0000). შეცვალე ახლავე — მინიმუმ 8 სიმბოლო, სასურველია ასოები და ციფრები ერთად.</p>':'<p class="pw-st ok">✓ პაროლი შეცვლილია. კოდში ინახება მხოლოდ მისი დაშიფრული ანაბეჭდი და არა თავად პაროლი.</p>'}
+ <label>ახლანდელი პაროლი<input type="password" name="cur" autocomplete="current-password" required maxlength="128"></label>
+ <div class="g2"><label>ახალი პაროლი<input type="password" name="n1" autocomplete="new-password" required minlength="8" maxlength="128"></label><label>გაიმეორე ახალი პაროლი<input type="password" name="n2" autocomplete="new-password" required minlength="8" maxlength="128"></label></div>
+ <div class="arw"><button class="pri">პაროლის შეცვლა</button></div>
+ <p class="hint">ახალი პაროლი ამ ბრაუზერში მაშინვე იმოქმედებს. ყველა მოწყობილობაზე რომ იმოქმედოს, შეცვლის შემდეგ ჩამოტვირთე ფაილი (JSON) და გაუგზავნე დეველოპერს.</p></form>`}
+$('adm').addEventListener('click',async e=>{const b=e.target.closest('[data-at],[data-ax],[data-ae]');if(!b)return;
+ if(b.dataset.at){AT=b.dataset.at;renderAdm();return}
+ if(b.dataset.ae){AE={...P.find(p=>p.id===b.dataset.ae)};$('adm').insertAdjacentHTML('beforeend',edForm(AE));return}
+ const a=b.dataset.ax;
+ if(a==='close')closeAdm();
+ if(a==='geo'){if(!navigator.geolocation){toast('მდებარეობა მიუწვდომელია');return}b.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{b.disabled=false;setPin(pos.coords.latitude,pos.coords.longitude,true);toast('პინი დაისვა შენს მდებარეობაზე — შეამოწმე და შეინახე')},()=>{b.disabled=false;toast('მდებარეობა ვერ განისაზღვრა')},{enableHighAccuracy:true,timeout:10000})}
+ if(a==='out'){sessionStorage.removeItem('al_adm');closeAdm();toast('გამოხვედი ადმინიდან')}
+ if(a==='new'){AE={id:'',name:'',price:'',old:0,cat:CATS[0].id,age:'',brand:'',desc:'',pop:true,img:''};$('adm').insertAdjacentHTML('beforeend',edForm(AE))}
+ if(a==='tview'){txView(b.dataset.k);return}
+ if(a==='treset'){const k=b.dataset.k;delete TXO[k];txApply(k);if(k==='shop.h'&&$('shopT').dataset.dflt)$('shopT').textContent=tx(k);const r=b.closest('.tx-r');r.outerHTML=txRow(k);txSave();return}
+ if(a==='txall'){if(b.dataset.sure){TXO={};txApply();if($('shopT').dataset.dflt)$('shopT').textContent=tx('shop.h');saveData();renderAdm();toast('ყველა ტექსტი საწყისზე დაბრუნდა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? დააჭირე კიდევ ერთხელ'}return}
+ if(a==='kview'){closeAdm();location.hash='#cat/'+b.dataset.cid}
+ if(a==='kdel'){const id=b.dataset.cid,n=cCount(id);if(n){toast(`ჯერ ${n} სათამაშო გადაიტანე სხვა კატეგორიაში`);return}if(CATS.length<2)return;
+  if(b.dataset.sure){const i=CATS.findIndex(x=>x.id===id);if(i<0)return;const [rm]=CATS.splice(i,1);if(!saveData()){CATS.splice(i,0,rm);return}if(ACAT===id)ACAT='';renderAdm();refreshAll();if(curCat===id&&!$('pgCat').hidden)location.hash='#cats';toast('კატეგორია წაიშალა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული?'}}
+ if(a==='cancel')$('amo').remove();
+ if(a==='del'){if(b.dataset.sure){P=P.filter(p=>p.id!==AE.id);saveData();$('amo').remove();renderAdm();refreshAll();toast('წაიშალა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ?'}}
+ if(a==='exp'){const blob=new Blob([localStorage.getItem('al_data')||JSON.stringify({products:P.map(p=>{const o={...p};if(o.k)delete o.img;return o}),contact:CONTACT,cats:CATS,texts:TXO,pw:PW||undefined})],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='aladdin-data.json';l.click()}
+ if(a==='reset'){if(b.dataset.sure){localStorage.removeItem('al_data');location.reload()}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? ყველა ცვლილება წაიშლება'}}
+});
+$('adm').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id==='txq'){txFilter(t.value);return}if(!k)return;
+ if(t.classList.contains('tx-i'))txSet(k,'t',t.value===TXD[k]?null:t.value);
+ else if(t.classList.contains('tx-cc'))txSet(k,'c',t.value);
+ else if(t.classList.contains('tx-ss')){t.nextElementSibling.textContent=t.value+'%';txSet(k,'k',+t.value===100?null:+t.value)}});
+$('adm').addEventListener('input',e=>{if(e.target.id==='aq'){AQ=e.target.value;const pos=e.target.selectionStart;renderAdm();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)}});
+$('adm').addEventListener('input',e=>{if(e.target.id!=='pinIn'||!adMk)return;const q=parsePin(e.target.value);if(q){adMk.setLatLng(q).setOpacity(1);adMap.setView(q,17)}});
+$('adm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ae]'))e.target.click();
+ if(e.target.classList.contains('ak-in')){if(e.key==='Enter'){e.preventDefault();renameCat(e.target);e.target.blur()}if(e.key==='Escape'){const c=CATS.find(x=>x.id===e.target.dataset.cid);if(c)e.target.value=c.name;e.target.blur()}}});
+$('adm').addEventListener('change',async e=>{if(e.target.id==='acat'){ACAT=e.target.value;renderAdm();return}
+ if(e.target.classList.contains('ak-in')){renameCat(e.target);return}
+ if(e.target.id==='aeFile'&&e.target.files[0]){try{AE.img=await compress(e.target.files[0]);delete AE.k;$('aeI').src=AE.img}catch(x){toast('სურათი ვერ წაიკითხა')}}
+ if(e.target.id==='impF'&&e.target.files[0]){const fl=e.target.files[0];e.target.value='';try{if(fl.size>40e6)throw 0;const d=cleanData(JSON.parse(await fl.text()));if(!d||!d.products)throw 0;localStorage.setItem('al_data',JSON.stringify(d));location.reload()}catch(x){toast('ფაილი არასწორია ან ძალიან დიდია')}}});
+$('adm').addEventListener('submit',async e=>{if(e.target.id!=='pwF')return;const f=new FormData(e.target),btn=e.target.querySelector('.pri'),cur=f.get('cur'),n1=f.get('n1'),n2=f.get('n2');
+ if(!window.crypto||!crypto.subtle){toast('პაროლის შეცვლა შესაძლებელია მხოლოდ დაცული (https://) კავშირით');return}
+ if(n1.length<8){toast('ახალი პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს');return}
+ if(n1!==n2){toast('ახალი პაროლები ერთმანეთს არ ემთხვევა');return}
+ btn.disabled=true;try{if(!await pwCheck(cur)){toast('ახლანდელი პაროლი არასწორია');btn.disabled=false;return}
+  const s=hex(crypto.getRandomValues(new Uint8Array(16))),h=await pwHash(n1,s,PW0.i),old=PW;PW={s,h,i:PW0.i};
+  if(!saveData()){PW=old;btn.disabled=false;return}renderAdm();toast('პაროლი შეიცვალა ✓')}catch(x){btn.disabled=false;toast('პაროლი ვერ შეიცვალა')}});
+$('adm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+ if(e.target.id==='aeF'){const o={...AE,name:f.get('name').trim(),price:+f.get('price'),old:+f.get('old')||0,cat:f.get('cat'),age:f.get('age'),brand:f.get('brand').trim(),desc:f.get('desc'),pop:!!f.get('pop')};
+  if(!o.id){o.id='u'+Date.now();o.t=0;P.unshift(o)}else P=P.map(p=>p.id===o.id?o:p);ensureCodes();
+  if(saveData()){$('amo').remove();renderAdm();refreshAll();toast('შენახულია ✓')}}
+ if(e.target.id==='akF'){const v=(f.get('name')||'').trim().replace(/\s+/g,' ');if(!v)return;
+  if(CATS.some(x=>x.name.toLowerCase()===v.toLowerCase())){toast('ასეთი კატეგორია უკვე არსებობს');$('akN').select();return}
+  CATS.push({id:'k'+Date.now().toString(36),name:v});if(!saveData()){CATS.pop();return}
+  renderAdm();refreshAll();const rows=$('adm').querySelectorAll('.ak-r'),r=rows[rows.length-1];r.classList.add('ak-new');r.scrollIntoView({block:'nearest'});$('akN').focus({preventScroll:true});toast('კატეგორია დაემატა ✓ — ახლა პროდუქტს შეგიძლია მიანიჭო');return}
+ if(e.target.id==='acF'){const pinRaw=(f.get('pin')||'').trim(),pinP=parsePin(pinRaw);if(pinRaw&&!pinP){toast('ლოკაცია ვერ ამოვიცანი — ჩასვი კოორდინატები, მაგ. 41.7151, 44.8271');return}const lines=k=>f.get(k).split('\n').map(s=>s.trim()).filter(Boolean);
+  Object.assign(CONTACT,{orders:(f.get('orders')||'').trim()||f.get('phone').trim(),pin:pinP?pinP.join(', '):'',phone:f.get('phone').trim(),email:f.get('email').trim(),address:f.get('address').trim(),map:f.get('map').trim(),payNote:f.get('payNote').trim(),hours:lines('hours').map(l=>{const [d,...h]=l.split('|');return [d.trim(),h.join('|').trim()]}),delivery:lines('delivery'),pay:lines('pay')});
+  $('cMap').removeAttribute('src');if(saveData()){refreshAll();toast('შენახულია ✓')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adm').hidden){if($('amo'))$('amo').remove();else closeAdm()}});
+
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash&&!a.dataset.cat){e.preventDefault();route()}});
+/* playful floating shapes */
+(()=>{const S=['<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z" fill="#ffc83d"/></svg>','<svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="#ff8fb1"/></svg>','<svg width="26" height="14" viewBox="0 0 26 14"><path d="M2 10c4-8 7 4 11-3s7 4 11-3" fill="none" stroke="#5ec9b6" stroke-width="3" stroke-linecap="round"/></svg>','<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="4" fill="#8f7bff"/></svg>','<svg width="20" height="20"><circle cx="10" cy="10" r="7" fill="none" stroke="#6cb8ff" stroke-width="3"/></svg>'];
+ const r=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+ $('bgfx').innerHTML+=Array.from({length:22},(_,i)=>`<i style="left:${(r(i+1)*96).toFixed(1)}%;top:${(r(i+50)*96).toFixed(1)}%;animation-delay:${(r(i+9)*-14).toFixed(1)}s;animation-duration:${(10+r(i+3)*10).toFixed(1)}s">${S[i%S.length]}</i>`).join('')})();
+/* night sky: twinkling stars and an occasional shooting star */
+(()=>{const r=n=>{const x=Math.sin(n*78.233+1.7)*43758.5453;return x-Math.floor(x)};
+ $('skyfx').innerHTML=Array.from({length:34},(_,i)=>`<i style="left:${(r(i)*100).toFixed(2)}%;top:${(r(i+40)*92).toFixed(2)}%;--s:${r(i+80)>.82?3:2}px;--tw:${(3.5+r(i+120)*4).toFixed(2)}s;--dl:${(-r(i+160)*7).toFixed(2)}s"></i>`).join('')+
+ '<b style="left:82%;top:9%"></b><b style="left:52%;top:5%;animation-delay:-6.5s;animation-duration:17s"></b>'})();

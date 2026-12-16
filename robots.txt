@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dadunadze1.github.io/aladdin/sitemap.xml
