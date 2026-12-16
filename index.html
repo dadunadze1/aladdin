@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#16133f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316133f'/%3E%3Cpath d='M14 40c8 0 10-6 18-6h10c4 0 6-3 8-6-1 6-4 10-9 12H22c-3 0-6 0-8 0z' fill='%23e9b949'/%3E%3Ccircle cx='46' cy='18' r='3' fill='%23e9b949'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
   --ink:#16133f;--ink2:#221d5c;--ink3:#2e2878;
@@ -510,7 +510,6 @@ h1,h2,h3,.brand,.price{letter-spacing:.01em}
 .ah{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;background:#2a2650;color:#fff}
 .ah button{color:#fff;background:#ffffff1f;border-radius:10px;padding:8px 14px;font-size:14px}
 .at{display:flex;gap:6px;margin-left:14px}.at button.on{background:#fff;color:#2a2650;font-weight:600}
-.ab{max-width:900px;margin:0 auto;padding:20px}
 .arw{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .arw input{flex:1;min-width:180px;height:46px;border-radius:12px;border:1.5px solid #d9d3ef;padding:0 14px;outline:0}
 .adm button.pri,.amo button.pri{background:#6b4ee6;color:#fff;border-radius:12px;padding:12px 18px;font-weight:600}
@@ -692,6 +691,219 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
  .promos2{grid-template-columns:1fr}
 }
 @media(max-width:640px){.cats{grid-auto-columns:124px;gap:8px}.cat{font-size:12px}.pcap{left:10px;bottom:10px;padding:7px 8px 7px 12px}.pcap b{font-size:13px}.pcap i{font-size:12px;padding:5px 10px}.pimg,.phi{border-radius:18px}}
+
+/* ===== v8: design system — kids e-commerce (ui-ux-pro-max: playful + clay, Fredoka/Noto Sans Georgian, motion tokens) ===== */
+:root{
+ --display:"Fredoka","Noto Sans Georgian",system-ui,sans-serif;
+ --sans:"Noto Sans Georgian","Fredoka",system-ui,-apple-system,sans-serif;
+ --serif:var(--display);
+ --out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
+ --t1:.16s;--t2:.28s;--t3:.5s;
+ --night:#1c1557;--gold:#ffc94d;--goldd:#d99a12;--goldtx:#2b1d00;--lav:#d9d2ff;
+ --clay:inset 0 2px 0 #ffffff,inset 0 -5px 0 #1c155714,0 16px 32px -16px #0a062bb0;
+ --clay-h:inset 0 2px 0 #ffffff,inset 0 -5px 0 #1c155714,0 26px 44px -18px #0a062bdd;
+}
+body{font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:400}
+h1,h2,h3,h4,.brand,.price,.tag,.b,.pcap,.save,.chip,.cnt{font-family:var(--display)}
+.sh p,.hero p,.promo p,.desc,.pht p{font-weight:400}
+.brand{font-weight:700;letter-spacing:.01em}
+
+/* header nav: clear "you are here" */
+.nav a{font-size:15px;font-weight:500;padding:9px 16px;transition:background var(--t1),color var(--t1)}
+.nav a.on{background:var(--gold);color:var(--goldtx);font-weight:600}
+.nav a.on:hover{background:#ffd76e;color:var(--goldtx)}
+.mnav a.on{background:#f3eefe;color:var(--ink);font-weight:600}
+
+/* intro: soft entrance + slow gold shine */
+.intro>*{animation:fadeUp .8s var(--out) backwards}
+.intro h1{animation-delay:.08s;font-weight:800}.intro .ctas{animation-delay:.18s}
+.intro h1 em{background:linear-gradient(100deg,#ffd36b 0,#ffd36b 42%,#fff7dc 50%,#ffd36b 58%,#ffd36b 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s ease-in-out 1.2s infinite}
+@keyframes shine{0%{background-position:100% 0}18%,100%{background-position:0 0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}}
+
+/* buttons */
+.b{font-weight:600;letter-spacing:.01em}
+.b-gold{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffd76e,#ffc94d);color:var(--goldtx);box-shadow:0 10px 24px -10px #f2b632,inset 0 -3px 0 var(--goldd)}
+.b-gold:after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,#ffffffa0 50%,transparent);transform:skewX(-20deg);transition:left .7s var(--out);pointer-events:none}
+.b-gold:hover:after{left:135%}
+
+/* section heads */
+.sh h2{font-weight:700;font-size:clamp(24px,2.4vw,32px)}
+.sh p{font-size:15.5px;color:var(--lav)}
+.rv.in .sh h2:after{animation:starIn 1s var(--spring) .2s backwards}
+@keyframes starIn{from{transform:rotate(-160deg) scale(.2);opacity:0}}
+.link.all{color:#fff;font-family:var(--display);font-weight:600;font-size:15px;white-space:nowrap;padding:10px 4px;transition:color var(--t1)}
+.link.all span{display:inline-block;transition:transform var(--t2) var(--out)}
+.link.all:hover{color:#ffd36b}.link.all:hover span{transform:translateX(4px)}
+
+/* category tiles */
+.cat .cn{display:block;line-height:1.35}
+.cat .cc{display:block;margin-top:-4px;font:500 12.5px var(--sans);color:var(--lav);text-shadow:none}
+.cat:hover .cimg{transform:translateY(-6px) scale(1.04) rotate(-1.5deg)}
+
+/* product cards: soft clay */
+.pc{background:#fffdf8;border:0!important;border-radius:26px;box-shadow:var(--clay);transition:transform var(--t2) var(--out),box-shadow var(--t2) var(--out)}
+.pc:hover{transform:translateY(-6px);box-shadow:var(--clay-h)}
+.pc .pi{margin:8px 8px 0;border-radius:20px}
+.pc .pb{padding:14px 16px 16px}
+.pc h3{font-family:var(--sans);font-size:15px;font-weight:600;line-height:1.45;color:#211c4f}
+.pc .meta{font-size:12.5px;color:#7a7396}
+.price{font-family:var(--display);font-weight:700;font-size:20px;color:var(--night)}
+.price s{font-family:var(--sans);font-weight:500}
+.pc .add{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#ffd76e,#ffc94d);color:var(--goldtx);box-shadow:inset 0 -3px 0 var(--goldd);transition:transform var(--t2) var(--spring),background var(--t1)}
+.pc .add:hover{background:#ffd76e;color:var(--goldtx);transform:rotate(90deg) scale(1.06)}
+.pc .add.done{background:#2f9e6a;color:#fff;box-shadow:none;animation:pop .4s var(--spring)}
+.tag{font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:99px;background:var(--night)}
+.tag.sale{background:linear-gradient(135deg,#ff5f9e,#e0306f)}
+.fav{width:40px;height:40px}
+
+/* staggered entrance (cards, tiles) */
+.ani{opacity:0}
+.ani.go{opacity:1;animation:popIn .6s var(--spring) var(--d,0ms) backwards}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.95)}}
+.pg-in{animation:pgIn .5s var(--out) backwards}
+@keyframes pgIn{from{opacity:0;transform:translateY(14px)}}
+.tb .bd.bump{animation:bump .45s var(--spring)}
+@keyframes bump{40%{transform:scale(1.45)}}
+
+/* pages */
+.page{padding-top:26px}
+.back{height:40px;padding:0 16px 0 12px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff2b;margin-bottom:18px;font-family:var(--display);font-weight:600;transition:background var(--t1)}
+.back:hover{background:#ffffff26}
+.phi{position:relative;border-radius:28px}
+.phi:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff2e;pointer-events:none}
+.phi img{aspect-ratio:3/1;max-height:400px;object-fit:cover;object-position:var(--op,50% 22%)}
+.pg-in .phi img{animation:kb 1.6s var(--out) backwards}
+@keyframes kb{from{transform:scale(1.07)}}
+.pht{margin:24px 0 0}
+.pht h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,3.4vw,44px);line-height:1.15}
+.pht p{font-size:16px;color:var(--lav)}
+.tools2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 22px}
+.tools2 .chips{flex:1 1 auto;min-width:0}
+.cnt{color:var(--lav);font-size:14.5px;white-space:nowrap}
+
+/* all-categories page: one screen */
+.pht-c{text-align:center;margin-top:4px}
+.pht-c p{margin:0 auto}
+.catg{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;max-width:1152px;margin:18px auto 0}
+.catg .cat{width:calc((100% - 5*12px)/6);font-size:14px}
+.catg .cimg{max-width:190px}
+@media(min-width:901px){
+ #pgCats .back{display:flex;width:fit-content;margin-bottom:-40px;position:relative;z-index:1}
+ .catg .cimg{max-width:clamp(112px,calc((100vh - 330px)/3.4),160px)}
+}
+
+/* single category page */
+.cath{display:flex;align-items:center;gap:22px;color:#fff;margin:2px 0 0}
+.cath img{width:150px;height:auto;flex:none;filter:drop-shadow(0 12px 18px #0a062b99)}
+.pg-in .cath img{animation:popIn .7s var(--spring) .1s backwards}
+.cath h1{margin:0 0 4px;font:800 clamp(28px,3.4vw,42px)/1.15 var(--display)}
+.cath p{margin:0;color:var(--lav)}
+
+/* night sky: twinkles + rare shooting star (decorative, behind content) */
+.skyfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.skyfx i{position:absolute;width:var(--s,2px);height:var(--s,2px);border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #ffffffa0;opacity:.15;animation:twk var(--tw,5s) ease-in-out var(--dl,0s) infinite}
+@keyframes twk{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.85;transform:scale(1)}}
+.skyfx b{position:absolute;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff0,#ffffffd0 70%,#ffe7a3);opacity:0;transform:rotate(-24deg);animation:shoot 13s linear infinite}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-24deg)}1%{opacity:1}6%{opacity:0;transform:translate(-360px,160px) rotate(-24deg)}100%{opacity:0;transform:translate(-360px,160px) rotate(-24deg)}}
+
+/* login */
+.login{border:0;box-shadow:0 30px 80px -20px #0a062b99;border-radius:24px}
+.login h3{font-family:var(--display)}
+
+/* ---------- admin: desktop sidebar + table, mobile top bar + list ---------- */
+.adm{background:#f4f1fb;overflow:hidden;color:#1f1d4a;font-size:15px}
+.adx{display:grid;grid-template-columns:252px minmax(0,1fr);height:100%}
+.ad-side{background:var(--night);color:#e9e5ff;display:flex;flex-direction:column;gap:6px;padding:22px 14px}
+.ad-brand{display:flex;gap:10px;align-items:center;font:700 21px/1.1 var(--display);color:#fff;padding:2px 10px 22px}
+.ad-brand svg{width:34px;height:34px;flex:none}.ad-brand small{display:block;font:500 12.5px var(--sans);color:#b9b2e8;margin-top:3px}
+.ad-tabs,.ad-foot{display:flex;flex-direction:column;gap:4px}
+.ad-tabs button,.ad-foot button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border-radius:12px;color:#d9d3ff;font-size:15px;text-align:left;transition:background var(--t1),color var(--t1)}
+.ad-tabs svg,.ad-foot svg{width:20px;height:20px;flex:none}
+.ad-tabs button:hover,.ad-foot button:hover{background:#ffffff14;color:#fff}
+.ad-tabs button.on{background:var(--gold);color:var(--goldtx);font-weight:600}
+.ad-foot{border-top:1px solid #ffffff1f;padding-top:12px}
+.ad-main{overflow:auto;padding:0 40px 56px}
+.ad-in{max-width:1180px;margin:0 auto;padding-top:30px}
+.ad-top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.ad-top h1{margin:0;font:700 28px/1.2 var(--display);color:var(--night)}
+.ad-top p{margin:4px 0 0;color:#6d6585;font-size:14px}
+.ad-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.ad-stats div{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid #e9e3f7}
+.ad-stats b{display:block;font:700 28px/1.1 var(--display);color:var(--night)}
+.ad-stats span{font-size:13.5px;color:#6d6585}
+.ad-bar{display:flex;gap:12px;margin-bottom:14px}
+.ad-search{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #ddd6f3;border-radius:12px;padding:0 14px;height:46px;color:#8a84a6}
+.ad-search:focus-within{border-color:#6b4ee6}
+.ad-search input{flex:1;border:0;outline:0;background:none;font-size:15px;min-width:0;color:#1f1d4a}
+.ad-sel{height:46px;border-radius:12px;border:1.5px solid #ddd6f3;background:#fff;padding:0 14px;font-size:14.5px;min-width:230px;color:#1f1d4a}
+.ad-table{background:#fff;border:1px solid #e9e3f7;border-radius:16px;overflow:clip}
+.ad-tr{display:grid;grid-template-columns:minmax(240px,2.6fr) minmax(130px,1.3fr) 70px minmax(110px,1fr) minmax(120px,1fr) 40px;gap:14px;align-items:center;padding:10px 16px;border-top:1px solid #f0ecfa;cursor:pointer;transition:background var(--t1)}
+.ad-tr:hover,.ad-tr:focus-visible{background:#f8f5ff}
+.ad-th{position:sticky;top:0;z-index:1;background:#faf8ff;border-top:0;font-size:12.5px;font-weight:600;color:#6d6585;cursor:default;padding-top:12px;padding-bottom:12px}
+.ad-th:hover{background:#faf8ff}
+.ad-p{display:flex;align-items:center;gap:12px;min-width:0}
+.ad-p .im{width:52px;height:52px;border-radius:12px;background:#f3f0fb;display:grid;place-items:center;flex:none}
+.ad-p img{width:80%;height:80%;object-fit:contain}
+.ad-p .nm{min-width:0;font-weight:600;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ad-p small{display:block;font-weight:400;color:#7a7396;font-size:12.5px}
+.ad-p small .mob{display:none}
+.ad-c{font-size:14px;color:#4b4770}
+.ad-pr b{font:700 16px var(--display);color:var(--night)}.ad-pr s{display:block;color:#8a84a6;font-size:12.5px}
+.bdg{display:inline-block;font:600 12px/1 var(--display);font-style:normal;padding:5px 9px;border-radius:99px;margin:2px 4px 2px 0}
+.bdg.n{background:#e7e0ff;color:#4b2fc9}.bdg.s{background:#ffe1ec;color:#c2185b}
+.ad-ed{color:#8a84a6;display:grid;place-items:center}
+.ad-tr:hover .ad-ed{color:#6b4ee6}
+.ad-more{padding:14px 16px;color:#6d6585;font-size:13.5px;border-top:1px solid #f0ecfa}
+.adm .acard{border-radius:18px;padding:24px;border-color:#e9e3f7}
+.adm .acard h4{font:700 17px var(--display);color:var(--night);margin:4px 0 14px}
+.adm .g2{gap:0 16px}
+.adm button.pri{background:#6b4ee6;min-height:46px}
+.adm button.pri:hover{background:#5a3fd0}
+.amo{background:#1c15578a;align-items:center;padding:24px}
+.amb{width:min(840px,100%);padding:0;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 48px);box-shadow:0 30px 80px -20px #0a062b99;animation:pop .35s var(--out)}
+.amb-h{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #eee9f8}
+.amb-h h3{margin:0;font:700 21px var(--display);color:var(--night)}
+.amb-x{width:44px;height:44px;border-radius:50%!important;background:#f1edfb!important;padding:0!important;display:grid;place-items:center}
+.amb-g{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;padding:22px 24px;overflow:auto}
+.amb-img{display:flex;flex-direction:column;gap:10px}
+.amb-img img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#f3f0fb;border-radius:18px}
+.amb-img .up{justify-content:center}
+.amb-a{display:flex;gap:10px;align-items:center;padding:14px 24px;border-top:1px solid #eee9f8;background:#fcfbff;margin:0}
+.amb-a .sp{flex:1}
+
+/* responsive */
+@media(max-width:1100px){.catg .cat{width:calc((100% - 4*12px)/5)}}
+@media(max-width:900px){
+ .adx{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .ad-side{flex-direction:row;align-items:center;gap:6px;padding:8px 10px;overflow-x:auto}
+ .ad-brand{padding:0 4px 0 2px}.ad-brand span{display:none}
+ .ad-tabs{flex-direction:row}.ad-tabs button{white-space:nowrap;padding:0 12px}
+ .ad-side>.sp{display:none}
+ .ad-foot{flex-direction:row;border:0;padding:0;margin-left:auto}
+ .ad-foot button{width:44px;padding:0;justify-content:center}.ad-foot button span{display:none}
+ .ad-main{padding:0 14px 40px}.ad-in{padding-top:18px}
+ .ad-stats{grid-template-columns:1fr 1fr;gap:10px}
+ .ad-bar{flex-direction:column}.ad-sel{min-width:0;width:100%}
+ .ad-th{display:none}
+ .ad-tr{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}
+ .ad-tr>span:nth-child(2),.ad-tr>span:nth-child(3),.ad-tr>span:nth-child(5),.ad-tr>span:nth-child(6){display:none}
+ .ad-p small .mob{display:inline}
+ .amo{align-items:flex-start;padding:12px}
+ .amb-g{grid-template-columns:1fr}
+ .amb-img{flex-direction:row;align-items:center}.amb-img img{width:96px}
+ .catg .cat{width:calc((100% - 3*12px)/4)}
+}
+@media(max-width:640px){
+ .phi img{aspect-ratio:16/10;max-height:none;object-position:var(--opm,30% 40%)}
+ .catg{gap:14px 8px;margin-top:18px}.catg .cat{width:calc((100% - 2*8px)/3);font-size:12.5px}
+ .cath img{width:104px}.cath{gap:14px}
+ .tools2 .chips{flex-basis:100%}
+ .tools2 .sel{margin-left:auto}
+ .skyfx i:nth-child(n+20){display:none}
+ .back{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){.ani{opacity:1!important}.skyfx b{display:none}.intro h1 em{background-position:0 0}}
 </style>
 </head>
 <body>
@@ -731,17 +943,17 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 
   <div class="wrap">
     <!-- CATEGORIES -->
-    <section class="sec rv" id="cats">
+    <section class="sec rv" id="hCats">
       <div class="sh"><div><h2>კატეგორიები</h2><p>აირჩიე სამყარო, რომელშიც შენი პატარა გაემგზავრება</p></div><span class="sp"></span>
-        <div class="arr"><button class="ab" data-s="catL" data-d="-1" aria-label="წინა"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ab" data-s="catL" data-d="1" aria-label="შემდეგი"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <a class="link all" href="#cats">ყველა კატეგორია <span aria-hidden="true">→</span></a><div class="arr"><button class="ab" data-s="catL" data-d="-1" aria-label="წინა"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ab" data-s="catL" data-d="1" aria-label="შემდეგი"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
       </div>
       <div class="cats" id="catL"></div>
     </section>
 
     <!-- NEW CAROUSEL -->
-    <section class="sec rv" id="new">
+    <section class="sec rv" id="hNew">
       <div class="sh"><div><h2>სიახლეები</h2><p>ახლად შემოსული და ყველაზე მოთხოვნადი სათამაშოები</p></div><span class="sp"></span>
-        <div class="arr"><button class="ab" id="nL" data-s="newT" data-d="-1" aria-label="წინა"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ab" id="nR" data-s="newT" data-d="1" aria-label="შემდეგი"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <a class="link all" href="#new">ყველა სიახლე <span aria-hidden="true">→</span></a><div class="arr"><button class="ab" id="nL" data-s="newT" data-d="-1" aria-label="წინა"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ab" id="nR" data-s="newT" data-d="1" aria-label="შემდეგი"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
       </div>
       <div class="car"><div class="track" id="newT"></div><div class="prog"><i id="newP"></i></div></div>
     </section>
@@ -749,13 +961,14 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
     <!-- PROMOS -->
     <section class="sec rv promos2" aria-label="შეთავაზებები">
       <a class="pimg" href="#sale"><img src="img/promo-sale.jpg" alt="ფასდაკლებები: საჩუქრები და ფასდაკლების იარლიყი" loading="lazy"><span class="pcap"><b>ფასდაკლებები</b><i>ნახე აქციები →</i></span></a>
-      <a class="pimg" href="#shop" data-cat="d6"><img src="img/promo-soft.jpg" alt="რბილი სათამაშოები: დათუნია და საჩუქრები ღრუბლებზე" loading="lazy"><span class="pcap"><b>რბილი სათამაშოები</b><i>აირჩიე საჩუქარი →</i></span></a>
+      <a class="pimg" href="#cat/d6"><img src="img/promo-soft.jpg" alt="რბილი სათამაშოები: დათუნია და საჩუქრები ღრუბლებზე" loading="lazy"><span class="pcap"><b>რბილი სათამაშოები</b><i>აირჩიე საჩუქარი →</i></span></a>
     </section>
 
     <!-- SHOP -->
     <section class="sec rv" id="shop">
       <div class="sh"><div><h2 id="shopT">ყველა სათამაშო</h2><p id="shopS">აირჩიე კატეგორია ან დაალაგე ფასით</p></div><span class="sp"></span>
         <label class="sr" for="sort">დალაგება</label>
+        <label class="sr" for="ageS">ასაკი</label><select class="sel" id="ageS"><option value="">ყველა ასაკი</option><option value="2-4">2–4 წელი</option><option value="5-7">5–7 წელი</option><option value="8+">8+ წელი</option></select>
         <select class="sel" id="sort"><option value="pop">პოპულარული</option><option value="pa">ფასი: იაფიდან</option><option value="pd">ფასი: ძვირიდან</option><option value="ds">ფასდაკლება</option></select>
       </div>
       <div class="bar"><div class="chips" id="chips"></div></div>
@@ -776,15 +989,15 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 <!-- SALE PAGE -->
 <div id="pgSale" class="page wrap" hidden>
   <a class="back" href="#top">‹ მთავარი</a>
-  <div class="phi"><img src="img/sale-page.jpg" alt="ფასდაკლებები ზღაპრულ ღრუბლებში"></div><div class="pht"><h1>აქციები</h1><p>ყველა ფასდაკლებული სათამაშო ერთ ადგილას — სანამ მარაგი იწურება.</p></div>
-  <div class="bar" style="margin-top:24px"><span id="saleN" style="flex:1;color:var(--mut)"></span><select class="sel" id="saleSort"><option value="ds">ყველაზე დიდი ფასდაკლება</option><option value="pa">ფასი ↑</option><option value="pd">ფასი ↓</option></select></div>
+  <div class="phi" style="--opm:24% 50%"><img src="img/sale-page.jpg" alt="ფასდაკლებები ზღაპრულ ღრუბლებში"></div><div class="pht"><h1>აქციები</h1><p>ყველა ფასდაკლებული სათამაშო ერთ ადგილას — სანამ მარაგი იწურება.</p></div>
+  <div class="tools2"><span class="cnt" id="saleN" style="flex:1"></span><select class="sel" id="saleSort"><option value="ds">ყველაზე დიდი ფასდაკლება</option><option value="pa">ფასი ↑</option><option value="pd">ფასი ↓</option></select></div>
   <div class="grid" id="saleG"></div>
 </div>
 
 <!-- CONTACT PAGE -->
 <div id="pgContact" class="page wrap" hidden>
   <a class="back" href="#top">‹ მთავარი</a>
-  <div class="phi"><img src="img/contact.jpg" alt="მეგობრული მაიმუნი ტელეფონით ჯადოსნურ ხალიჩაზე"></div><div class="pht"><h1>კონტაქტი</h1><p>გვიკითხე ნებისმიერი რამ — სიამოვნებით დაგეხმარებით სწორი სათამაშოს არჩევაში.</p></div>
+  <div class="phi" style="--opm:36% 45%"><img src="img/contact.jpg" alt="მეგობრული მაიმუნი ტელეფონით ჯადოსნურ ხალიჩაზე"></div><div class="pht"><h1>კონტაქტი</h1><p>გვიკითხე ნებისმიერი რამ — სიამოვნებით დაგეხმარებით სწორი სათამაშოს არჩევაში.</p></div>
   <div class="cg">
     <div class="box" style="--c:#ffd3e0"><h3><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>დაგვიკავშირდი</h3>
       <div class="kv"><a id="cPh" href="#"></a><a id="cEm" href="#"></a><div id="cAd"></div></div></div>
@@ -797,13 +1010,44 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
       <div class="pays" id="cPay" style="--c:#fff5d6"></div><p style="margin-top:14px;font-size:13.5px;color:var(--mut)" id="cPayN"></p></div>
   </div>
 </div>
+
+<!-- NEW ARRIVALS PAGE -->
+<div id="pgNew" class="page wrap" hidden>
+  <a class="back" href="#top">‹ მთავარი</a>
+  <div class="phi" style="--op:50% 18%;--opm:28% 40%"><img src="img/new-page.jpg" alt="ბიჭი და მაიმუნი ჯადოსნურ ხალიჩაზე ზღაპრული სასახლისკენ მიფრინავენ"></div>
+  <div class="pht"><h1>სიახლეები</h1><p>ახლად ჩამოსული სათამაშოები — პირველმა ნახე, რა მოფრინდა ჯადოსნური ქვეყნიდან.</p></div>
+  <div class="tools2"><div class="chips" id="newAge"></div><span class="cnt" id="newN"></span><label class="sr" for="newSort">დალაგება</label><select class="sel" id="newSort"><option value="pop">ახალი პირველად</option><option value="pa">ფასი: იაფიდან</option><option value="pd">ფასი: ძვირიდან</option><option value="ds">ფასდაკლება</option></select></div>
+  <div class="grid" id="newG"></div>
+</div>
+
+<!-- ALL CATEGORIES PAGE -->
+<div id="pgCats" class="page wrap" hidden>
+  <a class="back" href="#top">‹ მთავარი</a>
+  <div class="pht pht-c"><h1>კატეგორიები</h1><p>აირჩიე სამყარო, რომელშიც შენი პატარა გაემგზავრება</p></div>
+  <div class="catg" id="catG"></div>
+</div>
+
+<!-- SINGLE CATEGORY PAGE -->
+<div id="pgCat" class="page wrap" hidden>
+  <a class="back" href="#cats">‹ ყველა კატეგორია</a>
+  <div class="cath" id="catH"></div>
+  <div class="tools2"><div class="chips" id="catAge"></div><span class="cnt" id="catN"></span><label class="sr" for="catSort">დალაგება</label><select class="sel" id="catSort"><option value="pop">პოპულარული</option><option value="pa">ფასი: იაფიდან</option><option value="pd">ფასი: ძვირიდან</option><option value="ds">ფასდაკლება</option></select></div>
+  <div class="grid" id="catPG"></div>
+  <section class="sec">
+    <div class="sh"><div><h2>სხვა კატეგორიები</h2><p>გააგრძელე მოგზაურობა</p></div><span class="sp"></span>
+      <div class="arr"><button class="ab" data-s="catO" data-d="-1" aria-label="წინა"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ab" data-s="catO" data-d="1" aria-label="შემდეგი"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="cats" id="catO"></div>
+  </section>
+</div>
 </main>
+<div class="skyfx" id="skyfx" aria-hidden="true"></div>
 
 <footer class="ft" id="ft">
   <div class="wrap">
     <div class="ft-top">
       <div><a class="brand" href="#top"><svg><use href="#lamp"/></svg>Aladdin</a><p>სათამაშოები, რომლებიც ბავშვობას ჯადოსნურს ხდის.</p></div>
-      <div><h4>ნავიგაცია</h4><a href="#cats">კატეგორიები</a><a href="#new">პოპულარული</a><a href="#sale">აქციები</a><a href="#contact">კონტაქტი</a></div>
+      <div><h4>ნავიგაცია</h4><a href="#cats">კატეგორიები</a><a href="#new">სიახლეები</a><a href="#sale">აქციები</a><a href="#contact">კონტაქტი</a></div>
       <div><h4>კონტაქტი</h4><a id="ftPh" href="#"></a><a id="ftEm" href="#"></a></div>
       <div><h4>გამოიწერე სიახლეები</h4><form class="nl" id="nl"><label class="sr" for="nlE">ელფოსტა</label><input id="nlE" type="email" required placeholder="შენი ელფოსტა"><button class="b b-gold">გამოწერა</button></form></div>
     </div>
@@ -860,6 +1104,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ld=k=>{try{return JSON.parse(localStorage.getItem('al_'+k))||{}}catch(e){return{}}};
 const sv=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v))}catch(e){}};
 let fav=ld('fav'),crt=ld('crt'),cat='',onlySale=false,sort='pop',shown=12;
+/* entrance animation: elements with .ani pop in (staggered) when they first enter the viewport */
+const aio=new IntersectionObserver(es=>{let k=0;es.forEach(x=>{if(x.isIntersecting){const el=x.target;el.style.setProperty('--d',(Math.min(k++,10)*55)+'ms');el.classList.add('go');aio.unobserve(el)}})},{rootMargin:'0px 0px -4% 0px',threshold:.01});
+function anim(root){(root||document).querySelectorAll('.ani:not(.go)').forEach(el=>aio.observe(el))}
+function put(id,html){const el=$(id);el.innerHTML=html;anim(el)}
+let age='',from=0,ageN='',ageC='',curCat='';
+const AGES=[['','ყველა ასაკი'],['2-4','2–4 წელი'],['5-7','5–7 წელი'],['8+','8+ წელი']];
+const ageChips=(sel,pg)=>AGES.map(([v,l])=>`<button class="chip ${sel===v?'on':''}" data-age="${v}" data-pg="${pg}">${l}</button>`).join('');
 const fmt=n=>(Math.round(n*100)/100)+' '+CONTACT.cur;
 const disc=p=>p.old>p.price?Math.round(100-p.price/p.old*100):0;
 const catName=id=>(CATS.find(c=>c.id===id)||{}).name||'';
@@ -878,7 +1129,7 @@ const I={
 let tT;function toast(t){const e=$('toast');e.querySelector('span').textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2400)}
 
 /* ---------- cards ---------- */
-function card(p){const d=disc(p);return `<article class="pc" data-p="${p.id}" style="--tint:${tintOf(ix(p))}" tabindex="0" aria-label="${esc(p.name)}">
+function card(p,i=-1){const d=disc(p);return `<article class="pc${i>=0?' ani':''}" data-p="${p.id}" style="--tint:${tintOf(ix(p))}" tabindex="0" aria-label="${esc(p.name)}">
  ${d?`<span class="tag sale">-${d}%</span>`:(p.pop&&ix(p)%3===0?'<span class="tag">ჰიტი</span>':'')}
  <button class="fav ${fav[p.id]?'on':''}" data-fav="${p.id}" aria-label="რჩეულებში დამატება">${I.heart}</button>
  <div class="pi"><img src="${p.img}" alt="" loading="lazy"></div>
@@ -886,29 +1137,34 @@ function card(p){const d=disc(p);return `<article class="pc" data-p="${p.id}" st
  <div class="pr"><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}" aria-label="კალათაში დამატება">${I.bag}</button></div></div></article>`}
 
 /* ---------- categories ---------- */
-function renderCats(){$('catL').innerHTML=CATS.map((c,i)=>`<a class="cat ${cat===c.id?'on':''}" href="#shop" data-cat="${c.id}" style="--c:${CT[i%CT.length]}"><img class="cimg" src="img/cat-${c.id.slice(1)}.webp" alt="" width="255" height="227" loading="lazy" decoding="async">${esc(c.name)}</a>`).join('');
- $('chips').innerHTML=`<button class="chip ${!cat&&!onlySale?'on':''}" data-cat="">ყველა</button><button class="chip ${onlySale?'on':''}" data-sale>აქციები</button>`+CATS.filter(c=>P.some(p=>p.cat===c.id)).map(c=>`<button class="chip ${cat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('')}
+const catTile=(c,cnt)=>`<a class="cat ani" href="#cat/${c.id}"><img class="cimg" src="img/cat-${c.id.slice(1)}.webp" alt="" width="255" height="227" loading="lazy" decoding="async"><span class="cn">${esc(c.name)}</span>${cnt?`<small class="cc">${P.filter(p=>p.cat===c.id).length} სათამაშო</small>`:''}</a>`;
+function renderCatTiles(){put('catL',CATS.map(c=>catTile(c)).join(''))}
+function renderCats(){$('chips').innerHTML=`<button class="chip ${!cat&&!onlySale?'on':''}" data-cat="">ყველა</button><button class="chip ${onlySale?'on':''}" data-sale>აქციები</button>`+CATS.filter(c=>P.some(p=>p.cat===c.id)).map(c=>`<button class="chip ${cat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('')}
 
 /* ---------- carousel ---------- */
-function renderNew(){const L=P.filter(p=>p.pop).slice(0,12);$('newT').innerHTML=L.map(card).join('');updProg()}
+function renderNew(){const L=P.filter(p=>p.pop).slice(0,12);put('newT',L.map((p,i)=>card(p,i)).join(''));updProg()}
 function updProg(){const t=$('newT'),max=t.scrollWidth-t.clientWidth,w=Math.max(.15,t.clientWidth/t.scrollWidth);$('newP').style.width=(w*100)+'%';$('newP').style.transform=`translateX(${max>0?(t.scrollLeft/max)*((1-w)/w)*100:0}%)`;$('nL').disabled=t.scrollLeft<4;$('nR').disabled=t.scrollLeft>max-4}
 $('newT').addEventListener('scroll',()=>requestAnimationFrame(updProg),{passive:true});
 
 /* ---------- shop grid ---------- */
-function list(){let L=P.filter(p=>(!cat||p.cat===cat)&&(!onlySale||p.old>p.price));
+function list(){let L=P.filter(p=>(!cat||p.cat===cat)&&(!onlySale||p.old>p.price)&&(!age||p.age===age));
  if(sort==='pa')L.sort((a,b)=>a.price-b.price);else if(sort==='pd')L.sort((a,b)=>b.price-a.price);else if(sort==='ds')L.sort((a,b)=>disc(b)-disc(a));else L.sort((a,b)=>(b.pop-a.pop)||(a.t-b.t));return L}
-function renderGrid(){const L=list();$('grid').innerHTML=L.slice(0,shown).map(card).join('')||'<div class="empty">ამ ფილტრით სათამაშო ვერ მოიძებნა</div>';
+function renderGrid(){const L=list();put('grid',L.slice(0,shown).map((p,i)=>card(p,i>=from?i-from:-1)).join('')||'<div class="empty">ამ ფილტრით სათამაშო ვერ მოიძებნა</div>');from=0;
  $('moreB').style.display=L.length>shown?'':'none';
  $('shopT').textContent=onlySale?'აქციები':cat?catName(cat):'ყველა სათამაშო';
  $('shopS').textContent=L.length+' სათამაშო';renderCats()}
 function setCat(c){cat=c;onlySale=false;shown=12;renderGrid()}
 function setSale(){onlySale=true;cat='';shown=12;sort='ds';$('sort').value='ds';renderGrid()}
 $('sort').onchange=e=>{sort=e.target.value;renderGrid()};
-$('moreB').onclick=()=>{shown+=12;renderGrid()};
+$('moreB').onclick=()=>{from=shown;shown+=12;renderGrid()};
+$('ageS').onchange=e=>{age=e.target.value;shown=12;renderGrid()};
 
 /* ---------- counters ---------- */
+let lastF=-1,lastN=-1;
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 function counts(){const f=Object.keys(fav).length,n=Object.values(crt).reduce((a,b)=>a+b,0);
- $('favN').textContent=f;$('favN').classList.toggle('on',f>0);$('cartN').textContent=n;$('cartN').classList.toggle('on',n>0)}
+ $('favN').textContent=f;$('favN').classList.toggle('on',f>0);$('cartN').textContent=n;$('cartN').classList.toggle('on',n>0);
+ if(lastF>=0&&f>lastF)bump('favN');if(lastN>=0&&n>lastN)bump('cartN');lastF=f;lastN=n}
 
 /* ---------- overlays ---------- */
 let openEl=null,lastFocus=null;
@@ -949,7 +1205,8 @@ $('q').oninput=()=>{const q=$('q').value.trim().toLowerCase();const L=q?P.filter
  $('srchR').innerHTML=(q?'':'<div style="padding:8px 10px;font-size:12.5px;color:var(--mut);font-weight:600">პოპულარული</div>')+(L.map(p=>`<button class="sr-it" data-open="${p.id}"><span class="im" style="--tint:${tintOf(ix(p))}"><img src="${p.img}" alt=""></span><span>${esc(p.name)}</span><b>${fmt(p.price)}</b></button>`).join('')||'<div class="empty" style="padding:30px 0">ვერაფერი მოიძებნა</div>')};
 
 /* ---------- global clicks ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-fav],[data-add],[data-addq],[data-q],[data-cq],[data-open],[data-close],[data-cat],[data-sale],[data-s],.pc');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fav],[data-add],[data-addq],[data-q],[data-cq],[data-open],[data-close],[data-age],[data-cat],[data-sale],[data-s],.pc');if(!t)return;
+ if('age' in t.dataset){if(t.dataset.pg==='n'){ageN=t.dataset.age;renderNewPage()}else if(t.dataset.pg==='c'){ageC=t.dataset.age;renderCatPage(curCat)}return}
  if(t.dataset.fav){e.preventDefault();e.stopPropagation();const id=t.dataset.fav;fav[id]?delete fav[id]:fav[id]=1;sv('fav',fav);counts();document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{b.classList.toggle('on',!!fav[id]);if(b.classList.contains('fav-b'))b.style.color=fav[id]?'var(--rose)':'var(--ink)'});if(fav[id])toast('დაემატა რჩეულებში');return}
  if(t.dataset.add){e.stopPropagation();add(t.dataset.add);t.classList.add('done');t.innerHTML=I.check;setTimeout(()=>{t.classList.remove('done');t.innerHTML=I.bag},1200);return}
  if(t.dataset.addq){add(t.dataset.addq,pq);closeSheet();return}
@@ -983,13 +1240,27 @@ if($('stars'))$('stars').innerHTML=Array.from({length:46},(_,i)=>{const r=(n=>{l
 $('ftPh').textContent=CONTACT.phone;$('ftPh').href='tel:'+CONTACT.phone.replace(/[^\d+]/g,'');
 $('ftEm').textContent=CONTACT.email;$('ftEm').href='mailto:'+CONTACT.email;
 if($('stN')){$('stN').textContent=P.length+'+';$('stC').textContent=CATS.length}
-renderNew();renderGrid();counts();renderCart();
+renderCatTiles();renderNew();renderGrid();counts();renderCart();
 addEventListener('resize',updProg);
-function show(v){$('home').hidden=v!=='home';$('pgSale').hidden=v!=='sale';$('pgContact').hidden=v!=='contact';
- document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+const VIEWS={home:'home',sale:'pgSale',contact:'pgContact',new:'pgNew',cats:'pgCats',cat:'pgCat'};
+function show(v){const prev=lastView;Object.entries(VIEWS).forEach(([k,id])=>{$(id).hidden=k!==v});
+ const nv=v==='cat'?'cats':v;document.querySelectorAll('.nav a,.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+nv));
+ if(prev&&(prev!==v||v==='cat')){const el=$(VIEWS[v]);el.classList.remove('pg-in');void el.offsetWidth;el.classList.add('pg-in')}}
+function sortL(L,s){if(s==='pa')L.sort((a,b)=>a.price-b.price);else if(s==='pd')L.sort((a,b)=>b.price-a.price);else if(s==='ds')L.sort((a,b)=>disc(b)-disc(a));else L.sort((a,b)=>(b.pop-a.pop)||(a.t-b.t));return L}
+function renderNewPage(){const L=sortL(P.filter(p=>p.pop&&(!ageN||p.age===ageN)),$('newSort').value);
+ $('newAge').innerHTML=ageChips(ageN,'n');$('newN').textContent=L.length+' სათამაშო';
+ put('newG',L.map((p,i)=>card(p,i)).join('')||'<div class="empty">ამ ასაკისთვის სიახლე ჯერ არ არის</div>')}
+function renderCatsPage(){put('catG',CATS.map(c=>catTile(c,1)).join(''))}
+function renderCatPage(id){if(curCat!==id){curCat=id;ageC=''}const c=CATS.find(x=>x.id===id);if(!c)return;const all=P.filter(p=>p.cat===id);
+ const L=sortL(all.filter(p=>!ageC||p.age===ageC),$('catSort').value);const ns=all.filter(p=>p.old>p.price).length;
+ $('catH').innerHTML=`<img src="img/cat-${id.slice(1)}.webp" alt="" width="255" height="227"><div><h1>${esc(c.name)}</h1><p>${all.length} სათამაშო${ns?' · '+ns+' ფასდაკლებით':''}</p></div>`;
+ $('catAge').innerHTML=ageChips(ageC,'c');$('catN').textContent=L.length+' სათამაშო';
+ put('catPG',L.map((p,i)=>card(p,i)).join('')||'<div class="empty">ამ ასაკისთვის სათამაშო ჯერ არ არის</div>');
+ put('catO',CATS.filter(x=>x.id!==id).map(x=>catTile(x)).join(''));$('catO').scrollLeft=0}
+$('newSort').onchange=renderNewPage;$('catSort').onchange=()=>renderCatPage(curCat);
 function renderSale(){const s=$('saleSort').value;let L=P.filter(p=>p.old>p.price);
  if(s==='pa')L.sort((a,b)=>a.price-b.price);else if(s==='pd')L.sort((a,b)=>b.price-a.price);else L.sort((a,b)=>disc(b)-disc(a));
- $('saleN').textContent=L.length+' ფასდაკლებული სათამაშო';$('saleG').innerHTML=L.map(card).join('')}
+ $('saleN').textContent=L.length+' ფასდაკლებული სათამაშო';put('saleG',L.map((p,i)=>card(p,i)).join(''))}
 $('saleSort').onchange=renderSale;
 function renderContact(){const c=CONTACT;
  $('cPh').innerHTML=`<span>${esc(c.phone)}<small>დარეკე ან მოგვწერე</small></span>`;$('cPh').href='tel:'+c.phone.replace(/[^\d+]/g,'');
@@ -1000,43 +1271,66 @@ function renderContact(){const c=CONTACT;
  $('cDel').innerHTML=c.delivery.map(x=>`<li>${esc(x)}</li>`).join('');
  $('cPay').innerHTML=c.pay.map(x=>`<span>${esc(x)}</span>`).join('');$('cPayN').textContent=c.payNote}
 let lastView='';
-function route(){const h=location.hash;const m=/^#p\/(s\d+)$/.exec(h);if(m){if(!lastView){show('home');lastView='home'}openP(m[1],true);return}
+const top0=()=>scrollTo({top:0,left:0,behavior:'instant'});
+function route(){const h=location.hash;const m=/^#p\/([su]\d+)$/.exec(h);if(m){if(!lastView){show('home');lastView='home'}openP(m[1],true);return}
  if(openEl)closeSheet(true);
- if(h==='#sale'){renderSale();show('sale');lastView='sale';scrollTo(0,0);return}
- if(h==='#contact'){renderContact();show('contact');lastView='contact';scrollTo(0,0);return}
- const was=lastView;show('home');lastView='home';document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===h));
+ const go=(v,fn)=>{fn();show(v);lastView=v;top0()};
+ if(h==='#sale')return go('sale',renderSale);
+ if(h==='#contact')return go('contact',renderContact);
+ if(h==='#new')return go('new',renderNewPage);
+ if(h==='#cats')return go('cats',renderCatsPage);
+ const cm=/^#cat\/(d\d+)$/.exec(h);if(cm&&CATS.some(x=>x.id===cm[1]))return go('cat',()=>renderCatPage(cm[1]));
+ const was=lastView;show('home');lastView='home';
  const el=h&&h.length>1&&document.getElementById(h.slice(1));
- if(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:was==='home'?'smooth':'auto'}))}else if(was!=='home')scrollTo(0,0)}
+ if(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:was==='home'?'smooth':'auto'}))}else if(was!=='home')top0()}
 route();addEventListener('hashchange',route);
 /* ================= ADMIN (local) ================= */
 const ADM_PASS='0000';
 function saveData(){const products=P.map(p=>{const o={...p};if(o.k)delete o.img;return o});try{localStorage.setItem('al_data',JSON.stringify({products,contact:CONTACT}));return true}catch(e){toast('მეხსიერება გადაივსო — სურათი ძალიან დიდია');return false}}
-function refreshAll(){renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email}
+function refreshAll(){renderCatTiles();renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgCat').hidden)renderCatPage(curCat);$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email}
 $('admB').onclick=()=>{if(sessionStorage.getItem('al_adm')==='1')return openAdm();$('lgE').textContent='';$('lgP').value='';openSheet($('login'))};
 $('lgF').onsubmit=e=>{e.preventDefault();if($('lgP').value===ADM_PASS){sessionStorage.setItem('al_adm','1');closeSheet(true);openAdm()}else{$('lgE').textContent='პაროლი არასწორია';$('lgP').select()}};
-let AT='p',AQ='',AE=null;
+let AT='p',AQ='',AE=null,ACAT='';
+const AI={p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+ c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+ d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>',
+ out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg>',
+ q:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
 function openAdm(){$('adm').hidden=false;document.body.style.overflow='hidden';renderAdm()}
 function closeAdm(){$('adm').hidden=true;document.body.style.overflow='';AE=null}
-function renderAdm(){const tabs=[['p','პროდუქტები'],['c','კონტაქტი'],['d','მონაცემები']];
- $('adm').innerHTML=`<div class="ah"><b>ადმინ პანელი</b><div class="at">${tabs.map(([k,l])=>`<button class="${AT===k?'on':''}" data-at="${k}">${l}</button>`).join('')}</div><span class="sp"></span><button data-ax="out">გასვლა</button><button data-ax="close">✕ დახურვა</button></div><div class="ab">${AT==='p'?admP():AT==='c'?admC():admD()}</div>`}
-function admP(){const q=AQ.toLowerCase();const L=P.filter(p=>p.name.toLowerCase().includes(q));
- return `<div class="arw"><input id="aq" placeholder="ძებნა..." value="${esc(AQ)}"><button class="pri" data-ax="new">+ ახალი პროდუქტი</button></div><p class="hint">${L.length} პროდუქტი · დააჭირე რედაქტირებისთვის</p>`+
- L.slice(0,200).map(p=>`<div class="arow" data-ae="${p.id}"><span class="im"><img src="${p.img}" alt=""></span><span class="nm">${esc(p.name)}<small>${esc(catName(p.cat))}${p.pop?' · პოპულარული':''}</small></span><b>${fmt(p.price)}${p.old>p.price?`<s>${fmt(p.old)}</s>`:''}</b></div>`).join('')}
-function edForm(p){return `<div class="amo" id="amo"><form class="amb" id="aeF"><h3>${p.id?'რედაქტირება':'ახალი პროდუქტი'}</h3>
+function renderAdm(){const tabs=[['p','პროდუქტები'],['c','კონტაქტი'],['d','მონაცემები']];const sc=$('adm').querySelector('.ad-main');const st=sc?sc.scrollTop:0;
+ $('adm').innerHTML=`<div class="adx"><aside class="ad-side"><div class="ad-brand"><svg><use href="#lamp"/></svg><span>Aladdin<small>ადმინ პანელი</small></span></div>
+ <nav class="ad-tabs" aria-label="ადმინის განყოფილებები">${tabs.map(([k,l])=>`<button class="${AT===k?'on':''}" data-at="${k}" ${AT===k?'aria-current="page"':''}>${AI[k]}<span>${l}</span></button>`).join('')}</nav><span class="sp"></span>
+ <div class="ad-foot"><button data-ax="close" aria-label="საიტზე დაბრუნება">${AI.back}<span>საიტზე დაბრუნება</span></button><button data-ax="out" aria-label="გასვლა">${AI.out}<span>გასვლა</span></button></div></aside>
+ <section class="ad-main"><div class="ad-in">${AT==='p'?admP():AT==='c'?admC():admD()}</div></section></div>`;
+ if(AT==='p'&&st)$('adm').querySelector('.ad-main').scrollTop=st}
+function admP(){const q=AQ.toLowerCase();const L=P.filter(p=>p.name.toLowerCase().includes(q)&&(!ACAT||p.cat===ACAT));
+ const st=[[P.length,'სულ პროდუქტი'],[P.filter(p=>p.old>p.price).length,'ფასდაკლებით'],[P.filter(p=>p.pop).length,'სიახლეებში'],[CATS.length,'კატეგორია']];
+ return `<header class="ad-top"><div><h1>პროდუქტები</h1><p>დააჭირე პროდუქტს რედაქტირებისთვის</p></div><span class="sp" style="flex:1"></span><button class="pri" data-ax="new">+ ახალი პროდუქტი</button></header>
+ <div class="ad-stats">${st.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="ad-bar"><label class="ad-search">${AI.q}<span class="sr">ძებნა</span><input id="aq" placeholder="ძებნა სახელით…" value="${esc(AQ)}" autocomplete="off"></label>
+ <label class="sr" for="acat">კატეგორია</label><select class="ad-sel" id="acat"><option value="">ყველა კატეგორია</option>${CATS.map(c=>`<option value="${c.id}" ${ACAT===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="ad-table"><div class="ad-tr ad-th"><span>პროდუქტი</span><span>კატეგორია</span><span>ასაკი</span><span>ფასი</span><span>სტატუსი</span><span></span></div>
+ ${L.slice(0,200).map(p=>`<div class="ad-tr" data-ae="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} — რედაქტირება"><span class="ad-p"><span class="im"><img src="${p.img}" alt="" loading="lazy"></span><span class="nm">${esc(p.name)}<small>${esc(p.brand||'')}<span class="mob">${p.brand?' · ':''}${esc(catName(p.cat))}</span></small></span></span><span class="ad-c">${esc(catName(p.cat))}</span><span class="ad-c">${esc(p.age||'—')}</span><span class="ad-pr"><b>${fmt(p.price)}</b>${p.old>p.price?`<s>${fmt(p.old)}</s>`:''}</span><span>${p.pop?'<i class="bdg n">სიახლე</i>':''}${p.old>p.price?`<i class="bdg s">-${disc(p)}%</i>`:''}</span><span class="ad-ed">${AI.ed}</span></div>`).join('')||'<p class="hint" style="padding:24px 16px;margin:0">ვერაფერი მოიძებნა</p>'}
+ ${L.length>200?`<div class="ad-more">ნაჩვენებია 200 / ${L.length} — დააზუსტე ძებნა ან აირჩიე კატეგორია</div>`:`<div class="ad-more">${L.length} პროდუქტი</div>`}</div>`}
+function edForm(p){return `<div class="amo" id="amo"><form class="amb" id="aeF" aria-labelledby="aeT"><div class="amb-h"><h3 id="aeT">${p.id?'რედაქტირება':'ახალი პროდუქტი'}</h3><button type="button" class="amb-x" data-ax="cancel" aria-label="დახურვა">${I.x}</button></div>
+ <div class="amb-g"><div class="amb-img"><img id="aeI" src="${p.img||''}" alt=""><label class="up">სურათის არჩევა<input type="file" accept="image/*" id="aeFile" hidden></label></div><div>
  <label>სახელი<input name="name" required value="${esc(p.name||'')}"></label>
  <div class="g2"><label>ფასი (₾)<input name="price" type="number" step="0.01" min="0" required value="${p.price??''}"></label><label>ძველი ფასი (ფასდაკლებისთვის)<input name="old" type="number" step="0.01" min="0" value="${p.old||''}"></label></div>
  <div class="g2"><label>კატეგორია<select name="cat">${CATS.map(c=>`<option value="${c.id}" ${p.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>ასაკი<select name="age">${['','2-4','5-7','8+'].map(a=>`<option ${p.age===a?'selected':''}>${a}</option>`).join('')}</select></label></div>
  <label>ბრენდი<input name="brand" value="${esc(p.brand||'')}"></label>
  <label>აღწერა<textarea name="desc" rows="4">${esc(p.desc||'')}</textarea></label>
  <label class="ck"><input type="checkbox" name="pop" ${p.pop?'checked':''}> „სიახლეებში" ჩვენება</label>
- <label>სურათი<div class="pv"><img id="aeI" src="${p.img||''}" alt=""><input type="file" accept="image/*" id="aeFile"></div></label>
- <div class="arw"><button class="pri">შენახვა</button><button type="button" data-ax="cancel">გაუქმება</button>${p.id?`<span class="sp"></span><button type="button" class="dg" data-ax="del">წაშლა</button>`:''}</div></form></div>`}
+ </div></div>
+ <div class="amb-a"><button class="pri">შენახვა</button><button type="button" data-ax="cancel">გაუქმება</button>${p.id?`<span class="sp"></span><button type="button" class="dg" data-ax="del">წაშლა</button>`:''}</div></form></div>`}
 function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/webp',.82))};im.onerror=rej;im.src=u})}
 function admC(){const c=CONTACT;const f=(k,l,v,ta)=>`<label>${l}${ta?`<textarea name="${k}" rows="4">${esc(v)}</textarea>`:`<input name="${k}" value="${esc(v)}">`}</label>`;
- return `<form class="acard" id="acF"><h4>საკონტაქტო ინფორმაცია</h4>${f('phone','ტელეფონი',c.phone)}${f('email','ელფოსტა',c.email)}${f('address','მისამართი (ტექსტი)',c.address)}${f('map','მისამართი რუკისთვის (Google Maps)',c.map)}
- ${f('hours','სამუშაო საათები (თითო ხაზზე: დღე | საათი)',c.hours.map(h=>h.join(' | ')).join('\n'),1)}${f('delivery','მიწოდების წესები (თითო ხაზზე ერთი)',c.delivery.join('\n'),1)}${f('pay','გადახდის მეთოდები (თითო ხაზზე ერთი)',c.pay.join('\n'),1)}${f('payNote','შენიშვნა გადახდაზე',c.payNote)}
+ return `<header class="ad-top"><div><h1>კონტაქტი</h1><p>ეს ინფორმაცია ჩანს კონტაქტის გვერდზე და საიტის ქვედა ნაწილში</p></div></header><form class="acard" id="acF"><h4>საკონტაქტო ინფორმაცია</h4><div class="g2">${f('phone','ტელეფონი',c.phone)}${f('email','ელფოსტა',c.email)}${f('address','მისამართი (ტექსტი)',c.address)}${f('map','მისამართი რუკისთვის (Google Maps)',c.map)}</div>
+ <h4>საათები, მიწოდება, გადახდა</h4><div class="g2">${f('hours','სამუშაო საათები (თითო ხაზზე: დღე | საათი)',c.hours.map(h=>h.join(' | ')).join('\n'),1)}${f('pay','გადახდის მეთოდები (თითო ხაზზე ერთი)',c.pay.join('\n'),1)}</div>${f('delivery','მიწოდების წესები (თითო ხაზზე ერთი)',c.delivery.join('\n'),1)}${f('payNote','შენიშვნა გადახდაზე',c.payNote)}
  <div class="arw"><button class="pri">შენახვა</button></div></form>`}
-function admD(){return `<div class="acard"><h4>სად ინახება ცვლილებები?</h4><p class="hint">ცვლილებები ინახება <b>მხოლოდ ამ ბრაუზერში</b>. სხვა მომხმარებლები მათ ვერ ნახავენ, სანამ საიტი არ განახლდება. ცვლილებების ყველასთვის გამოსაქვეყნებლად ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს.</p>
+function admD(){return `<header class="ad-top"><div><h1>მონაცემები</h1><p>ცვლილებების შენახვა, გადატანა და აღდგენა</p></div></header><div class="acard"><h4>სად ინახება ცვლილებები?</h4><p class="hint">ცვლილებები ინახება <b>მხოლოდ ამ ბრაუზერში</b>. სხვა მომხმარებლები მათ ვერ ნახავენ, სანამ საიტი არ განახლდება. ცვლილებების ყველასთვის გამოსაქვეყნებლად ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს.</p>
  <div class="arw"><button class="pri" data-ax="exp">ფაილის ჩამოტვირთვა (JSON)</button><label class="up">ფაილის ატვირთვა<input type="file" accept="application/json" id="impF" hidden></label><button class="dg" data-ax="reset">საწყისზე დაბრუნება</button></div></div>`}
 $('adm').addEventListener('click',async e=>{const b=e.target.closest('[data-at],[data-ax],[data-ae]');if(!b)return;
  if(b.dataset.at){AT=b.dataset.at;renderAdm();return}
@@ -1051,7 +1345,9 @@ $('adm').addEventListener('click',async e=>{const b=e.target.closest('[data-at],
  if(a==='reset'){if(b.dataset.sure){localStorage.removeItem('al_data');location.reload()}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? ყველა ცვლილება წაიშლება'}}
 });
 $('adm').addEventListener('input',e=>{if(e.target.id==='aq'){AQ=e.target.value;const pos=e.target.selectionStart;renderAdm();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)}});
-$('adm').addEventListener('change',async e=>{if(e.target.id==='aeFile'&&e.target.files[0]){try{AE.img=await compress(e.target.files[0]);delete AE.k;$('aeI').src=AE.img}catch(x){toast('სურათი ვერ წაიკითხა')}}
+$('adm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-ae]'))e.target.click()});
+$('adm').addEventListener('change',async e=>{if(e.target.id==='acat'){ACAT=e.target.value;renderAdm();return}
+ if(e.target.id==='aeFile'&&e.target.files[0]){try{AE.img=await compress(e.target.files[0]);delete AE.k;$('aeI').src=AE.img}catch(x){toast('სურათი ვერ წაიკითხა')}}
  if(e.target.id==='impF'&&e.target.files[0]){try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.products))throw 0;localStorage.setItem('al_data',JSON.stringify(d));location.reload()}catch(x){toast('ფაილი არასწორია')}}});
 $('adm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
  if(e.target.id==='aeF'){const o={...AE,name:f.get('name').trim(),price:+f.get('price'),old:+f.get('old')||0,cat:f.get('cat'),age:f.get('age'),brand:f.get('brand').trim(),desc:f.get('desc'),pop:!!f.get('pop')};
@@ -1067,6 +1363,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 (()=>{const S=['<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z" fill="#ffc83d"/></svg>','<svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="#ff8fb1"/></svg>','<svg width="26" height="14" viewBox="0 0 26 14"><path d="M2 10c4-8 7 4 11-3s7 4 11-3" fill="none" stroke="#5ec9b6" stroke-width="3" stroke-linecap="round"/></svg>','<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="4" fill="#8f7bff"/></svg>','<svg width="20" height="20"><circle cx="10" cy="10" r="7" fill="none" stroke="#6cb8ff" stroke-width="3"/></svg>'];
  const r=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
  $('bgfx').innerHTML+=Array.from({length:22},(_,i)=>`<i style="left:${(r(i+1)*96).toFixed(1)}%;top:${(r(i+50)*96).toFixed(1)}%;animation-delay:${(r(i+9)*-14).toFixed(1)}s;animation-duration:${(10+r(i+3)*10).toFixed(1)}s">${S[i%S.length]}</i>`).join('')})();
+/* night sky: twinkling stars and an occasional shooting star */
+(()=>{const r=n=>{const x=Math.sin(n*78.233+1.7)*43758.5453;return x-Math.floor(x)};
+ $('skyfx').innerHTML=Array.from({length:34},(_,i)=>`<i style="left:${(r(i)*100).toFixed(2)}%;top:${(r(i+40)*92).toFixed(2)}%;--s:${r(i+80)>.82?3:2}px;--tw:${(3.5+r(i+120)*4).toFixed(2)}s;--dl:${(-r(i+160)*7).toFixed(2)}s"></i>`).join('')+
+ '<b style="left:82%;top:9%"></b><b style="left:52%;top:5%;animation-delay:-6.5s;animation-duration:17s"></b>'})();
 </script>
 </body>
 </html>
