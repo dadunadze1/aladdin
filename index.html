@@ -991,6 +991,114 @@ h1,h2,h3,h4,.brand,.price,.tag,.b,.pcap,.save,.chip,.cnt{font-family:var(--displ
  .back{margin-bottom:14px}
 }
 @media(prefers-reduced-motion:reduce){.ani{opacity:1!important}.skyfx b{display:none}.intro h1 em{background-position:0 0}}
+
+/* ===== v9: responsive & ergonomics pass ===== */
+/* v9b: fixes found in the device pass */
+.pc .meta .m-a{font-weight:600;color:inherit}
+.pc .meta .m-a+.m-c:before{content:" · "}
+#pgCat .pc .meta .m-c{display:none}
+.fav:after{content:"";position:absolute;inset:-5px;border-radius:50%}
+.ctas .b{white-space:nowrap}
+/* laptops with short screens: banners and headers leave room for products */
+.phi img{max-height:min(400px,44vh)}
+@media(min-width:861px){
+ .cath img{width:112px}
+ .cath h1{font-size:clamp(28px,3vw,38px)}
+ .tools2{margin:18px 0 20px}
+ /* product window: the picture stays in view while details scroll */
+ .pd-g{position:sticky;top:0;align-self:start;height:min(640px,calc(100vh - 48px));height:min(640px,calc(100dvh - 48px))}
+}
+@media(max-width:860px){
+ .pd-in{grid-template-columns:minmax(0,1fr)}
+ .pd-d{min-width:0}
+ .buy{gap:8px}
+ .buy .qty button{width:38px}.buy .qty span{min-width:24px}
+ .buy .b{min-width:0;padding:0 12px;font-size:15px}
+}
+@media(max-width:640px){
+ .ctas{gap:10px}
+ .ctas .b{flex:1 1 auto;padding:0 18px;font-size:15px}
+ .phi img{max-height:none}
+}
+
+html{-webkit-tap-highlight-color:transparent}
+a,button,summary,label,.chip,.pc{touch-action:manipulation}
+/* a window is open: the page behind must not move (phones pin the body, iOS ignores overflow:hidden) */
+html.lock{overflow:hidden}
+body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.sheet,.pd-in,.cart-l,.cart-f,.srch-r,.mnav,.ad-main{overscroll-behavior:contain}
+/* windows always fit the visible screen (mobile browser bars included) */
+.cart,.mnav{bottom:auto;height:100vh;height:100dvh}
+.srch{max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px)}
+.pd{max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px)}
+/* cart: list and footer share the height; whichever is too long scrolls on its own */
+.cart-l{flex:1 1 0;min-height:96px}
+.cart-f{flex:0 1 auto;min-height:0;overflow-y:auto}
+.cart.step2 .cart-l{flex:0 1 auto;max-height:30%;min-height:0}
+.cart.step2 .cart-f{flex:1 1 auto}
+.ci .qty{height:42px}.ci .qty button{width:40px}
+.ord-back{min-height:44px}
+.ord-p summary{padding:10px 0}
+.pd-code{height:36px}
+/* comfortable hit areas without making things look bigger */
+.chip{position:relative}
+.chip:after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.brand{min-height:44px}
+@media(hover:none){.pc:hover{transform:none;box-shadow:var(--clay)}.pc:hover .pi img{transform:none}.pc .add:hover{transform:none}}
+/* inputs: 16px stops iPhone from zooming the page when a field or list is tapped */
+@media(max-width:900px),(pointer:coarse){
+ .sel,.nl input,#q,.ad-search input,.ad-sel,.acard input,.acard textarea,.amb input,.amb textarea,.amb select{font-size:16px}
+}
+/* product window on tablets/phones: a bottom sheet with the buy bar always in reach */
+@media(max-width:860px){
+ .pd{max-height:92vh;max-height:92dvh}
+ .pd-g{padding:14px 16px 8px}
+ .pd-main{height:clamp(190px,32vh,280px);height:clamp(190px,32dvh,280px)}
+ .pd-d{padding:12px 18px 0;gap:12px}
+ .pd-d h2{font-size:21px}
+ .pd-d .price{font-size:24px}
+ .facts div{padding:10px 12px}
+ .buy{padding:10px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 16px -14px #2a265040;z-index:2}
+ .buy .qty,.buy .b{height:48px}.buy .tb.fav-b{width:48px!important;height:48px!important}
+ .perks{padding-bottom:6px}
+ .rel{padding:0 18px 22px}
+}
+@media(max-width:640px){
+ .sec{margin-top:48px}
+ .page{padding-top:14px}
+ .back{height:40px;margin-bottom:12px;padding:0 14px 0 10px;font-size:14px}
+ /* product cards: compact two-up grid, ~2.5 rows per screen */
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pc{border-radius:20px}
+ .pc .pi{margin:6px 6px 0;border-radius:15px;aspect-ratio:1/.8}
+ .pc .pi img{width:74%;height:74%}
+ .pc .pb{padding:9px 11px 11px;gap:3px}
+ .pc .meta{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pc h3{font-size:14px;line-height:1.35;min-height:2.7em}
+ .pc .pr{padding-top:6px;gap:6px}
+ .pc .price{font-size:17px}
+ .pc .price s{display:block;font-size:12px;margin:2px 0 0}
+ .pc .add{width:40px;height:40px}
+ .fav{width:36px;height:36px;right:10px;top:10px}
+ .tag{left:10px;top:10px;font-size:11px;padding:4px 9px}
+ .track{grid-auto-columns:43%;gap:10px}
+ .more{margin-top:22px}
+ /* page headers: less height before the first product */
+ .pht{margin-top:16px}.pht h1{font-size:28px}.pht p{font-size:14.5px}
+ .phi,.phi img{border-radius:20px}
+ .cath{gap:12px;align-items:center;margin:0}
+ .cath img{width:68px}
+ .cath h1{font-size:22px;margin:0 0 2px}
+ .cath p{font-size:13.5px;line-height:1.4}
+ .tools2{margin:14px 0;gap:10px}
+ .tools2 .chips{flex:0 0 calc(100% + 32px);width:calc(100% + 32px);margin:0 -16px;padding:4px 16px}
+ .chip{height:38px;padding:0 14px;font-size:14px}
+ .cnt{font-size:13.5px}
+ .sel{height:42px}
+ .ft{margin-top:64px}
+ .ft a{padding:9px 0}
+ .ft .wrap{padding-top:44px}
+}
 </style>
 </head>
 <body>
@@ -1248,7 +1356,7 @@ function card(p,i=-1){const d=disc(p);return `<article class="pc${i>=0?' ani':''
  ${d?`<span class="tag sale">-${d}%</span>`:(p.pop&&ix(p)%3===0?'<span class="tag">ჰიტი</span>':'')}
  <button class="fav ${fav[p.id]?'on':''}" data-fav="${p.id}" aria-label="რჩეულებში დამატება">${I.heart}</button>
  <div class="pi"><img src="${p.img}" alt="" loading="lazy"></div>
- <div class="pb"><span class="meta">${esc(catName(p.cat))}${p.age?' · '+esc(p.age)+' წ.':''}</span><h3>${esc(p.name)}</h3>
+ <div class="pb"><span class="meta">${p.age?`<b class="m-a">${esc(p.age)} წ.</b>`:''}<span class="m-c">${esc(catName(p.cat))}</span></span><h3>${esc(p.name)}</h3>
  <div class="pr"><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}" aria-label="კალათაში დამატება">${I.bag}</button></div></div></article>`}
 
 /* ---------- categories ---------- */
@@ -1282,8 +1390,17 @@ function counts(){const f=Object.keys(fav).length,n=Object.values(crt).reduce((a
 
 /* ---------- overlays ---------- */
 let openEl=null,lastFocus=null;
-function openSheet(el){closeSheet(true);lastFocus=document.activeElement;openEl=el;el.classList.add('on');$('scrim').classList.add('on');document.body.style.overflow='hidden';el.tabIndex=-1;setTimeout(()=>{const f=el.querySelector('input');(f||el).focus({preventScroll:true})},60)}
-function closeSheet(silent){if(!openEl)return;openEl.classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow='';const was=openEl;openEl=null;if(was===$('pd')&&location.hash.startsWith('#p/'))history.replaceState(null,'',location.pathname+location.search);if(!silent&&lastFocus)lastFocus.focus({preventScroll:true})}
+/* page lock while a window is open. Desktop: hide the scrollbar and pad for it (no jump).
+   Phones/tablets: pin the body at the current position (iOS Safari ignores overflow:hidden),
+   keep the sticky header in place, restore the exact scroll position on close. */
+let lockY=0;const touchUI=matchMedia('(pointer:coarse)');
+function lockPage(){const h=document.documentElement,b=document.body;if(h.classList.contains('lock'))return;lockY=scrollY;const gap=innerWidth-h.clientWidth;h.classList.add('lock');
+ if(gap>0)b.style.paddingRight=gap+'px';
+ if(touchUI.matches){b.classList.add('lock');b.style.top=-lockY+'px';const hd=document.querySelector('.hdr');if(hd)hd.style.transform=`translateY(${lockY}px)`}}
+function unlockPage(){const h=document.documentElement,b=document.body;if(!h.classList.contains('lock'))return;h.classList.remove('lock');b.style.paddingRight='';
+ if(b.classList.contains('lock')){b.classList.remove('lock');b.style.top='';const hd=document.querySelector('.hdr');if(hd)hd.style.transform='';h.style.scrollBehavior='auto';scrollTo(0,lockY);h.style.scrollBehavior=''}}
+function openSheet(el){closeSheet(true);lastFocus=document.activeElement;openEl=el;el.classList.add('on');$('scrim').classList.add('on');lockPage();el.tabIndex=-1;setTimeout(()=>{const f=el.querySelector('input');(f||el).focus({preventScroll:true})},60)}
+function closeSheet(silent){if(!openEl)return;openEl.classList.remove('on');$('scrim').classList.remove('on');unlockPage();const was=openEl;openEl=null;if(was===$('pd')&&location.hash.startsWith('#p/'))history.replaceState(null,'',location.pathname+location.search);if(!silent&&lastFocus)lastFocus.focus({preventScroll:true})}
 $('scrim').onclick=()=>closeSheet();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.matches('.pc'))openP(e.target.dataset.p)});
 
@@ -1312,7 +1429,7 @@ function renderCart(){const items=Object.keys(crt).map(id=>[P.find(p=>p.id===id)
  $('cartL').innerHTML=items.length?items.map(([p,n])=>`<div class="ci"><div class="im" style="--tint:${tintOf(ix(p))}"><img src="${p.img}" alt=""></div><div class="t">${esc(p.name)}<b>${fmt(p.price*n)}</b></div><div class="qty"><button data-cq="${p.id}" data-d="-1" aria-label="ნაკლები">${I.minus}</button><span>${n}</span><button data-cq="${p.id}" data-d="1" aria-label="მეტი">${I.plus}</button></div></div>`).join(''):
  `<div class="cart-e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 10.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b style="color:var(--tx)">კალათა ცარიელია</b>დაამატე სათამაშო და აქ გამოჩნდება<a class="b b-ink" href="#shop" data-close style="margin-top:8px">მაღაზიაში გადასვლა</a></div>`;
  $('cartT').textContent=fmt(items.reduce((a,[p,n])=>a+p.price*n,0));
- if(!items.length){$('ord').hidden=true;$('chk').hidden=false}else updOrd()}
+ if(!items.length){$('ord').hidden=true;$('chk').hidden=false;$('cart').classList.remove('step2')}else updOrd()}
 /* order: the customer's messenger opens with a ready message (name, code, price) addressed to the shop's order number */
 const ordDigits=()=>{let d=String(CONTACT.orders||CONTACT.phone).replace(/\D/g,'');if(d.length===9)d='995'+d;return d};
 function ordText(){const items=Object.keys(crt).map(id=>[P.find(p=>p.id===id),crt[id]]).filter(x=>x[0]),base=location.origin+location.pathname;
@@ -1320,8 +1437,8 @@ function ordText(){const items=Object.keys(crt).map(id=>[P.find(p=>p.id===id),cr
 function updOrd(){if($('ord').hidden)return;const t=ordText(),d=ordDigits(),e=encodeURIComponent(t);
  $('ordNum').textContent=CONTACT.orders||CONTACT.phone;$('ordTx').textContent=t;
  $('oWa').href=`https://wa.me/${d}?text=${e}`;$('oVb').href=`viber://chat?number=%2B${d}&draft=${e}`;$('oSm').href=`sms:+${d}?&body=${e}`}
-$('chk').onclick=()=>{$('ord').hidden=false;$('chk').hidden=true;updOrd()};
-$('ordBack').onclick=()=>{$('ord').hidden=true;$('chk').hidden=false;$('chk').focus()};
+$('chk').onclick=()=>{$('ord').hidden=false;$('chk').hidden=true;$('cart').classList.add('step2');updOrd();$('cartF').scrollTop=0};
+$('ordBack').onclick=()=>{$('ord').hidden=true;$('chk').hidden=false;$('cart').classList.remove('step2');$('chk').focus()};
 $('ord').addEventListener('click',e=>{if(!e.target.closest('.ob'))return;const t=ordText();try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}toast('შეტყობინება მზადაა — დააჭირე „გაგზავნას"')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.stopPropagation();const t=b.dataset.copy;
  const ok=()=>toast('კოდი '+t+' დაკოპირდა'),no=()=>toast('პროდუქტის კოდი: '+t);try{navigator.clipboard.writeText(t).then(ok,no)}catch(x){no()}});
