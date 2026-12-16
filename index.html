@@ -636,15 +636,15 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .tb:hover{background:#ffffff1f}
 .tb .bd{background:#ffc94d;color:#3b2300}
 
-/* hero */
-.hero2{position:relative;max-width:var(--wrap);margin:14px auto 0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px #000a;line-height:0}
-.hero2 .hi{width:100%;height:auto;aspect-ratio:2048/768;object-fit:cover}
-.hcap{position:absolute;right:28px;bottom:28px;max-width:460px;line-height:1.4;padding:24px 26px;border-radius:22px;background:rgba(24,16,80,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff2e;color:#fff}
-.hcap h1{font-size:clamp(22px,2.4vw,32px);line-height:1.2;margin:12px 0 18px;font-weight:700}
-.hcap h1 em{font-style:normal;color:#ffd36b}
-.hcap .eyebrow{font-size:12px;padding:5px 12px;background:#ffffff14;border:1px solid #ffd36b88;color:#ffd36b}
-.hcap .b{height:46px;padding:0 20px;font-size:14.5px}
-.b-ghost{background:#ffffff14;border:1.5px solid #ffffff66;color:#fff}
+/* intro (no banner) */
+.intro{padding-top:56px;color:#fff}
+.intro .eyebrow{font-size:12.5px;padding:6px 14px;background:#ffffff14;border:1px solid #ffd36b88;color:#ffd36b;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.intro h1{font-size:clamp(30px,4.2vw,54px);line-height:1.14;margin:18px 0 26px;font-weight:700;letter-spacing:-.01em;max-width:15em;text-shadow:0 4px 28px #0b0830cc}
+.intro h1 em{font-style:normal;color:#ffd36b}
+.intro .b{height:50px;padding:0 24px;font-size:15px}
+.intro+.wrap>.sec:first-child{margin-top:64px}
+.b-ghost{background:#ffffff14;border:1.5px solid #ffffff66;color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.b-ghost:hover{background:#ffffff26}
 
 /* section heads on night bg */
 .sh h2{color:#fff;text-shadow:0 2px 12px #0006}
@@ -661,9 +661,9 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 
 /* promos & wide */
 .promos2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.pimg,.wide{position:relative;display:block;border-radius:24px;overflow:hidden;line-height:0;box-shadow:0 24px 44px -22px #000b;transition:transform .35s var(--ease),box-shadow .35s}
-.pimg:hover,.wide:hover{transform:translateY(-5px);box-shadow:0 32px 56px -22px #000d}
-.pimg img,.wide img{width:100%;height:auto;aspect-ratio:2048/768;object-fit:cover}
+.pimg{position:relative;display:block;border-radius:24px;overflow:hidden;line-height:0;box-shadow:0 24px 44px -22px #000b;transition:transform .35s var(--ease),box-shadow .35s}
+.pimg:hover{transform:translateY(-5px);box-shadow:0 32px 56px -22px #000d}
+.pimg img{width:100%;height:auto;aspect-ratio:2048/768;object-fit:cover}
 .pcap{position:absolute;left:16px;bottom:16px;display:flex;gap:10px;align-items:center;line-height:1.2;padding:10px 12px 10px 16px;border-radius:99px;background:rgba(24,16,80,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid #ffffff2e}
 .pcap b{font-size:15px}.pcap i{font-style:normal;font-size:13px;background:#ffc94d;color:#3b2300;padding:6px 12px;border-radius:99px;font-weight:600}
 
@@ -688,11 +688,10 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .ft .brand{color:#fff}
 
 @media(max-width:860px){
- .hcap{position:static;max-width:none;border-radius:0;background:#1d1560;backdrop-filter:none;border:0;padding:20px}
- .hero2{border-radius:22px;margin:10px 12px 0}
+ .intro{padding-top:36px}.intro+.wrap>.sec:first-child{margin-top:48px}
  .promos2{grid-template-columns:1fr}
 }
-@media(max-width:640px){.cats{grid-auto-columns:112px;gap:10px}.cat{font-size:12px}.pcap{left:10px;bottom:10px;padding:7px 8px 7px 12px}.pcap b{font-size:13px}.pcap i{font-size:12px;padding:5px 10px}.pimg,.wide,.phi{border-radius:18px}}
+@media(max-width:640px){.cats{grid-auto-columns:112px;gap:10px}.cat{font-size:12px}.pcap{left:10px;bottom:10px;padding:7px 8px 7px 12px}.pcap b{font-size:13px}.pcap i{font-size:12px;padding:5px 10px}.pimg,.phi{border-radius:18px}}
 </style>
 </head>
 <body>
@@ -724,13 +723,10 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 <div class="bgfx" id="bgfx"><span class="blob a"></span><span class="blob b"></span></div>
 <main id="top"><div id="home">
   <!-- HERO -->
-  <section class="hero2" aria-label="მთავარი">
-    <img class="hi" src="img/hero.jpg" alt="ალადინი და მისი მეგობარი ჯადოსნურ ხალიჩაზე, შორს — ზღაპრული სასახლე" fetchpriority="high">
-    <div class="hcap">
-      <span class="eyebrow">✦ ათასერთი ღამის ჯადოსნური კოლექცია</span>
-      <h1>ყოველი სათამაშო — <em>პატარა სასწაული</em></h1>
-      <div class="ctas"><a class="b b-gold" href="#cats">დაიწყე შოპინგი →</a><a class="b b-ghost" href="#sale">აქციები</a></div>
-    </div>
+  <section class="intro wrap" aria-label="მთავარი">
+    <span class="eyebrow">✦ ათასერთი ღამის ჯადოსნური კოლექცია</span>
+    <h1>ყოველი სათამაშო — <em>პატარა სასწაული</em></h1>
+    <div class="ctas"><a class="b b-gold" href="#cats">დაიწყე შოპინგი →</a><a class="b b-ghost" href="#sale">აქციები</a></div>
   </section>
 
   <div class="wrap">
@@ -741,8 +737,6 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
       </div>
       <div class="cats" id="catL"></div>
     </section>
-
-    <a class="wide sec rv" href="#sale" aria-label="აქციები"><img src="img/sale-wide.jpg" alt="ალადინი და მეგობარი ჯადოსნურ ხალიჩაზე — ფასდაკლებები" loading="lazy"></a>
 
     <!-- NEW CAROUSEL -->
     <section class="sec rv" id="new">
