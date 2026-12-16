@@ -800,6 +800,49 @@ h1,h2,h3,h4,.brand,.price,.tag,.b,.pcap,.save,.chip,.cnt{font-family:var(--displ
 .cath h1{margin:0 0 4px;font:800 clamp(28px,3.4vw,42px)/1.15 var(--display)}
 .cath p{margin:0;color:var(--lav)}
 
+/* home search (replaces the category carousel on the home page) */
+#hSearch{scroll-margin-top:84px}
+.hs-box{max-width:940px;margin:0 auto;text-align:center;color:#fff}
+.hs-f{max-width:820px;margin:0 auto}
+.hs-box h2{margin:0 0 8px;font:800 clamp(28px,3.2vw,40px)/1.15 var(--display);color:#fff}
+.hs-box h2 em{font-style:normal;color:#ffd36b}
+.hs-box>p{margin:0 auto 24px;max-width:560px;color:var(--lav);font-size:16px}
+.hs-f{display:flex;align-items:center;gap:8px;height:70px;padding:0 9px 0 22px;background:#fff;border:2px solid #fff;border-radius:99px;box-shadow:0 22px 44px -18px #0a062bcc,inset 0 -4px 0 #ece6ff;transition:border-color .25s,box-shadow .3s var(--out),transform .3s var(--out)}
+.hs-f:focus-within{border-color:#ffd36b;box-shadow:0 0 0 6px #ffd36b3d,0 26px 50px -18px #0a062bdd,inset 0 -4px 0 #ece6ff;transform:translateY(-2px)}
+.hs-ic{display:grid;place-items:center;flex:none;color:#6b4ee6}
+.hs-ic svg{width:24px;height:24px}
+.hs-f input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:500 18px var(--sans);color:#1f1d4a}
+.hs-f input::placeholder{color:#9a94b8;opacity:1}
+.hs-f input::-webkit-search-cancel-button{display:none}
+.hs-x{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;color:#6d6890;transition:background var(--t1)}
+.hs-x:hover{background:#f1edff}
+.hs-x[hidden]{display:none}
+.hs-go{height:52px;padding:0 28px;flex:none;font-family:var(--display);font-size:16px}
+.hs-tags{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:20px}
+.hs-tags span{color:var(--lav);font-size:14px;margin-right:4px}
+.hs-tags .chip{height:38px;font-family:var(--display);font-weight:600;transition:background .2s,border-color .2s,transform .25s var(--spring)}
+.hs-tags .chip:hover{transform:translateY(-2px)}
+.hs-tags .chip.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+.hs-res{margin-top:34px;scroll-margin-top:96px}
+.hs-res[hidden]{display:none}
+.hs-n{margin:0 0 16px;text-align:center}
+.hs-n b{color:#fff;font-family:var(--display)}
+.hs-res .more[hidden]{display:none}
+.hs-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 20px;border-radius:26px;background:#ffffff0f;border:1px dashed #ffffff3a;color:var(--lav);text-align:center;animation:pgIn .45s var(--out)}
+.hs-empty b{color:#fff;font:700 19px var(--display)}
+.hs-empty .link{margin-top:6px}
+@media(max-width:640px){
+ .hs-box>p{font-size:14.5px;margin-bottom:18px}
+ .hs-f{height:60px;padding:0 6px 0 16px;gap:4px}
+ .hs-ic svg{width:21px;height:21px}
+ .hs-f input{font-size:16px}
+ .hs-go{height:46px;padding:0 16px;font-size:15px}
+ .hs-x{width:40px;height:40px}
+ .hs-tags{gap:6px;margin-top:16px}.hs-tags span{width:100%;margin:0 0 2px}
+ .hs-tags .chip{height:36px;padding:0 13px}
+ .hs-res{margin-top:24px;scroll-margin-top:76px}
+}
+
 /* night sky: twinkles + rare shooting star (decorative, behind content) */
 .skyfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .skyfx i{position:absolute;width:var(--s,2px);height:var(--s,2px);border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #ffffffa0;opacity:.15;animation:twk var(--tw,5s) ease-in-out var(--dl,0s) infinite}
@@ -942,12 +985,25 @@ h1,h2,h3,h4,.brand,.price,.tag,.b,.pcap,.save,.chip,.cnt{font-family:var(--displ
   </section>
 
   <div class="wrap">
-    <!-- CATEGORIES -->
-    <section class="sec rv" id="hCats">
-      <div class="sh"><div><h2>კატეგორიები</h2><p>აირჩიე სამყარო, რომელშიც შენი პატარა გაემგზავრება</p></div><span class="sp"></span>
-        <a class="link all" href="#cats">ყველა კატეგორია <span aria-hidden="true">→</span></a><div class="arr"><button class="ab" data-s="catL" data-d="-1" aria-label="წინა"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ab" data-s="catL" data-d="1" aria-label="შემდეგი"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <!-- SEARCH -->
+    <section class="sec rv hs" id="hSearch" aria-labelledby="hsT">
+      <div class="hs-box">
+        <h2 id="hsT">რას <em>ეძებ</em>?</h2>
+        <p>ჩაწერე სათამაშოს სახელი, კატეგორია ან ბრენდი — ვიპოვით მთელ მაღაზიაში</p>
+        <form class="hs-f" id="hsF" role="search" autocomplete="off">
+          <span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+          <label class="sr" for="hq">სათამაშოს ძებნა</label>
+          <input id="hq" type="search" placeholder="მაგ. თოჯინა" enterkeyhint="search" spellcheck="false">
+          <button type="button" class="hs-x" id="hqX" aria-label="გასუფთავება" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button type="submit" class="b b-gold hs-go">ძებნა</button>
+        </form>
+        <div class="hs-tags" id="hsTags"><span>ხშირად ეძებენ:</span><button type="button" class="chip" data-hq="თოჯინა">თოჯინა</button><button type="button" class="chip" data-hq="დათუნია">დათუნია</button><button type="button" class="chip" data-hq="მანქანა">მანქანა</button><button type="button" class="chip" data-hq="რობოტი">რობოტი</button><button type="button" class="chip" data-hq="სკუტერი">სკუტერი</button><button type="button" class="chip" data-hq="თავსატეხი">თავსატეხი</button><button type="button" class="chip" data-hq="კარავი">კარავი</button></div>
       </div>
-      <div class="cats" id="catL"></div>
+      <div class="hs-res" id="hsRes" hidden>
+        <p class="cnt hs-n" id="hsN" aria-live="polite"></p>
+        <div class="grid" id="hsG"></div>
+        <div class="more" id="hsMore" hidden><button type="button" class="b b-ghost" id="hsMoreB">მეტის ნახვა</button></div>
+      </div>
     </section>
 
     <!-- NEW CAROUSEL -->
@@ -1138,7 +1194,6 @@ function card(p,i=-1){const d=disc(p);return `<article class="pc${i>=0?' ani':''
 
 /* ---------- categories ---------- */
 const catTile=(c,cnt)=>`<a class="cat ani" href="#cat/${c.id}"><img class="cimg" src="img/cat-${c.id.slice(1)}.webp" alt="" width="255" height="227" loading="lazy" decoding="async"><span class="cn">${esc(c.name)}</span>${cnt?`<small class="cc">${P.filter(p=>p.cat===c.id).length} სათამაშო</small>`:''}</a>`;
-function renderCatTiles(){put('catL',CATS.map(c=>catTile(c)).join(''))}
 function renderCats(){$('chips').innerHTML=`<button class="chip ${!cat&&!onlySale?'on':''}" data-cat="">ყველა</button><button class="chip ${onlySale?'on':''}" data-sale>აქციები</button>`+CATS.filter(c=>P.some(p=>p.cat===c.id)).map(c=>`<button class="chip ${cat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('')}
 
 /* ---------- carousel ---------- */
@@ -1201,8 +1256,46 @@ function renderCart(){const items=Object.keys(crt).map(id=>[P.find(p=>p.id===id)
 $('chk').onclick=()=>toast('შეკვეთისთვის დაგვიკავშირდი: '+CONTACT.phone);
 
 /* ---------- search ---------- */
-$('q').oninput=()=>{const q=$('q').value.trim().toLowerCase();const L=q?P.filter(p=>(p.name+' '+catName(p.cat)+' '+p.brand).toLowerCase().includes(q)).slice(0,8):P.filter(p=>p.pop).slice(0,5);
+/* findP: Georgian-aware product search. Strips common suffixes (თოჯინები -> თოჯინ),
+   treats near letters alike (ტ/თ, ქ/კ/ყ, ფ/პ, წ/ც, ჭ/ჩ, ღ/გ, ჟ/ზ), turns Latin typing into Georgian
+   (manqana -> მანქანა) and knows a few everyday synonyms. Name hits rank above category/brand/description. */
+const SUF=['ებისთვის','ებით','ების','ებს','ები','ისთვის','ის','ით','ად','ს','ა','ი','ე','ო','უ'];
+const stem=w=>{if(w.length<4||!/[ა-ჰ]/.test(w))return w;for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3)return w.slice(0,-x.length);return w};
+const LZ={'ტ':'თ','ქ':'კ','ყ':'კ','ფ':'პ','წ':'ც','ჭ':'ჩ','ღ':'გ','ჟ':'ზ'};
+const lz=s=>s.replace(/[ტქყფწჭღჟ]/g,c=>LZ[c]);
+const nrm=s=>String(s??'').toLowerCase().replace(/[„“"'«»().,!?:;\/–—]/g,' ').replace(/\s+/g,' ').trim();
+const TL=[['sh','შ'],['ch','ჩ'],['ts','ც'],['dz','ძ'],['kh','ხ'],['gh','ღ'],['zh','ჟ'],['th','თ'],['ph','ფ'],['a','ა'],['b','ბ'],['g','გ'],['d','დ'],['e','ე'],['v','ვ'],['z','ზ'],['t','თ'],['i','ი'],['k','კ'],['l','ლ'],['m','მ'],['n','ნ'],['o','ო'],['p','პ'],['r','რ'],['s','ს'],['u','უ'],['f','ფ'],['q','ქ'],['y','ყ'],['c','ც'],['j','ჯ'],['h','ჰ'],['x','ხ'],['w','წ']];
+const tl=w=>{let o='',i=0;while(i<w.length){const m=TL.find(([a])=>w.startsWith(a,i));if(m){o+=m[1];i+=m[0].length}else o+=w[i++]}return o};
+const SYN={'პაზლ':'თავსატეხ','ლეგ':'კონსტრუქტორ','ლეგო':'კონსტრუქტორ','მიშკ':'დათუნ','ტედ':'დათუნ','ბარბ':'თოჯინ','ვერტოლიოტ':'ვერტმფრენ','puzzle':'თავსატეხ','lego':'კონსტრუქტორ','doll':'თოჯინ','car':'მანქან','bear':'დათუნ','ball':'ბურთ','train':'მატარებ','robot':'რობოტ'};
+function findP(q){const T=nrm(q).split(' ').filter(w=>w.length>1||/\d/.test(w)).map(w=>{const g=/[a-z]/.test(w)?tl(w):w,st=stem(g),v=new Set([w,lz(st)]),y=SYN[w]||SYN[g]||SYN[st];if(y)v.add(lz(y));return[...v]});
+ if(!T.length)return[];const R=[];
+ P.forEach((p,o)=>{const n=' '+lz(nrm(p.name)),c=lz(nrm(catName(p.cat))),b=nrm(p.brand),d=lz(nrm(String(p.desc||'').split('.')[0]));let sc=0;
+  for(const V of T){let best=0;for(const v of V){const h=(n.includes(v)?4+(n.includes(' '+v)?1:0):0)+(c.includes(v)?2:0)+(b.includes(v)?2:0)+(p.age===v?2:0)+(d.includes(v)?1:0);if(h>best)best=h}if(!best)return;sc+=best}
+  R.push([sc+(p.pop?.5:0),o,p])});
+ return R.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
+
+$('q').oninput=()=>{const q=$('q').value.trim();const L=q?findP(q).slice(0,8):P.filter(p=>p.pop).slice(0,5);
  $('srchR').innerHTML=(q?'':'<div style="padding:8px 10px;font-size:12.5px;color:var(--mut);font-weight:600">პოპულარული</div>')+(L.map(p=>`<button class="sr-it" data-open="${p.id}"><span class="im" style="--tint:${tintOf(ix(p))}"><img src="${p.img}" alt=""></span><span>${esc(p.name)}</span><b>${fmt(p.price)}</b></button>`).join('')||'<div class="empty" style="padding:30px 0">ვერაფერი მოიძებნა</div>')};
+
+/* ---------- home search ---------- */
+let hsN=8,hsF=0,hsT;
+const rmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hsRun(go){const q=$('hq').value.trim();$('hqX').hidden=!q;$('hsRes').hidden=!q;
+ document.querySelectorAll('#hsTags [data-hq]').forEach(b=>b.classList.toggle('on',b.dataset.hq===q));
+ if(!q){$('hsG').innerHTML='';$('hsN').textContent='';$('hsMore').hidden=true;return}
+ const L=findP(q);
+ $('hsN').innerHTML=L.length?`ნაპოვნია <b>${L.length}</b> სათამაშო`:'';
+ put('hsG',L.length?L.slice(0,hsN).map((p,i)=>card(p,i>=hsF?i-hsF:-1)).join(''):`<div class="hs-empty"><b>„${esc(q)}“ ვერ ვიპოვეთ</b><span>სცადე სხვა სიტყვა ან ნახე კატეგორიები</span><a class="link all" href="#cats">ყველა კატეგორია <span aria-hidden="true">→</span></a></div>`);
+ hsF=0;$('hsMore').hidden=L.length<=hsN;
+ if(go)$('hSearch').scrollIntoView({behavior:rmo()?'auto':'smooth',block:'start'})}
+$('hq').addEventListener('input',()=>{clearTimeout(hsT);hsN=8;hsF=0;hsT=setTimeout(hsRun,140)});
+$('hsF').addEventListener('submit',e=>{e.preventDefault();clearTimeout(hsT);hsN=8;hsF=0;hsRun(!!$('hq').value.trim());if(matchMedia('(max-width:900px)').matches)$('hq').blur()});
+$('hqX').onclick=()=>{$('hq').value='';hsRun();$('hq').focus()};
+$('hsMoreB').onclick=()=>{hsF=hsN;hsN+=8;hsRun()};
+$('hsTags').addEventListener('click',e=>{const b=e.target.closest('[data-hq]');if(!b)return;$('hq').value=b.dataset.hq;clearTimeout(hsT);hsN=8;hsF=0;hsRun(true)});
+/* rotating example in the empty field */
+{const X=['თოჯინა','დისტანციური მანქანა','დათუნია','რობოტი','სკუტერი','თავსატეხი','კარავი','მატარებელი'];let k=0;
+ setInterval(()=>{const i=$('hq');if(i.value||document.activeElement===i)return;k=(k+1)%X.length;i.placeholder='მაგ. '+X[k]},2600)}
 
 /* ---------- global clicks ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fav],[data-add],[data-addq],[data-q],[data-cq],[data-open],[data-close],[data-age],[data-cat],[data-sale],[data-s],.pc');if(!t)return;
@@ -1240,7 +1333,7 @@ if($('stars'))$('stars').innerHTML=Array.from({length:46},(_,i)=>{const r=(n=>{l
 $('ftPh').textContent=CONTACT.phone;$('ftPh').href='tel:'+CONTACT.phone.replace(/[^\d+]/g,'');
 $('ftEm').textContent=CONTACT.email;$('ftEm').href='mailto:'+CONTACT.email;
 if($('stN')){$('stN').textContent=P.length+'+';$('stC').textContent=CATS.length}
-renderCatTiles();renderNew();renderGrid();counts();renderCart();
+renderNew();renderGrid();counts();renderCart();
 addEventListener('resize',updProg);
 const VIEWS={home:'home',sale:'pgSale',contact:'pgContact',new:'pgNew',cats:'pgCats',cat:'pgCat'};
 function show(v){const prev=lastView;Object.entries(VIEWS).forEach(([k,id])=>{$(id).hidden=k!==v});
@@ -1287,7 +1380,7 @@ route();addEventListener('hashchange',route);
 /* ================= ADMIN (local) ================= */
 const ADM_PASS='0000';
 function saveData(){const products=P.map(p=>{const o={...p};if(o.k)delete o.img;return o});try{localStorage.setItem('al_data',JSON.stringify({products,contact:CONTACT}));return true}catch(e){toast('მეხსიერება გადაივსო — სურათი ძალიან დიდია');return false}}
-function refreshAll(){renderCatTiles();renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgCat').hidden)renderCatPage(curCat);$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email}
+function refreshAll(){if($('hq').value.trim())hsRun();renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgCat').hidden)renderCatPage(curCat);$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email}
 $('admB').onclick=()=>{if(sessionStorage.getItem('al_adm')==='1')return openAdm();$('lgE').textContent='';$('lgP').value='';openSheet($('login'))};
 $('lgF').onsubmit=e=>{e.preventDefault();if($('lgP').value===ADM_PASS){sessionStorage.setItem('al_adm','1');closeSheet(true);openAdm()}else{$('lgE').textContent='პაროლი არასწორია';$('lgP').select()}};
 let AT='p',AQ='',AE=null,ACAT='';
