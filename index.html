@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ka">
+<html lang="ka" class="wbg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aladdin — საბავშვო მაღაზია</title>
 <meta name="description" content="Aladdin — სათამაშოები, რომლებიც ბავშვობას ჯადოსნურს ხდის.">
-<meta name="theme-color" content="#16133f">
+<meta name="theme-color" content="#16133f" id="thc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316133f'/%3E%3Cpath d='M14 40c8 0 10-6 18-6h10c4 0 6-3 8-6-1 6-4 10-9 12H22c-3 0-6 0-8 0z' fill='%23e9b949'/%3E%3Ccircle cx='46' cy='18' r='3' fill='%23e9b949'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap">
@@ -1099,7 +1099,73 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
  .ft a{padding:9px 0}
  .ft .wrap{padding-top:44px}
 }
+/* ===== TEMP: white background =====
+   Switch: class="wbg" on <html>. Remove that class to bring the night background back. */
+html.wbg{--clay:0 0 0 1px #ebe6f5,inset 0 -4px 0 #1c15570d,0 14px 30px -20px #2a26505c;--clay-h:0 0 0 1px #e2dbf3,inset 0 -4px 0 #1c15570d,0 26px 44px -20px #2a265080;--lav:#5f5a82;--wtx:#1c1557;--wmut:#5f5a82;--wline:#e6e0f4;--wgold:#a86f00}
+html.wbg body{background:#fff}
+html.wbg .bgfx{background:#fff!important;filter:none}
+html.wbg main:before,html.wbg .skyfx{display:none}
+/* header */
+html.wbg .hdr{background:rgba(255,255,255,.86);border-bottom:1px solid var(--wline)!important}
+html.wbg .hdr .brand,html.wbg .hdr .tb{color:var(--wtx)}
+html.wbg .tb:hover{background:#f1edfb}
+html.wbg .nav a{color:#3d3866}
+html.wbg .nav a:hover{background:#f1edfb;color:var(--wtx)}
+html.wbg .nav a.on,html.wbg .nav a.on:hover{background:var(--gold);color:var(--goldtx)}
+/* hero */
+html.wbg .intro{color:var(--wtx)}
+html.wbg .intro .eyebrow{background:#fff6dc;border-color:#f2c45a;color:#7a5200;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.wbg .intro h1{text-shadow:none}
+html.wbg .intro h1 em{background-image:linear-gradient(100deg,var(--wgold) 0,var(--wgold) 42%,#f2b632 50%,var(--wgold) 58%,var(--wgold) 100%)}
+html.wbg .b-ghost{background:#fff;border-color:#d6cff0;color:var(--wtx);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.wbg .b-ghost:hover{background:#f4f1fd;border-color:#b9afe3}
+/* section heads, links, arrows */
+html.wbg .sh h2{color:var(--wtx);text-shadow:none}
+html.wbg .sh p{color:var(--wmut)}
+html.wbg .link,html.wbg .link.all{color:#4b33c9}
+html.wbg .link.all:hover{color:var(--wgold)}
+html.wbg .ab{background:#fff;border-color:var(--wline);color:var(--wtx)}
+html.wbg .ab:hover{background:var(--wtx);border-color:var(--wtx);color:#fff}
+html.wbg .prog{background:#ece7f8}
+html.wbg .prog i{background:#f2b632}
+/* category tiles */
+html.wbg .cat{color:var(--wtx);text-shadow:none}
+html.wbg .cimg{filter:drop-shadow(0 10px 12px #2a265033)}
+html.wbg .cat:hover .cimg{filter:drop-shadow(0 16px 16px #2a265040) drop-shadow(0 0 12px #c79bff40)}
+html.wbg .cat.on .cimg{filter:drop-shadow(0 0 2px #f2b632) drop-shadow(0 0 12px #f2b63299)}
+html.wbg .cath{color:var(--wtx)}
+html.wbg .cath img{filter:drop-shadow(0 12px 16px #2a265038)}
+/* chips, filters, counters */
+html.wbg .chip{background:#fff;border-color:#ddd6f1;color:#2a2650}
+html.wbg .chip:hover{border-color:#6b4ee6}
+html.wbg .chip.on,html.wbg .hs-tags .chip.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+html.wbg .sel{border-color:#ddd6f1}
+html.wbg .cnt,html.wbg .empty{color:var(--wmut)}
+html.wbg #shopS,html.wbg #saleN{color:var(--wmut)!important}
+/* home search */
+html.wbg .hs-box,html.wbg .hs-box h2{color:var(--wtx)}
+html.wbg .hs-box h2 em{color:var(--wgold)}
+html.wbg .hs-f{border-color:#e0d9f3;box-shadow:0 18px 40px -22px #2a265066,inset 0 -4px 0 #f1edff}
+html.wbg .hs-f:focus-within{border-color:#f2b632;box-shadow:0 0 0 6px #f2b63333,0 22px 44px -20px #2a265077,inset 0 -4px 0 #f1edff}
+html.wbg .hs-n b,html.wbg .hs-empty b{color:var(--wtx)}
+html.wbg .hs-empty{background:#faf8ff;border-color:#d6cff0}
+/* promos, trust strip, banners */
+html.wbg .pimg,html.wbg .phi{box-shadow:0 20px 40px -24px #2a265080}
+html.wbg .pimg:hover{box-shadow:0 28px 50px -24px #2a2650a0}
+html.wbg .trust{background:#faf8ff;border-color:var(--wline);color:var(--wtx);backdrop-filter:none}
+html.wbg .trust div+div{border-color:var(--wline)}
+html.wbg .trust svg{color:#6b4ee6}
+html.wbg .trust small{color:var(--wmut)}
+/* pages */
+html.wbg .back{background:#fff;border-color:#ddd6f1;color:var(--wtx)}
+html.wbg .back:hover{background:#f4f1fd}
+html.wbg .pht{color:var(--wtx)}
+html.wbg .box{background:#fff;border-color:var(--wline)}
+/* (all themes) a closed cart must not cast its shadow onto the page edge */
+.cart{box-shadow:none;transition:transform .45s var(--ease),opacity .3s,box-shadow .45s}
+.cart.on{box-shadow:-20px 0 60px rgba(22,19,63,.18)}
 </style>
+<script>if(document.documentElement.classList.contains("wbg"))document.getElementById("thc").content="#ffffff"</script>
 </head>
 <body>
 
