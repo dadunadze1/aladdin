@@ -609,6 +609,17 @@ body{color:var(--tx)}
 @media(max-width:860px){.hero-in{padding-bottom:110px}.sky{height:110px}}
 @media(max-width:640px){.sky{height:80px}.hero-in{padding-bottom:84px}.ph{padding-bottom:90px}.ph .sky{height:70px}.promo{padding:26px 24px 200px}}
 @media(prefers-reduced-motion:reduce){.carpet{animation:none!important}}
+
+/* ===== v6: no carpet/lamp, clean category tiles, render slots ===== */
+.art{display:grid;place-items:center}
+.art .render{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;filter:drop-shadow(0 24px 40px #0006)}
+.art .render+.nightsky .moon{opacity:.35}
+.moon{animation:glow 7s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes glow{50%{filter:drop-shadow(0 0 18px #ffe7a3aa)}}
+.p1 .b-gold{background:linear-gradient(180deg,#ffd36b,#f2b632)!important;color:#3b2300!important}.gb{animation:bob 6s ease-in-out infinite;transform-origin:130px 200px}
+.cat{border-radius:24px;padding:20px 10px 16px;border:1.5px solid #ecdcbc;background:#fffdf8;box-shadow:0 4px 14px -8px #8a5a0033}
+.cat:hover{transform:translateY(-4px);border-color:#f2b632;box-shadow:0 14px 26px -14px #8a5a0066}
+.cat .ci{border-radius:20px;box-shadow:none}
 </style>
 </head>
 <body>
@@ -617,7 +628,7 @@ body{color:var(--tx)}
   <defs>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#f2b632"/><stop offset="1" stop-color="#d68f12"/></linearGradient>
     <linearGradient id="goldl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#e9b949"/></linearGradient>
-    <symbol id="lamp" viewBox="0 0 64 64"><path d="M8 40c9 0 11-7 20-7h12c5 0 8-4 10-8-1 8-5 13-12 15H24c-5 0-11 1-16 0z" fill="url(#gold)"/><path d="M26 33c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="url(#gold)" stroke-width="3"/><circle cx="33" cy="23.5" r="2.4" fill="url(#gold)"/><path d="M24 41h18l-3 5H27z" fill="#c8901f"/><circle cx="52" cy="14" r="1.8" fill="#e9b949"/><circle cx="57" cy="20" r="1.1" fill="#e9b949"/></symbol>
+    <symbol id="lamp" viewBox="0 0 64 64"><path d="M32 4l7 10 12-2-2 12 10 8-10 8 2 12-12-2-7 10-7-10-12 2 2-12-10-8 10-8-2-12 12 2z" fill="#f2b632"/><circle cx="32" cy="32" r="9" fill="#1b1f5e"/></symbol><symbol id="lamp-old" viewBox="0 0 64 64"><path d="M8 40c9 0 11-7 20-7h12c5 0 8-4 10-8-1 8-5 13-12 15H24c-5 0-11 1-16 0z" fill="url(#gold)"/><path d="M26 33c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="url(#gold)" stroke-width="3"/><circle cx="33" cy="23.5" r="2.4" fill="url(#gold)"/><path d="M24 41h18l-3 5H27z" fill="#c8901f"/><circle cx="52" cy="14" r="1.8" fill="#e9b949"/><circle cx="57" cy="20" r="1.1" fill="#e9b949"/></symbol>
   </defs>
 </svg>
 
@@ -666,27 +677,15 @@ body{color:var(--tx)}
         <div class="stats"><div><b id="stN">80+</b>სათამაშო</div><div><b id="stC">17</b>კატეგორია</div><div><b>1–2 დღე</b>მიწოდება</div></div>
       </div>
       <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 400">
-          <defs><mask id="moonm"><rect width="400" height="400" fill="#fff"/><circle cx="330" cy="70" r="54" fill="#000"/></mask></defs>
-          <circle cx="300" cy="96" r="62" fill="#ffe7a3" mask="url(#moonm)"/>
+        <img class="render" id="heroRender" src="img/hero.png" alt="" onerror="this.remove()">
+        <svg viewBox="0 0 400 400" class="nightsky">
+          <defs><mask id="moonm"><rect width="400" height="400" fill="#fff"/><circle cx="246" cy="150" r="92" fill="#000"/></mask></defs>
+          <circle cx="210" cy="190" r="110" fill="#ffe7a3" mask="url(#moonm)" class="moon"/>
           <g fill="#ffe7a3">
-            <path class="spark" d="M90 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
-            <path class="spark" style="animation-delay:1s" d="M190 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
-            <path class="spark" style="animation-delay:1.8s" d="M360 200l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
-            <circle class="spark" style="animation-delay:.5s" cx="140" cy="130" r="2.5"/><circle class="spark" style="animation-delay:1.4s" cx="230" cy="100" r="2"/>
-          </g>
-          <path d="M30 300c40-10 60 30 110 10" fill="none" stroke="#ffe7a3" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>
-          <g class="carpet">
-            <path d="M70 258c40-16 80 14 130-2s96-16 140 4l-26 52c-40-18-86-12-130 4s-90 0-136-6z" fill="#c2185b"/>
-            <path d="M84 266c36-12 74 12 118-2s86-14 124 4l-18 36c-36-14-78-8-118 6s-80 2-122-4z" fill="none" stroke="#f2b632" stroke-width="4"/>
-            <path d="M120 290l10-10 10 10-10 10zM180 282l10-10 10 10-10 10zM240 276l10-10 10 10-10 10z" fill="#1fb5a8"/>
-            <g stroke="#f2b632" stroke-width="3" stroke-linecap="round"><path d="M70 258l-12 6M48 306l-12 4M340 260l12 2M314 312l10 8"/></g>
-            <g fill="#f2b632"><circle cx="56" cy="265" r="4"/><circle cx="34" cy="311" r="4"/><circle cx="354" cy="262" r="4"/><circle cx="326" cy="322" r="4"/></g>
-            <g transform="translate(150 196) scale(1.35)"><path d="M0 26c14 4 20-12 38-12h26c10 0 15-5 19-10-1 16-10 27-26 30H18C9 34 5 31 0 26z" fill="#f2b632"/>
-<path d="M33 14c0-10 8-17 19-17s19 7 19 17z" fill="#ffd36b"/><circle cx="52" cy="-6" r="4.5" fill="#c2185b"/>
-<path d="M36 34h32l-4 8H40z" fill="#d68f12"/><rect x="31" y="41" width="42" height="7" rx="3.5" fill="#f2b632"/>
-<path d="M3 23c-10-3-15 5-12 11 2 4 7 5 11 2" fill="none" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/></g>
-            <path class="smoke" d="M268 196c22-22 10-50-14-56-22-6-22-32 0-38" fill="none" stroke="#ffe7a3" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+            <path class="spark" d="M300 250l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/>
+            <path class="spark" style="animation-delay:1s" d="M110 90l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+            <path class="spark" style="animation-delay:1.8s" d="M340 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+            <circle class="spark" style="animation-delay:.5s" cx="80" cy="220" r="3"/><circle class="spark" style="animation-delay:1.4s" cx="250" cy="60" r="2.5"/><circle class="spark" style="animation-delay:2.2s" cx="350" cy="320" r="2.5"/>
           </g>
         </svg>
       </div>
@@ -734,23 +733,17 @@ body{color:var(--tx)}
       <a class="promo p2" href="#shop" data-cat="d6">
         <div class="pt">
           <span class="lbl">საჩუქრები</span>
-          <h3>საჩუქარი,<br>რომელიც მიფრინავს</h3>
+          <h3>საჩუქარი,<br>რომელიც ახსოვს</h3>
           <p>რბილი სათამაშოები და ნაკრებები ყველა ასაკისთვის.</p>
           <span class="b b-ink">აირჩიე საჩუქარი →</span>
         </div>
         <svg class="pa" viewBox="0 0 260 260" aria-hidden="true">
-          <g class="carpet">
-            <rect x="96" y="72" width="76" height="66" rx="8" fill="#6a2c91"/><rect x="126" y="72" width="16" height="66" fill="#f2b632"/>
-            <rect x="88" y="60" width="92" height="20" rx="6" fill="#7e3aa8"/><rect x="126" y="60" width="16" height="20" fill="#f2b632"/>
-            <path d="M134 60c-12-22-38-22-34-6 3 10 22 8 34 6zM134 60c12-22 38-22 34-6-3 10-22 8-34 6z" fill="#f2b632"/>
-            <path d="M24 150c28-12 56 10 92-2s70-12 104 4l-18 38c-30-14-64-8-96 4s-62 0-96-6z" fill="#c2185b"/>
-            <path d="M36 156c26-9 52 9 84-1s64-10 92 3l-12 26c-26-10-58-6-88 5s-58 1-86-4z" fill="none" stroke="#f2b632" stroke-width="3"/>
-            <g fill="#f2b632"><circle cx="16" cy="154" r="4"/><circle cx="4" cy="196" r="4"/><circle cx="232" cy="154" r="4"/><circle cx="210" cy="200" r="4"/></g>
+          <g class="gb">
+            <rect x="70" y="96" width="120" height="104" rx="12" fill="#6a2c91"/><rect x="118" y="96" width="24" height="104" fill="#f2b632"/>
+            <rect x="58" y="72" width="144" height="32" rx="10" fill="#7e3aa8"/><rect x="118" y="72" width="24" height="32" fill="#f2b632"/>
+            <path d="M130 72c-18-34-58-34-52-10 4 16 34 12 52 10zM130 72c18-34 58-34 52-10-4 16-34 12-52 10z" fill="#f2b632"/>
           </g>
-          <g fill="#fff">
-            <path class="hrt" d="M214 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
-            <path class="hrt" style="animation-delay:-1.4s" d="M40 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
-          </g>
+          <g fill="#ffe7a3"><path class="hrt" d="M214 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path class="hrt" style="animation-delay:-1.4s" d="M40 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="hrt" style="animation-delay:-.7s" d="M220 190l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
         </svg>
       </a>
     </section>
