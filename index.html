@@ -653,11 +653,11 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .link{color:#fff}
 
 /* categories: render tiles */
-.cats{grid-auto-columns:150px;gap:14px}
+.cats{grid-auto-columns:166px;gap:12px}
 .cat{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px;color:#fff;font-weight:600;text-shadow:0 1px 6px #0008}
-.cimg{width:100%;height:auto;aspect-ratio:250/220;object-fit:contain;filter:drop-shadow(0 10px 16px #0007);transition:transform .3s var(--ease)}
-.cat:hover{transform:none!important}.cat:hover .cimg{transform:translateY(-6px) scale(1.04)}
-.cat.on .cimg{filter:drop-shadow(0 0 0 #ffd36b) drop-shadow(0 0 10px #ffd36b)}
+.cimg{display:block;width:100%;height:auto;aspect-ratio:255/227;object-fit:contain;filter:drop-shadow(0 10px 14px #0a062b80);transition:transform .35s var(--ease),filter .35s var(--ease)}
+.cat:hover{transform:none!important}.cat:hover .cimg{transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 16px 18px #0a062b99) drop-shadow(0 0 14px #ff9bf055)}
+.cat.on .cimg{filter:drop-shadow(0 0 2px #ffd36b) drop-shadow(0 0 14px #ffd36bb0)}
 
 /* promos & wide */
 .promos2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -691,7 +691,7 @@ main:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
  .intro{padding-top:36px}.intro+.wrap>.sec:first-child{margin-top:48px}
  .promos2{grid-template-columns:1fr}
 }
-@media(max-width:640px){.cats{grid-auto-columns:112px;gap:10px}.cat{font-size:12px}.pcap{left:10px;bottom:10px;padding:7px 8px 7px 12px}.pcap b{font-size:13px}.pcap i{font-size:12px;padding:5px 10px}.pimg,.phi{border-radius:18px}}
+@media(max-width:640px){.cats{grid-auto-columns:124px;gap:8px}.cat{font-size:12px}.pcap{left:10px;bottom:10px;padding:7px 8px 7px 12px}.pcap b{font-size:13px}.pcap i{font-size:12px;padding:5px 10px}.pimg,.phi{border-radius:18px}}
 </style>
 </head>
 <body>
@@ -886,7 +886,7 @@ function card(p){const d=disc(p);return `<article class="pc" data-p="${p.id}" st
  <div class="pr"><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}" aria-label="კალათაში დამატება">${I.bag}</button></div></div></article>`}
 
 /* ---------- categories ---------- */
-function renderCats(){$('catL').innerHTML=CATS.map((c,i)=>`<a class="cat ${cat===c.id?'on':''}" href="#shop" data-cat="${c.id}" style="--c:${CT[i%CT.length]}"><img class="cimg" src="img/cat-${c.id.slice(1)}.png" alt="" loading="lazy">${esc(c.name)}</a>`).join('');
+function renderCats(){$('catL').innerHTML=CATS.map((c,i)=>`<a class="cat ${cat===c.id?'on':''}" href="#shop" data-cat="${c.id}" style="--c:${CT[i%CT.length]}"><img class="cimg" src="img/cat-${c.id.slice(1)}.webp" alt="" width="255" height="227" loading="lazy" decoding="async">${esc(c.name)}</a>`).join('');
  $('chips').innerHTML=`<button class="chip ${!cat&&!onlySale?'on':''}" data-cat="">ყველა</button><button class="chip ${onlySale?'on':''}" data-sale>აქციები</button>`+CATS.filter(c=>P.some(p=>p.cat===c.id)).map(c=>`<button class="chip ${cat===c.id?'on':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('')}
 
 /* ---------- carousel ---------- */
