@@ -1167,6 +1167,33 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 }
 @media(max-width:900px),(pointer:coarse){.ak-in{font-size:16px}}
 
+/* ===== v11: nothing may push the page sideways ===== */
+/* body clips (not scrolls) anything wider than the screen, so there is never a sideways range
+   to drag, arrow-key or auto-scroll into. html takes the viewport overflow so body's clip stays on body. */
+@supports (overflow:clip){html{overflow-x:hidden}body{overflow-x:clip}}
+.adm{overflow:hidden;overflow:clip}
+.adx>*,.ad-in{min-width:0}
+/* admin product table on laptop widths (sidebar + table did not fit between ~900 and ~1180px):
+   category moves under the name, age column hides, nothing is cut off */
+@media(min-width:901px) and (max-width:1179px){
+ .ad-main{padding:0 24px 48px}
+ .ad-tr{grid-template-columns:minmax(0,1fr) 104px 120px 32px;gap:12px}
+ .ad-tr>span:nth-child(2),.ad-tr>span:nth-child(3){display:none}
+ .ad-p small .mob{display:inline}
+ .ad-sel{min-width:190px}
+ .ak-t .ak-r{grid-template-columns:40px minmax(0,1fr) auto auto;grid-template-areas:"n i i i" "n c v d";row-gap:6px}
+ .ak-c{padding-left:13px}
+}
+/* admin top bar on tablets/phones: every tab visible, no sideways dragging */
+@media(min-width:641px) and (max-width:900px){.ad-tabs svg{display:none}}
+@media(max-width:640px){
+ .ad-side{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"b f" "t t";align-items:center;row-gap:6px;overflow:visible;padding:8px 8px 6px}
+ .ad-brand{grid-area:b}
+ .ad-foot{grid-area:f;justify-self:end;margin:0}
+ .ad-tabs{grid-area:t;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .adm .ad-tabs button{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;font-size:11.5px;line-height:1.2;text-align:center;white-space:normal}
+}
+
 /* ===== TEMP: white background =====
    Switch: class="wbg" on <html>. Remove that class to bring the night background back. */
 html.wbg{--clay:0 0 0 1px #ebe6f5,inset 0 -4px 0 #1c15570d,0 14px 30px -20px #2a26505c;--clay-h:0 0 0 1px #e2dbf3,inset 0 -4px 0 #1c15570d,0 26px 44px -20px #2a265080;--lav:#5f5a82;--wtx:#1c1557;--wmut:#5f5a82;--wline:#e6e0f4;--wgold:#a86f00}
@@ -1737,8 +1764,8 @@ const AI={p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg>',
  q:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
  ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
-function openAdm(){$('adm').hidden=false;document.body.style.overflow='hidden';renderAdm()}
-function closeAdm(){$('adm').hidden=true;document.body.style.overflow='';AE=null}
+function openAdm(){$('adm').hidden=false;lockPage();renderAdm()}
+function closeAdm(){$('adm').hidden=true;unlockPage();AE=null}
 function renderAdm(){const tabs=[['p','პროდუქტები'],['k','კატეგორიები'],['c','კონტაქტი'],['d','მონაცემები']];const sc=$('adm').querySelector('.ad-main');const st=sc?sc.scrollTop:0;
  $('adm').innerHTML=`<div class="adx"><aside class="ad-side"><div class="ad-brand"><svg><use href="#lamp"/></svg><span>Aladdin<small>ადმინ პანელი</small></span></div>
  <nav class="ad-tabs" aria-label="ადმინის განყოფილებები">${tabs.map(([k,l])=>`<button class="${AT===k?'on':''}" data-at="${k}" ${AT===k?'aria-current="page"':''}>${AI[k]}<span>${l}</span></button>`).join('')}</nav><span class="sp"></span>
