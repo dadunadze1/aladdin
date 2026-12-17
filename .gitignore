@@ -1,0 +1,8 @@
+# written on the hosting server by the admin panel (never commit)
+data/_config.php
+data/_setup_code.txt
+data/_rl.json
+data/site.json
+data/history/
+uploads/*
+!uploads/.htaccess

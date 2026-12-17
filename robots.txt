@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://dadunadze1.github.io/aladdin/sitemap.xml

@@ -3,7 +3,7 @@
    THEME0 — ყველასთვის გამოქვეყნებული ფერები: ადმინიდან ჩამოტვირთული ფაილის "theme" ნაწილი.
    ცარიელი {} = საწყისი დიზაინი. მაგალითი: {"page":{"c":"#fff8e1","t":0},"btn":{"c":"#ff6f91","t":0}}
    c — ფერი (#rrggbb), t — გამჭვირვალობა 0–100%. */
-const THEME0={};
+const THEME0=(typeof SITE0==='object'&&SITE0&&SITE0.theme)||{};
 /* ზონები: [გასაღები, საწყისი ფერი, საწყისი გამჭვირვალობა %, აქვს თუ არა გამჭვირვალობა] */
 const THA=[['page','#ffffff',0,1],['hdr','#ffffff',14,1],['card','#fffdf8',0,1],['trust','#faf8ff',0,1],['box','#ffffff',0,1],['sheet','#ffffff',0,1],['ft','#140f45',5,1],['btn','#ffc94d',0,0]];
 const thRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));

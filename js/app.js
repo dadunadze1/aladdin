@@ -2,9 +2,9 @@
 
 /* ---------- security: everything read from storage or from an imported file is validated before use ---------- */
 const ID_RE=/^[\w-]{1,40}$/,
- IMG_RE=/^(?:data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/]+=*|img\/[\w/.-]{1,120}\.(?:svg|webp|jpe?g|png))$/,
+ IMG_RE=/^(?:data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/]+=*|(?:img|uploads)\/[\w/.-]{1,120}\.(?:svg|webp|jpe?g|png|gif|avif))$/,
  PIN_RE=/^-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/,HEX_RE=/^#[0-9a-f]{6}$/i,TKEY_RE=/^[a-z]+\.[a-z0-9]+$/i,
- LINK_RE=/^(?:#(?:sale|new|cats|contact|top|cat\/[\w-]{1,40}|p\/[su]\d{1,15})|https:\/\/[^\s"'<>\\`]{3,500})$/;
+ LINK_RE=LY_LINK;
 /* banners: at most BAN_MAX on the home page; PGD — pages whose top picture the admin may replace */
 const BAN_MAX=10,PGD={sale:['pgSale','აქციების გვერდი','#sale'],new:['pgNew','სიახლეების გვერდი','#new'],contact:['pgContact','კონტაქტის გვერდი','#contact']};
 const cStr=(v,n)=>(typeof v==='string'||typeof v==='number')?String(v).slice(0,n):'';
@@ -22,13 +22,15 @@ function cleanData(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;c
   o.contact=r}
  if(Array.isArray(d.cats)){const seen=new Set();o.cats=[];d.cats.forEach(c=>{if(!c||!ID_RE.test(c.id)||seen.has(c.id))return;const n=cStr(c.name,80).trim();if(n){seen.add(c.id);o.cats.push({id:c.id,name:n})}})}
  if(d.texts&&typeof d.texts==='object'&&!Array.isArray(d.texts)){o.texts={};Object.keys(d.texts).slice(0,500).forEach(k=>{const v=d.texts[k];if(!TKEY_RE.test(k)||!v||typeof v!=='object')return;
-  const r={};if(typeof v.t==='string')r.t=v.t.slice(0,1000);if(HEX_RE.test(v.c))r.c=v.c;const z=Math.round(+v.k);if(z>=50&&z<=200&&z!==100)r.k=z;if(Object.keys(r).length)o.texts[k]=r})}
+  const r={};if(typeof v.t==='string')r.t=v.t.slice(0,1000);if(HEX_RE.test(v.c))r.c=v.c;const z=Math.round(+v.k);if(z>=50&&z<=200&&z!==100)r.k=z;if(v.s){const s=lyStClean(v.s);if(Object.keys(s).length)r.s=s}if(Object.keys(r).length)o.texts[k]=r})}
  if(d.theme&&typeof d.theme==='object')o.theme=typeof thClean==='function'?thClean(d.theme):{};
- if(Array.isArray(d.bans)){const seen=new Set();o.bans=[];d.bans.forEach((b,i)=>{if(!b||typeof b!=='object'||o.bans.length>=BAN_MAX||typeof b.img!=='string'||!IMG_RE.test(b.img))return;
+ if(Array.isArray(d.bans)){const seen=new Set();o.bans=[];d.bans.forEach((b,i)=>{if(!b||typeof b!=='object'||o.bans.length>=BAN_MAX)return;const img=typeof b.img==='string'&&IMG_RE.test(b.img)?b.img:'',cv=b.cv?lyCvClean(b.cv):null;if(!img&&!cv)return;
   const id=typeof b.id==='string'&&ID_RE.test(b.id)&&!seen.has(b.id)?b.id:'b'+i+'x'+seen.size;seen.add(id);
-  o.bans.push({id,img:b.img,title:cStr(b.title,60).trim(),btn:cStr(b.btn,24).trim(),link:typeof b.link==='string'&&LINK_RE.test(b.link)?b.link:'',on:b.on!==false})})}
+  o.bans.push({id,img,title:cStr(b.title,60).trim(),btn:cStr(b.btn,24).trim(),link:typeof b.link==='string'&&LINK_RE.test(b.link)?b.link:'',on:b.on!==false,...(cv?{cv}:{})})})}
  if(d.pgb&&typeof d.pgb==='object'&&!Array.isArray(d.pgb)){o.pgb={};Object.keys(PGD).forEach(k=>{const v=Object.prototype.hasOwnProperty.call(d.pgb,k)?d.pgb[k]:'';if(typeof v==='string'&&IMG_RE.test(v))o.pgb[k]=v})}
  const w=d.pw;if(w&&typeof w==='object'&&/^[0-9a-f]{32}$/.test(w.s)&&/^[0-9a-f]{64}$/.test(w.h)&&Number.isInteger(w.i)&&w.i>=1e5&&w.i<=5e6)o.pw={s:w.s,h:w.h,i:w.i};
+ if(d.layout){const L=lyClean(d.layout);if(L)o.layout=L}
+ if(typeof d.dirty==='boolean')o.dirty=d.dirty;if(typeof d.rev==='string'&&/^[\w.-]{1,40}$/.test(d.rev))o.rev=d.rev;
  return o}
 /* admin password: the code keeps only a salted PBKDF2-SHA-256 fingerprint of it, never the password itself.
    PW0 is the starting password ("0000") — change it in admin → მონაცემები. */
@@ -37,7 +39,14 @@ let PW=null;
 let TXO={},BAN=(typeof BANNERS!=='undefined'?BANNERS:[]).map(b=>({on:true,...b})),PGB=typeof PAGE_IMG!=='undefined'?{...PAGE_IMG}:{};
 /* js/theme.js paints the colours early from al_thm; the full copy lives in al_data — keep the two in step */
 function thSync(){try{const s=JSON.stringify(THL);if(localStorage.getItem('al_thm')!==s)localStorage.setItem('al_thm',s)}catch(e){}thApply()}
-(()=>{try{const d=cleanData(JSON.parse(localStorage.getItem('al_data')||'null'));if(!d)return;if(d.products)P=d.products.map(p=>({...p,img:p.k?(PK[p.k]||''):p.img||''}));if(d.contact)Object.assign(CONTACT,d.contact);if(d.texts)TXO=d.texts;if(d.pw)PW=d.pw;if(d.cats&&d.cats.length){CATS.length=0;d.cats.forEach(c=>CATS.push(c))}if(d.theme){THL=d.theme;thSync()}if(d.bans)BAN=d.bans;if(d.pgb)PGB=d.pgb}catch(e){}})();
+/* index.html?edit=1 inside admin → რედაქტორი: the page is shown for editing (no shop actions, no saving) */
+const EDM=/[?&]edit=1(&|$)/.test(location.search)&&window.parent!==window&&(()=>{try{return parent.location.origin===location.origin&&!!parent.document.getElementById('edr')}catch(e){return false}})();
+const VER=(/[?&]v=(\w+)/.exec((document.currentScript||{}).src||'')||[])[1]||'1';
+/* SITE0 = the published site (data/site.js, written by the server on „გამოქვეყნება“). This browser's own copy (al_data)
+   wins only while it has unpublished changes (dirty). */
+const SITE=typeof SITE0==='object'&&SITE0?cleanData(SITE0):null;let DIRTY=false,REV=SITE&&SITE.rev||'';
+(()=>{try{let d=null;try{d=cleanData(JSON.parse(localStorage.getItem('al_data')||'null'))}catch(e){}
+ if(d&&d.dirty===false&&SITE)d=null;if(d)DIRTY=d.dirty!==false;d=d||SITE;if(!d)return;if(d.layout)LAYOUT=d.layout;if(d.rev&&!REV)REV=d.rev;if(d.products)P=d.products.map(p=>({...p,img:p.k?(PK[p.k]||''):p.img||''}));if(d.contact)Object.assign(CONTACT,d.contact);if(d.texts)TXO=d.texts;if(d.pw)PW=d.pw;if(d.cats&&d.cats.length){CATS.length=0;d.cats.forEach(c=>CATS.push(c))}if(d.theme){THL=d.theme;thSync()}if(d.bans)BAN=d.bans;if(d.pgb)PGB=d.pgb}catch(e){}})();
 /* ---------- editable texts: every [data-t] element can get its own text, colour and size from the admin ---------- */
 const TXD={};
 const txEls=k=>document.querySelectorAll('[data-t="'+k+'"]');
@@ -49,6 +58,8 @@ function txApply(only){document.querySelectorAll(only?'[data-t="'+only+'"]':'[da
  el.style.color=o.c||'';el.style.webkitTextFillColor=o.c||'';el.style.backgroundImage=o.c&&el.hasAttribute('data-tclip')?'none':'';
  el.style.fontSize='';if(o.k&&o.k!==100){const b=parseFloat(getComputedStyle(el).fontSize)||16;el.style.fontSize=(b*o.k/100).toFixed(2)+'px'}})}
 txInit();txApply();
+if(EDM){LY_EDIT=true;document.documentElement.classList.add('edm')}
+lyRender();lyStyle();
 {let rt=0;addEventListener('resize',()=>{if(!Object.values(TXO).some(o=>o&&o.k&&o.k!==100))return;clearTimeout(rt);rt=setTimeout(()=>txApply(),200)})}
 /* every product has a permanent unique 5-digit code. Built-in products derive it from their id
    (bijective mapping, so every visitor's browser shows the same code); new ones get a free random code. */
@@ -275,7 +286,7 @@ if($('stars'))$('stars').innerHTML=Array.from({length:46},(_,i)=>{const r=(n=>{l
 $('ftPh').textContent=CONTACT.phone;$('ftPh').href='tel:'+CONTACT.phone.replace(/[^\d+]/g,'');
 $('ftEm').textContent=CONTACT.email;$('ftEm').href='mailto:'+CONTACT.email;
 if($('stN')){$('stN').textContent=P.length+'+';$('stC').textContent=CATS.length}
-renderNew();renderGrid();counts();renderCart();
+renderNew();renderGrid();counts();renderCart();lyProd();
 addEventListener('resize',updProg);
 const VIEWS={home:'home',sale:'pgSale',contact:'pgContact',new:'pgNew',cats:'pgCats',cat:'pgCat'};
 function show(v){const prev=lastView;Object.entries(VIEWS).forEach(([k,id])=>{$(id).hidden=k!==v});
@@ -335,7 +346,7 @@ function route(){const h=location.hash;const m=/^#p\/([su]\d+)$/.exec(h);if(m){i
  if(h==='#cats')return go('cats',renderCatsPage);
  const cm=/^#cat\/([\w-]+)$/.exec(h);if(cm&&CATS.some(x=>x.id===cm[1]))return go('cat',()=>renderCatPage(cm[1]));
  const was=lastView;show('home');lastView='home';
- const el=h&&h.length>1&&document.getElementById(h.slice(1));
+ const sm=/^#s\/([\w-]+)$/.exec(h),el=sm?document.querySelector('.lyb[data-b="'+sm[1]+'"]'):h&&h.length>1&&document.getElementById(h.slice(1));
  if(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:was==='home'?'smooth':'auto'}))}else if(was!=='home')top0()}
 renderBans();applyPgb();route();addEventListener('hashchange',route);
 /* ================= ADMIN (local) ================= */
@@ -347,22 +358,33 @@ async function pwCheck(p){const w=PW||PW0;return pwEq(await pwHash(String(p).sli
 const pwDefault=()=>!PW||PW.h===PW0.h;
 const LK_MAX=5,lkGet=()=>{try{const v=JSON.parse(localStorage.getItem('al_lk'));return v&&typeof v.n==='number'&&typeof v.u==='number'?v:{n:0,u:0}}catch(e){return{n:0,u:0}}};
 const lkMsg=u=>'ძალიან ბევრი არასწორი ცდა — შესვლა დაბლოკილია '+Math.max(1,Math.ceil((u-Date.now())/60000))+' წუთით';
-function saveData(){const products=P.map(p=>{const o={...p};if(o.k)delete o.img;return o});try{localStorage.setItem('al_data',JSON.stringify({products,contact:CONTACT,cats:CATS,texts:TXO,theme:THL,bans:BAN,pgb:PGB,pw:PW||undefined}));try{localStorage.setItem('al_thm',JSON.stringify(THL))}catch(x){}return true}catch(e){toast('ბრაუზერის მეხსიერება გადაივსო — წაშალე ზედმეტი სურათი ან ატვირთე უფრო პატარა');return false}}
-function refreshAll(){renderBans();if($('hq').value.trim())hsRun();renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgCat').hidden)renderCatPage(curCat);$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email}
-$('admB').onclick=()=>{if(sessionStorage.getItem('al_adm')==='1')return openAdm();$('lgE').textContent='';$('lgP').value='';openSheet($('login'))};
-$('lgF').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button'),lk=lkGet();
+function siteObj(){return {products:P.map(p=>{const o={...p};if(o.k)delete o.img;return o}),contact:CONTACT,cats:CATS,texts:TXO,theme:THL,bans:BAN,pgb:PGB,layout:LAYOUT||undefined}}
+/* published=true right after „გამოქვეყნება“: this browser's copy then equals what everyone sees */
+function saveData(published){if(EDM)return true;if(!published){DIRTY=true;pubMark()}try{localStorage.setItem('al_data',JSON.stringify({...siteObj(),pw:PW||undefined,dirty:DIRTY,rev:REV||undefined}));try{localStorage.setItem('al_thm',JSON.stringify(THL))}catch(x){}return true}catch(e){toast('ბრაუზერის მეხსიერება გადაივსო — წაშალე ზედმეტი სურათი ან ატვირთე უფრო პატარა');return false}}
+function refreshAll(){renderBans();if($('hq').value.trim())hsRun();renderNew();renderGrid();counts();renderCart();if(!$('pgSale').hidden)renderSale();if(!$('pgContact').hidden)renderContact();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgCat').hidden)renderCatPage(curCat);$('ftPh').textContent=CONTACT.phone;$('ftEm').textContent=CONTACT.email;lyProd()}
+function loginUI(){const st=SRV.on&&!SRV.conf;$('lgH').textContent=st?'ადმინის პაროლის შექმნა':'ადმინის შესვლა';$('lgP2w').hidden=!st;$('lgP2').required=st;$('lgCw').hidden=!st;$('lgC').required=st;$('lgN').hidden=!st;
+ $('lgP').autocomplete=st?'new-password':'current-password';$('lgB').textContent=st?'პაროლის შექმნა':'შესვლა'}
+$('admB').onclick=async()=>{if(EDM)return;await srvCheck();if(SRV.on?SRV.auth:sessionStorage.getItem('al_adm')==='1')return openAdm();
+ $('lgE').textContent='';$('lgP').value='';$('lgP2').value='';$('lgC').value='';loginUI();openSheet($('login'))};
+$('lgF').onsubmit=async e=>{e.preventDefault();const btn=$('lgB'),pw=$('lgP').value;
+ /* iPhone: close the keyboard first (focus left in the hidden password box keeps it open and Safari shifts the screen
+    onto an empty white area), and hand the page lock straight to the admin panel: unlocking in between would
+    scroll the page while the keyboard is still closing */
+ const done=()=>{try{sessionStorage.setItem('al_adm','1')}catch(x){}const f=$('lgP');f.value='';$('lgP2').value='';f.blur();$('login').classList.remove('on');$('scrim').classList.remove('on');openEl=null;openAdm()};
+ if(SRV.on){const setup=!SRV.conf;if(setup&&pw.length<8){$('lgE').textContent='პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს';return}
+  if(setup&&pw!==$('lgP2').value){$('lgE').textContent='პაროლები ერთმანეთს არ ემთხვევა';return}
+  btn.disabled=true;$('lgE').textContent='';try{await srv('login.php',{password:pw,setup,code:setup?$('lgC').value.trim():''});SRV.auth=true;SRV.conf=true;$('lgC').value='';done()}catch(x){$('lgE').textContent=x.message;if(x.status===409){await srvCheck(true);loginUI()}else $('lgP').select()}finally{btn.disabled=false}return}
+ const lk=lkGet();
  if(lk.u>Date.now()){$('lgE').textContent=lkMsg(lk.u);return}
  if(!window.crypto||!crypto.subtle){$('lgE').textContent='შესვლა შესაძლებელია მხოლოდ დაცული (https://) კავშირით';return}
- btn.disabled=true;$('lgE').textContent='';let ok=false;try{ok=await pwCheck($('lgP').value)}catch(x){}btn.disabled=false;
- if(ok){try{localStorage.removeItem('al_lk');sessionStorage.setItem('al_adm','1')}catch(x){}
-  /* iPhone: close the keyboard first (focus left in the hidden password box keeps it open and Safari shifts the screen
-     onto an empty white area), and hand the page lock straight to the admin panel: unlocking in between would
-     scroll the page while the keyboard is still closing */
-  const f=$('lgP');f.value='';f.blur();$('login').classList.remove('on');$('scrim').classList.remove('on');openEl=null;openAdm();return}
+ btn.disabled=true;$('lgE').textContent='';let ok=false;try{ok=await pwCheck(pw)}catch(x){}btn.disabled=false;
+ if(ok){try{localStorage.removeItem('al_lk')}catch(x){}done();return}
  lk.n++;if(lk.n>=LK_MAX)lk.u=Date.now()+Math.min(30*60e3,60e3*2**(lk.n-LK_MAX));try{localStorage.setItem('al_lk',JSON.stringify(lk))}catch(x){}
  $('lgE').textContent=lk.n>=LK_MAX?lkMsg(lk.u):'პაროლი არასწორია — დარჩა '+(LK_MAX-lk.n)+' ცდა';$('lgP').select()};
-let AT='p',ATr='',AQ='',AE=null,ACAT='';
-const AI={p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
+let AT='e',ATr='',AQ='',AE=null,ACAT='';
+const AI={e:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+ pub:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8a4.5 4.5 0 0 1 .5 9"/><path d="M12 12v9M8.5 15.5 12 12l3.5 3.5"/></svg>',
+ p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>',
  k:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
  b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>',
  t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
@@ -378,12 +400,12 @@ function closeAdm(){$('adm').hidden=true;unlockPage();AE=null}
 /* if a part of the panel fails on some phone, say so instead of leaving an empty screen */
 function renderAdm(){try{renderAdm0()}catch(e){const m=String(e&&e.message||e).slice(0,300);if($('adm').querySelector('.ad-main')){toast('ადმინში შეცდომა: '+m);return}
  $('adm').innerHTML=`<div class="ad-err" role="alert"><h1>ადმინ პანელი ვერ გაიხსნა</h1><p>${esc(m)}</p><button type="button" class="pri" data-ax="close">საიტზე დაბრუნება</button></div>`}}
-function renderAdm0(){const tabs=[['p','პროდუქტები','პროდუქტი'],['k','კატეგორიები','კატეგორია'],['b','ბანერები','ბანერი'],['t','ტექსტები','ტექსტი'],['f','ფერები','ფერები'],['c','კონტაქტი','კონტაქტი'],['d','მონაცემები','მონაცემი']];const sc=$('adm').querySelector('.ad-main');const st=sc&&ATr===AT?sc.scrollTop:0;ATr=AT;
+function renderAdm0(){const tabs=[['e','რედაქტორი','რედაქტორი'],['p','პროდუქტები','პროდუქტი'],['k','კატეგორიები','კატეგორია'],['f','ფერები','ფერები'],['c','კონტაქტი','კონტაქტი'],['d','მონაცემები','მონაცემი']];const sc=$('adm').querySelector('.ad-main');const st=sc&&ATr===AT?sc.scrollTop:0;ATr=AT;
  $('adm').innerHTML=`<div class="adx"><aside class="ad-side"><div class="ad-brand"><span class="logo" aria-hidden="true"><i class="lg lg-a"></i><i class="lg lg-b"></i></span><small>ადმინ პანელი</small></div>
  <nav class="ad-tabs" aria-label="ადმინის განყოფილებები">${tabs.map(([k,l,sl])=>`<button class="${AT===k?'on':''}" data-at="${k}" ${AT===k?'aria-current="page"':''}>${AI[k]}<span class="tl">${l}</span><span class="ts">${sl}</span></button>`).join('')}</nav><span class="sp"></span>
- <div class="ad-foot"><button data-ax="close" aria-label="საიტზე დაბრუნება">${AI.back}<span>საიტზე დაბრუნება</span></button><button data-ax="out" aria-label="გასვლა">${AI.out}<span>გასვლა</span></button></div></aside>
- <section class="ad-main"><div class="ad-in">${pwDefault()&&AT!=='d'?'<div class="ad-warn-b" role="note">⚠ ადმინის პაროლი ჯერ ისევ საწყისია (0000) — ნებისმიერს შეუძლია გამოიცნოს.<button type="button" data-at="d">შეცვლა</button></div>':''}${AT==='p'?admP():AT==='k'?admK():AT==='b'?admB():AT==='t'?admT():AT==='f'?admF():AT==='c'?admC():admD()}</div></section></div>`;
- if(st)$('adm').querySelector('.ad-main').scrollTop=st;if(AT==='c')initAdMap()}
+ <div class="ad-foot"><button data-ax="pub" class="ad-pub" aria-label="გამოქვეყნება">${AI.pub}<span>გამოქვეყნება</span><i class="pub-dot"${DIRTY?'':' hidden'}></i></button><button data-ax="close" aria-label="საიტზე დაბრუნება">${AI.back}<span>საიტზე დაბრუნება</span></button><button data-ax="out" aria-label="გასვლა">${AI.out}<span>გასვლა</span></button></div></aside>
+ <section class="ad-main"><div class="ad-in">${!SRV.on&&pwDefault()&&AT!=='d'?'<div class="ad-warn-b" role="note">⚠ ადმინის პაროლი ჯერ ისევ საწყისია (0000) — ნებისმიერს შეუძლია გამოიცნოს.<button type="button" data-at="d">შეცვლა</button></div>':''}${AT==='e'?admE():AT==='p'?admP():AT==='k'?admK():AT==='f'?admF():AT==='c'?admC():admD()}</div></section></div>`;
+ if(st)$('adm').querySelector('.ad-main').scrollTop=st;if(AT==='c')initAdMap();if(AT==='d'&&SRV.on&&SRV.auth)hisLoad()}
 function admP(){const q=AQ.trim().toLowerCase().replace(/^#/,'');const L=P.filter(p=>(!q||p.name.toLowerCase().includes(q)||String(p.code||'').includes(q))&&(!ACAT||p.cat===ACAT));
  const st=[[P.length,'სულ პროდუქტი'],[P.filter(p=>p.old>p.price).length,'ფასდაკლებით'],[P.filter(p=>p.pop).length,'სიახლეებში'],[CATS.length,'კატეგორია']];
  return `<header class="ad-top"><div><h1>პროდუქტები</h1><p>დააჭირე პროდუქტს რედაქტირებისთვის</p></div><span class="sp" style="flex:1"></span><button class="pri" data-ax="new">+ ახალი პროდუქტი</button></header>
@@ -407,7 +429,7 @@ function edForm(p){return `<div class="amo" id="amo"><form class="amb" id="aeF" 
 function compress(file,mx=600,q=.82){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{URL.revokeObjectURL(u);const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp')){const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const x=c2.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c2.width,c2.height);x.drawImage(c,0,0);d=c2.toDataURL('image/jpeg',q)}res(d)};
- im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('ფაილი ვერ წაიკითხა — სცადე სხვა სურათი (JPG ან PNG)'))};im.src=u})}
 function admK(){
  return `<header class="ad-top"><div><h1>კატეგორიები</h1><p>ახალი კატეგორია მაშინვე გამოჩნდება საიტის კატეგორიების გვერდზე და პროდუქტის ფორმაში</p></div></header>
  <form class="acard" id="akF"><h4>ახალი კატეგორია</h4><div class="arw" style="margin:0"><label class="sr" for="akN">კატეგორიის სახელი</label><input id="akN" name="name" maxlength="40" placeholder="მაგ. ზაფხულის სათამაშოები" autocomplete="off" required><button class="pri">+ დამატება</button></div></form>
@@ -418,94 +440,68 @@ function renameCat(inp){const c=CATS.find(x=>x.id===inp.dataset.cid);if(!c)retur
  if(v===c.name){inp.value=v;return}
  if(CATS.some(x=>x!==c&&x.name.toLowerCase()===v.toLowerCase())){inp.value=c.name;toast('ასეთი კატეგორია უკვე არსებობს');return}
  const old=c.name;c.name=v;inp.value=v;if(saveData()){refreshAll();toast('სახელი შეიცვალა ✓')}else{c.name=old;inp.value=old}}
-const TXG=[['logo','ლოგო'],['nav','მენიუ (ზედა, მობილური და ქვედა)'],['hero','მთავარი — დიდი სათაური'],['hs','მთავარი — ძებნა'],['hnew','მთავარი — სიახლეები'],['shop','მთავარი — ყველა სათამაშო'],['trust','მთავარი — უპირატესობები'],['back','ღილაკები „უკან“'],['sale','აქციების გვერდი'],['new','სიახლეების გვერდი'],['cats','კატეგორიების გვერდები'],['ct','კონტაქტის გვერდი'],['cart','კალათა და შეკვეთა'],['srch','ძებნის ფანჯარა'],['ft','ქვედა ზოლი']];
-const TXL={'logo.a':'Aladdin — ზედა ზოლი და მენიუ','logo.b':'Toy shop — ზედა ზოლი და მენიუ','logo.fa':'Aladdin — ქვედა ზოლი','logo.fb':'Toy shop — ქვედა ზოლი'};
-const toHex=c=>{c=String(c||'').trim();if(c[0]==='#')return c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c.slice(0,7);const m=c.match(/[\d.]+/g)||[0,0,0];return '#'+m.slice(0,3).map(n=>Math.min(255,Math.round(+n)).toString(16).padStart(2,'0')).join('')};
-function txDefColor(el){const lg=el.classList.contains('lg'),st=el.style,keep=[st.color,st.webkitTextFillColor,st.backgroundImage,st.backgroundColor];
- if(lg)st.backgroundColor='';else{st.color='';st.webkitTextFillColor='';st.backgroundImage=''}
- const cs=getComputedStyle(el);let c=lg?cs.backgroundColor:cs.color;
- if(!lg&&/^rgba\(.*,\s*0\)$|^transparent$/.test(c)){const m=cs.backgroundImage.match(/rgba?\([^)]*\)/);if(m)c=m[0]}
- [st.color,st.webkitTextFillColor,st.backgroundImage,st.backgroundColor]=keep;return toHex(c)}
-function txRow(k){const el=txEls(k)[0],o=TXO[k]||{},lg=el.classList.contains('lg'),ph=el.hasAttribute('data-tp'),d=TXD[k]||'',cur=tx(k);
- const lab=TXL[k]||(ph?'მინიშნება ველში: ':'')+'„'+(d.length>70?d.slice(0,68)+'…':d)+'“';
- return `<div class="tx-r" data-k="${k}"><div class="tx-l">${esc(lab)}${TXO[k]?'<b>შეცვლილი</b>':''}</div>
- ${lg?'':cur.length>60||d.length>60?`<textarea class="tx-i" data-k="${k}" rows="2" aria-label="ტექსტი">${esc(cur)}</textarea>`:`<input class="tx-i" data-k="${k}" value="${esc(cur)}" aria-label="ტექსტი">`}
- ${ph?'':`<label class="tx-c" title="ფერი"><span class="sr">ფერი</span><input type="color" class="tx-cc" data-k="${k}" value="${o.c||txDefColor(el)}"></label>`}
- ${ph||k==='logo.b'||k==='logo.fb'?'':`<label class="tx-s" title="ზომა"><span class="sr">ზომა</span><input type="range" class="tx-ss" data-k="${k}" min="50" max="200" step="5" value="${o.k||100}"><output>${o.k||100}%</output></label>`}
- <button type="button" class="tx-b tx-v" data-ax="tview" data-k="${k}">ნახვა</button><button type="button" class="tx-b tx-x" data-ax="treset" data-k="${k}" title="საწყისზე დაბრუნება" aria-label="საწყისზე დაბრუნება">↺</button></div>`}
-function admT(){const keys=[...new Set([...document.querySelectorAll('[data-t]')].map(e=>e.dataset.t))],n=keys.filter(k=>TXO[k]).length;
- return `<header class="ad-top"><div><h1>ტექსტები</h1><p>შეცვალე საიტის ნებისმიერი წარწერა, მისი ფერი და ზომა — ცვლილება მაშინვე ჩანს საიტზე</p></div><span class="sp" style="flex:1"></span>${n?'<button class="dg" data-ax="txall">ყველა ტექსტის საწყისზე დაბრუნება</button>':''}</header>
- <div class="tx-top"><label class="ad-search">${AI.q}<span class="sr">ტექსტის ძებნა</span><input id="txq" placeholder="მოძებნე ტექსტი…" autocomplete="off"></label><span class="tx-st" id="txSt" aria-live="polite">${n?n+' ტექსტი შეცვლილია':''}</span></div>
- ${TXG.map(([g,gl])=>{const ks=keys.filter(k=>k.split('.')[0]===g);return ks.length?`<section class="tx-g" data-g="${g}"><h4>${gl}</h4><div class="ad-table">${ks.map(txRow).join('')}</div></section>`:''}).join('')}`}
-let txT=0;
-function txSave(){clearTimeout(txT);txT=setTimeout(()=>{if(saveData()){const s=$('txSt');if(s)s.textContent='✓ შენახულია'}},450)}
-function txMark(k){const r=$('adm').querySelector('.tx-r[data-k="'+k+'"] .tx-l');if(!r)return;const b=r.querySelector('b');if(TXO[k]&&!b)r.insertAdjacentHTML('beforeend','<b>შეცვლილი</b>');if(!TXO[k]&&b)b.remove()}
-function txSet(k,f,v){const o=TXO[k]||(TXO[k]={});if(v===null||v===undefined)delete o[f];else o[f]=v;if(!Object.keys(o).length)delete TXO[k];
- txApply(k);if(k==='shop.h'&&$('shopT').dataset.dflt)$('shopT').textContent=tx(k);txMark(k);txSave()}
-function txFilter(q){q=q.trim().toLowerCase();$('adm').querySelectorAll('.tx-g').forEach(g=>{let any=0;g.querySelectorAll('.tx-r').forEach(r=>{const k=r.dataset.k,hit=!q||(TXL[k]||'').toLowerCase().includes(q)||(TXD[k]||'').toLowerCase().includes(q)||tx(k).toLowerCase().includes(q);r.hidden=!hit;if(hit)any=1});g.hidden=!any})}
-function txView(k){const els=[...txEls(k)],pg=els.map(e=>e.closest('#home,#pgSale,#pgContact,#pgNew,#pgCats,#pgCat')).find(Boolean);
- closeAdm();
- if(pg){const h={home:'#top',pgSale:'#sale',pgContact:'#contact',pgNew:'#new',pgCats:'#cats',pgCat:'#cat/'+(curCat||CATS[0].id)}[pg.id];if(location.hash!==h)location.hash=h;else route()}
- setTimeout(()=>{const shown=e=>e.offsetParent!==null&&!(e.closest('.sheet')&&!e.closest('.sheet.on'));let el=els.find(shown);
-  if(!el){const sh=els[0].closest('.sheet');if(sh)openSheet(sh);el=els[0]}
-  if(!el.closest('.sheet'))el.scrollIntoView({block:'center',behavior:'smooth'});
-  const t=el.classList.contains('lg')?el.parentNode:el;t.classList.remove('tx-flash');void t.offsetWidth;t.classList.add('tx-flash');setTimeout(()=>t.classList.remove('tx-flash'),2600)},450)}
-/* ---------- admin: banners on the home page + the pictures at the top of pages ---------- */
-let BNI='';
-const fv=(r,n)=>{const e=r.querySelector('[name="'+n+'"]');return e?e.value:''};
+/* ---------- banners on the home page + the pictures at the top of pages (edited in admin → რედაქტორი) ---------- */
 const goHash=h=>{if(location.hash!==h)location.hash=h;else route()};
 function bnHref(l){if(!l)return '';let m=/^#cat\/(.+)$/.exec(l);if(m&&!CATS.some(c=>c.id===m[1]))return '#cats';m=/^#p\/(.+)$/.exec(l);if(m&&!P.some(p=>p.id===m[1]))return '';return l}
-function renderBans(){const s=$('bans'),g=$('bansG');if(!s||!g)return;const L=BAN.filter(b=>b.on&&b.img);s.hidden=!L.length;
- g.innerHTML=L.map((b,i)=>{const h=bnHref(b.link),ext=/^https:/.test(h),
+function renderBans(){const s=$('bans'),g=$('bansG');if(!s||!g)return;const L=BAN.filter(b=>(b.on||EDM)&&(b.img||b.cv));s.hidden=!L.length&&!EDM;
+ g.innerHTML=L.map((b,i)=>{const h=bnHref(b.link),ext=/^https:/.test(h);
+  if(b.cv){const tg=h?'a':'div';return '<'+tg+' class="bn bn-cv ani'+(b.on?'':' bn-off')+'" data-bn="'+b.id+'"'+(h?' href="'+esc(h)+'"'+(ext?' target="_blank" rel="noopener noreferrer"':''):'')+'>'+lyCvHtml(b.cv,!!h)+(ext?'<span class="sr"> (იხსნება ახალ ფანჯარაში)</span>':'')+'</'+tg+'>'}
+  const
   cap=b.title||b.btn?`<span class="bcap${b.btn?'':' nb'}${b.title?'':' nt'}">${b.title?`<b>${esc(b.title)}</b>`:''}${b.btn?`<i>${esc(b.btn)}</i>`:''}</span>`:'',
   im=`<img src="${esc(b.img)}" alt="${b.title?'':'შეთავაზება'}"${i>3?' loading="lazy"':''} decoding="async">`;
-  return h?`<a class="bn ani" href="${esc(h)}"${ext?' target="_blank" rel="noopener noreferrer"':''}>${im}${cap}${ext?'<span class="sr"> (იხსნება ახალ ფანჯარაში)</span>':''}</a>`:`<div class="bn ani">${im}${cap}</div>`}).join('');
+  return h?`<a class="bn ani${b.on?'':' bn-off'}" data-bn="${b.id}" href="${esc(h)}"${ext?' target="_blank" rel="noopener noreferrer"':''}>${im}${cap}${ext?'<span class="sr"> (იხსნება ახალ ფანჯარაში)</span>':''}</a>`:`<div class="bn ani${b.on?'':' bn-off'}" data-bn="${b.id}">${im}${cap}</div>`}).join('');
  anim(g)}
+/* product blocks added in the editor */
+function lyProd(){document.querySelectorAll('.ue-prod').forEach(g=>{const by=g.dataset.by,n=+g.dataset.n||8;let L=P.slice();
+ if(by==='sale')L=L.filter(p=>p.old>p.price).sort((a,b)=>disc(b)-disc(a));else if(by==='cat')L=L.filter(p=>p.cat===g.dataset.cat);else if(by==='pop')L=sortL(L,'pop');else L=L.filter(p=>p.pop);
+ g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'})}
+function navOn(){const v=lastView==='cat'?'cats':lastView;document.querySelectorAll('.nav a,.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+function lyApply(){lyRender();lyStyle();lyProd();navOn();anim()}
 function pgImg(k){const p=$(PGD[k][0]);return p?p.querySelector('.phi img'):null}
 function pgDef(k){const im=pgImg(k);return im?im.dataset.src0||im.getAttribute('src'):''}
 function applyPgb(){Object.keys(PGD).forEach(k=>{const im=pgImg(k);if(!im)return;if(!im.dataset.src0){im.dataset.src0=im.getAttribute('src');im.dataset.alt0=im.alt}
  const v=PGB[k]||im.dataset.src0;if(im.getAttribute('src')!==v)im.src=v;im.alt=PGB[k]?'':im.dataset.alt0;im.style.objectPosition=PGB[k]?'50% 50%':''})}
-function bnOpts(v){const o=[['','არსად — მხოლოდ სურათი'],['#sale','აქციების გვერდი'],['#new','სიახლეების გვერდი'],['#cats','ყველა კატეგორია'],['#contact','კონტაქტის გვერდი'],...CATS.map(c=>['#cat/'+c.id,'კატეგორია: '+c.name])];
- if(/^#cat\//.test(v)&&!o.some(x=>x[0]===v))o.push([v,'წაშლილი კატეგორია (გადავა ყველა კატეგორიაზე)']);
- return o.concat([['p','კონკრეტული სათამაშო (კოდით)'],['url','სხვა ვებგვერდი (ბმული)']])}
-const bnKind=v=>/^#p\//.test(v)?'p':/^https:/.test(v)?'url':v;
-function bnFields(b){const v=b.link||'',kd=bnKind(v),pr=kd==='p'?P.find(p=>'#p/'+p.id===v):null;
- return `<label><span>სათაური <small>(არასავალდებულო)</small></span><input name="title" maxlength="60" value="${esc(b.title||'')}" placeholder="მაგ. ზამთრის დიდი ფასდაკლება" autocomplete="off"></label>
- <label><span>ღილაკის წარწერა <small>(არასავალდებულო)</small></span><input name="btn" maxlength="24" value="${esc(b.btn||'')}" placeholder="მაგ. ნახვა" autocomplete="off"></label>
- <label>დაჭერისას გადავიდეს<select name="kind">${bnOpts(v).map(([o,l])=>`<option value="${esc(o)}"${o===kd?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
- <label class="bn-x" data-for="p"${kd==='p'?'':' hidden'}>სათამაშოს კოდი (5 ციფრი — ჩანს „პროდუქტებში“)<input name="code" inputmode="numeric" maxlength="5" value="${pr&&pr.code?pr.code:''}" placeholder="მაგ. 10234" autocomplete="off"></label>
- <label class="bn-x" data-for="url"${kd==='url'?'':' hidden'}>ვებგვერდის ბმული<input name="url" type="url" maxlength="500" value="${kd==='url'?esc(v):''}" placeholder="https://…" autocomplete="off"></label>`}
-function bnKindUI(r){const kd=fv(r,'kind');r.querySelectorAll('.bn-x').forEach(x=>{x.hidden=x.dataset.for!==kd});const x=r.querySelector('.bn-x:not([hidden]) input');if(x&&!x.value)x.focus()}
-const bnRead=r=>({title:fv(r,'title').trim().replace(/\s+/g,' ').slice(0,60),btn:fv(r,'btn').trim().replace(/\s+/g,' ').slice(0,24),kind:fv(r,'kind'),code:fv(r,'code').trim(),url:fv(r,'url').trim()});
-function bnLinkOf(f){if(f.kind==='p'){const p=f.code&&P.find(x=>String(x.code)===f.code);return p?'#p/'+p.id:null}
- if(f.kind==='url'){let u;try{u=new URL(f.url)}catch(e){return null}const np=s=>s.replace(/index\.html$/,'');
-  if(u.origin===location.origin&&np(u.pathname)===np(location.pathname))return LINK_RE.test(u.hash)?u.hash:null;
-  return u.protocol==='https:'&&LINK_RE.test(u.href)?u.href:null}
- return f.kind===''||LINK_RE.test(f.kind)?f.kind:null}
-const bnBad=f=>toast(f.kind==='p'?'ამ კოდით სათამაშო ვერ მოიძებნა — შეამოწმე კოდი':'ბმული არასწორია — უნდა იწყებოდეს https://-ით');
-const bnCnt=()=>BAN.length?BAN.filter(b=>b.on).length+' ჩანს საიტზე · სულ '+BAN.length:'';
-function bnRow(b,i){return `<div class="bn-r${b.on?'':' off'}" data-bid="${b.id}">
- <div class="bn-th"><img src="${esc(b.img)}" alt=""><label class="bn-ch">სურათის შეცვლა<input type="file" accept="image/*" class="bn-img sr" data-bid="${b.id}"></label></div>
- <div class="bn-fs">${bnFields(b)}</div>
- <div class="bn-a"><label class="bn-on"><input type="checkbox" name="on"${b.on?' checked':''}> ჩანს საიტზე</label>
- <span class="bn-mv"><button type="button" class="ak-b" data-ax="bup" title="ზემოთ" aria-label="ზემოთ აწევა"${i?'':' disabled'}>↑</button><button type="button" class="ak-b" data-ax="bdown" title="ქვემოთ" aria-label="ქვემოთ ჩამოწევა"${i<BAN.length-1?'':' disabled'}>↓</button></span>
- <button type="button" class="ak-b dg" data-ax="bdel">წაშლა</button></div></div>`}
-function admB(){return `<header class="ad-top"><div><h1>ბანერები</h1><p>რეკლამის ბანერები მთავარ გვერდზე და გვერდების ზედა სურათები</p></div></header>
- ${BAN.length<BAN_MAX?`<form class="acard" id="bnF"><h4>ახალი ბანერი</h4><p class="hint bn-h">საუკეთესო ზომა — 1600 × 600 პიქსელი (8 : 3). სათაური და ღილაკი ბანერის ქვედა კუთხეში გამოჩნდება — მოკლე სათაური ჯობია, ტელეფონზე გრძელი შემოკლდება. თუ სურათზე ტექსტი უკვე წერია, დატოვე ცარიელი.</p>
- <div class="bn-g"><label class="bn-drop${BNI?' has':''}" id="bnDrop"><img id="bnPrev"${BNI?` src="${esc(BNI)}"`:' hidden'} alt=""><span class="bn-ph"><b aria-hidden="true">＋</b><span class="bn-pt">${BNI?'სურათის შეცვლა':'სურათის არჩევა'}</span><small>JPG, PNG ან WEBP</small></span><input type="file" accept="image/*" id="bnFile" class="sr"></label>
- <div class="bn-fs">${bnFields({})}</div></div>
- <div class="arw"><button class="pri">+ ბანერის დამატება</button></div></form>`:`<p class="hint acard">მაქსიმუმ ${BAN_MAX} ბანერი — ახლის დასამატებლად ჯერ წაშალე რომელიმე.</p>`}
- <section class="acard"><h4>მთავარი გვერდის ბანერები <small class="bn-cnt">${bnCnt()}</small></h4>
- ${BAN.length?`<div class="bn-l">${BAN.map(bnRow).join('')}</div><p class="hint">ცვლილება ინახება ველიდან გასვლისას ან Enter-ზე. ↑ ↓ ცვლის ბანერების თანმიმდევრობას.</p><div class="arw"><button type="button" class="ak-b" data-ax="bview">მთავარ გვერდზე ნახვა</button></div>`:'<p class="hint">ბანერი ჯერ არ არის. სანამ არ დაამატებ, მთავარ გვერდზე ეს ადგილი არ ჩანს.</p>'}</section>
- <section class="acard"><h4>გვერდების ზედა სურათები</h4><p class="hint">საუკეთესო ზომა — 1800 × 600 პიქსელი (3 : 1). ტელეფონზე სურათის გვერდები ოდნავ მოიჭრება.</p>
- <div class="pg-l">${Object.keys(PGD).map(k=>`<div class="pg-r" data-pg="${k}"><span class="pg-th"><img src="${esc(PGB[k]||pgDef(k))}" alt=""></span><span class="pg-n"><b>${PGD[k][1]}</b>${PGB[k]?'<i>შეცვლილი</i>':''}</span>
- <span class="pg-a"><label class="bn-ch">შეცვლა<input type="file" accept="image/*" class="pgb-f sr" data-pg="${k}"></label><button type="button" class="ak-b" data-ax="pgview" data-pg="${k}">ნახვა</button>${PGB[k]?`<button type="button" class="ak-b" data-ax="pgreset" data-pg="${k}">↺ საწყისი</button>`:''}</span></div>`).join('')}</div></section>`}
-function bnEdit(r,t){const b=BAN.find(x=>x.id===r.dataset.bid);if(!b||!['title','btn','kind','code','url','on'].includes(t.name))return;
- if(t.name==='on'){b.on=t.checked;if(!saveData()){b.on=!b.on;t.checked=b.on;return}r.classList.toggle('off',!b.on);renderBans();const c=$('adm').querySelector('.bn-cnt');if(c)c.textContent=bnCnt();toast(b.on?'ბანერი ჩანს საიტზე ✓':'ბანერი დაიმალა');return}
- if(t.name==='kind'){bnKindUI(r);if((t.value==='p'||t.value==='url')&&!fv(r,t.value==='p'?'code':'url').trim())return}
- const f=bnRead(r),link=bnLinkOf(f);if(link===null){bnBad(f);return}
- if(b.title===f.title&&b.btn===f.btn&&b.link===link)return;
- const old={...b};Object.assign(b,{title:f.title,btn:f.btn,link});if(!saveData()){Object.assign(b,old);return}renderBans();toast('შენახულია ✓')}
+/* ---------- admin: რედაქტორი (visual editor) + publishing ---------- */
+function admE(){const L=[['#top','მთავარი გვერდი','სექციები, ტექსტები, ღილაკები, სურათები, ბანერები, მენიუ'],['#sale','აქციები','სათაური, ტექსტი, ზედა სურათი'],['#new','სიახლეები','სათაური, ტექსტი, ზედა სურათი'],['#cats','კატეგორიები','სათაური და ტექსტი'],['#contact','კონტაქტი','სათაურები, ტექსტი, ზედა სურათი']];
+ return `<header class="ad-top"><div><h1>რედაქტორი</h1><p>საიტის შეცვლა პირდაპირ გვერდზე: დააჭირე, ჩაწერე, გადაიტანე</p></div></header>
+ <div class="acard ed-hero"><div><h4>ვიზუალური რედაქტორი</h4><p class="hint">დააჭირე ტექსტს და ჩაწერე ახალი · ჩაავლე და გადაიტანე სექციები და ელემენტები · შეცვალე ფერი, ზომა და ფონი · დაამატე ღილაკი, სურათი, ბანერი · ნახე, როგორ ჩანს კომპიუტერზე, პლანშეტზე და ტელეფონზე.</p></div><button class="pri" data-ax="edopen" data-pg="#top">რედაქტორის გახსნა</button></div>
+ <div class="acard"><h4>გვერდები</h4><div class="ed-pl">${L.map(([h,n,d])=>`<button type="button" class="ed-pg" data-ax="edopen" data-pg="${h}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>
+ ${pubCard()}`}
+function pubCard(){return SRV.on?`<div class="acard"><h4>გამოქვეყნება</h4><p class="hint">${DIRTY?'<b class="pub-st">● გაქვს გამოუქვეყნებელი ცვლილებები</b> — ჯერ მხოლოდ შენ ხედავ. „გამოქვეყნებაზე“ დაჭერის შემდეგ მათ ყველა დაინახავს.':'✓ ყველაფერი გამოქვეყნებულია — საიტი ყველასთვის ასე ჩანს.'} თითოეული გამოქვეყნება ინახება „მონაცემების“ ჩანართში, საიდანაც ძველ ვერსიას აღადგენ.</p><div class="arw"><button class="pri" data-ax="pub">გამოქვეყნება</button></div></div>`
+ :`<div class="acard"><h4>როგორ გამოჩნდება ცვლილებები ყველასთვის?</h4><p class="hint">საიტი ახლა GitHub-ზეა, სადაც სერვერი არ არის. ამიტომ ცვლილებები ინახება მხოლოდ ამ ბრაუზერში. ყველასთვის რომ გამოჩნდეს, „მონაცემების“ ჩანართიდან ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს. ჰოსტინგსა და დომენზე გადასვლის შემდეგ „გამოქვეყნება“ ერთი ღილაკით იმუშავებს.</p></div>`}
+let EDp=null;
+function openEditor(pg){if(!EDp)EDp=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='css/editor.css?v='+VER;document.head.appendChild(l);
+  const s=document.createElement('script');s.src='js/editor.js?v='+VER;s.onload=res;s.onerror=()=>{EDp=null;l.remove();s.remove();rej()};document.head.appendChild(s)});
+ return EDp.then(()=>EDR.open(pg)).catch(()=>toast('რედაქტორი ვერ ჩაიტვირთა — შეამოწმე ინტერნეტი და სცადე თავიდან'))}
+/* server (hosting with PHP): login, „გამოქვეყნება“, picture files, versions. On GitHub Pages there is none: SRV.on stays false. */
+const SRV={on:false,known:false,conf:true,auth:false,csrf:''};
+async function srvCheck(force){if(SRV.known&&!force)return SRV.on;SRV.known=true;
+ /* GitHub Pages and a file opened from disk have no server */
+ if(/\.github\.io$/i.test(location.hostname)||location.protocol==='file:')return false;
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),5000);const r=await fetch('api/status.php',{cache:'no-store',credentials:'same-origin',signal:c.signal,headers:{Accept:'application/json'}});clearTimeout(tm);
+  const j=r.ok&&/json/.test(r.headers.get('content-type')||'')?await r.json():null;
+  if(j&&j.ok===true&&j.app==='aladdin'){SRV.on=true;SRV.conf=!!j.configured;SRV.auth=!!j.auth;if(typeof j.csrf==='string')SRV.csrf=j.csrf}}catch(e){}
+ return SRV.on}
+async function srv(path,body,form){const h={Accept:'application/json','X-CSRF':SRV.csrf||''};if(!form)h['Content-Type']='application/json';
+ const r=await fetch('api/'+path,{method:'POST',credentials:'same-origin',cache:'no-store',headers:h,body:form?body:JSON.stringify(body||{})});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(r.status===401){SRV.auth=false;try{sessionStorage.removeItem('al_adm')}catch(e){}}
+ if(!r.ok||!j||j.ok!==true){const e=new Error(j&&typeof j.error==='string'?j.error:'სერვერთან კავშირი ვერ მოხერხდა ('+r.status+')');e.status=r.status;throw e}
+ if(typeof j.csrf==='string')SRV.csrf=j.csrf;return j}
+function pubMark(){document.querySelectorAll('.pub-dot').forEach(d=>{d.hidden=!DIRTY})}
+async function pubAll(btn){if(!SRV.on){AT='d';renderAdm();toast('სერვერი ჯერ არ არის — ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს');return false}
+ if(btn)btn.disabled=true;
+ try{const j=await srv('save.php',{site:siteObj()});REV=typeof j.rev==='string'?j.rev:REV;DIRTY=false;saveData(true);pubMark();if(!$('adm').hidden&&(AT==='e'||AT==='d'))renderAdm();toast('გამოქვეყნდა ✓ — ცვლილებებს ყველა ხედავს');return true}
+ catch(e){toast(e.status===401?'სესია ამოიწურა — შედი ადმინში თავიდან':'ვერ გამოქვეყნდა: '+e.message);if(e.status===401){if(window.EDR)EDR.close(true);closeAdm()}return false}
+ finally{if(btn)btn.disabled=false}}
+async function hisLoad(){const el=$('hisL');if(!el)return;try{const j=await srv('history.php',{action:'list'});const L=Array.isArray(j.items)?j.items:[];
+ el.innerHTML=L.length?L.map((v,i)=>`<div class="his-r"><span>${esc(fmtT(v.time*1000))}${i?'':' <small>(ახლანდელი)</small>'}</span><small>${Math.max(1,Math.round(v.size/1024))} KB</small>${i?`<button type="button" class="ak-b" data-ax="hrest" data-id="${esc(v.id)}">აღდგენა</button>`:''}</div>`).join(''):'<p class="hint">ჯერ არცერთი ძველი ვერსია არ არის.</p>'}
+ catch(e){el.innerHTML='<p class="hint">'+esc(e.message)+'</p>'}}
+function fmtT(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+', '+z(d.getHours())+':'+z(d.getMinutes())}
+/* pictures: on the server they become files (uploads/…); without a server they stay inside the data as a small copy */
+function b64Blob(d){const i=d.indexOf(','),bin=atob(d.slice(i+1)),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:d.slice(5,d.indexOf(';'))})}
+async function imgUp(file,mx){const d=await compress(file,mx,.85);if(!(SRV.on&&SRV.auth))return d;
+ const fd=new FormData();fd.append('file',b64Blob(d),'img.'+(d.startsWith('data:image/webp')?'webp':'jpg'));return (await srv('upload.php',fd,true)).url}
 /* ---------- admin: colours ---------- */
 const THN={page:['საიტის ფონი','მთელი საიტის ფონი. გამჭვირვალობის მომატებით ფონზე ჯადოსნური ღამის სურათი გამოჩნდება.'],
  hdr:['ზედა ზოლი (მენიუ)','ლოგო, მენიუ და ძებნა. გამჭვირვალე ზოლის ქვეშ გვერდი ბუნდოვნად ჩანს.'],
@@ -552,7 +548,7 @@ function admC(){const c=CONTACT;const f=(k,l,v,ta)=>`<label>${l}${ta?`<textarea 
  <div class="pin-row"><label>კოორდინატები ან Google Maps ბმული<input name="pin" id="pinIn" value="${esc(c.pin||'')}" placeholder="მაგ. 41.715100, 44.827100" autocomplete="off"></label><button type="button" data-ax="geo">ჩემი მდებარეობა</button></div>
  <h4>საათები, მიწოდება, გადახდა</h4><div class="g2">${f('hours','სამუშაო საათები (თითო ხაზზე: დღე | საათი)',c.hours.map(h=>h.join(' | ')).join('\n'),1)}${f('pay','გადახდის მეთოდები (თითო ხაზზე ერთი)',c.pay.join('\n'),1)}</div>${f('delivery','მიწოდების წესები (თითო ხაზზე ერთი)',c.delivery.join('\n'),1)}${f('payNote','შენიშვნა გადახდაზე',c.payNote)}
  <div class="arw"><button class="pri">შენახვა</button></div></form>`}
-function admD(){return `<header class="ad-top"><div><h1>მონაცემები</h1><p>ცვლილებების შენახვა, გადატანა და აღდგენა</p></div></header><div class="acard"><h4>სად ინახება ცვლილებები?</h4><p class="hint">ცვლილებები ინახება <b>მხოლოდ ამ ბრაუზერში</b>. სხვა მომხმარებლები მათ ვერ ნახავენ, სანამ საიტი არ განახლდება. ცვლილებების ყველასთვის გამოსაქვეყნებლად ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს.</p>
+function admD(){return `<header class="ad-top"><div><h1>მონაცემები</h1><p>ცვლილებების შენახვა, გადატანა და აღდგენა</p></div></header>${SRV.on?pubCard()+'<div class="acard"><h4>გამოქვეყნებული ვერსიები</h4><p class="hint">ბოლო 30 გამოქვეყნება. „აღდგენა“ საიტს ყველასთვის ძველ ვერსიაზე დააბრუნებს.</p><div id="hisL" class="his-l"><p class="hint">იტვირთება…</p></div></div>':''}<div class="acard"><h4>${SRV.on?'სარეზერვო ასლი ფაილად':'სად ინახება ცვლილებები?'}</h4><p class="hint">${SRV.on?'ჩამოტვირთე საიტის ყველა მონაცემი ერთ ფაილად შესანახად, ან ატვირთე ადრე შენახული ფაილი. ატვირთული ფაილი ჯერ მხოლოდ შენთან ჩანს — ყველასთვის „გამოქვეყნების“ შემდეგ გამოჩნდება.':'ცვლილებები ინახება <b>მხოლოდ ამ ბრაუზერში</b>. სხვა მომხმარებლები მათ ვერ ნახავენ, სანამ საიტი არ განახლდება. ცვლილებების ყველასთვის გამოსაქვეყნებლად ჩამოტვირთე ფაილი და გაუგზავნე დეველოპერს.'}</p>
  <div class="arw"><button class="pri" data-ax="exp">ფაილის ჩამოტვირთვა (JSON)</button><label class="up">ფაილის ატვირთვა<input type="file" accept="application/json" id="impF" hidden></label><button class="dg" data-ax="reset">საწყისზე დაბრუნება</button></div></div>${pwCard()}`}
 function pwCard(){return `<form class="acard" id="pwF"><h4>ადმინის პაროლი</h4>
  ${pwDefault()?'<p class="pw-st bad">⚠ ჯერ ისევ საწყისი პაროლია (0000). შეცვალე ახლავე — მინიმუმ 8 სიმბოლო, სასურველია ასოები და ციფრები ერთად.</p>':'<p class="pw-st ok">✓ პაროლი შეცვლილია. კოდში ინახება მხოლოდ მისი დაშიფრული ანაბეჭდი და არა თავად პაროლი.</p>'}
@@ -565,35 +561,25 @@ $('adm').addEventListener('click',async e=>{const b=e.target.closest('[data-at],
  if(b.dataset.ae){AE={...P.find(p=>p.id===b.dataset.ae)};$('adm').insertAdjacentHTML('beforeend',edForm(AE));return}
  const a=b.dataset.ax;
  if(a==='close')closeAdm();
+ if(a==='edopen'){openEditor(b.dataset.pg||'#top');return}
+ if(a==='pub'){pubAll(b);return}
+ if(a==='hrest'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='დარწმუნებული ხარ?';return}b.disabled=true;
+  try{await srv('history.php',{action:'restore',id:b.dataset.id});try{localStorage.removeItem('al_data')}catch(x){}toast('ვერსია აღდგა — საიტი ახლა ასე ჩანს ყველასთვის');setTimeout(()=>location.reload(),900)}catch(x){b.disabled=false;toast(x.message)}return}
  if(a==='geo'){if(!navigator.geolocation){toast('მდებარეობა მიუწვდომელია');return}b.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{b.disabled=false;setPin(pos.coords.latitude,pos.coords.longitude,true);toast('პინი დაისვა შენს მდებარეობაზე — შეამოწმე და შეინახე')},()=>{b.disabled=false;toast('მდებარეობა ვერ განისაზღვრა')},{enableHighAccuracy:true,timeout:10000})}
- if(a==='out'){sessionStorage.removeItem('al_adm');closeAdm();toast('გამოხვედი ადმინიდან')}
+ if(a==='out'){sessionStorage.removeItem('al_adm');if(SRV.on){srv('logout.php').catch(()=>{});SRV.auth=false}closeAdm();toast('გამოხვედი ადმინიდან')}
  if(a==='new'){AE={id:'',name:'',price:'',old:0,cat:CATS[0].id,age:'',brand:'',desc:'',pop:true,img:''};$('adm').insertAdjacentHTML('beforeend',edForm(AE))}
- if(a==='tview'){txView(b.dataset.k);return}
- if(a==='treset'){const k=b.dataset.k;delete TXO[k];txApply(k);if(k==='shop.h'&&$('shopT').dataset.dflt)$('shopT').textContent=tx(k);const r=b.closest('.tx-r');r.outerHTML=txRow(k);txSave();return}
- if(a==='txall'){if(b.dataset.sure){TXO={};txApply();if($('shopT').dataset.dflt)$('shopT').textContent=tx('shop.h');saveData();renderAdm();toast('ყველა ტექსტი საწყისზე დაბრუნდა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? დააჭირე კიდევ ერთხელ'}return}
  if(a==='thp'){const r=b.closest('.th-r');r.querySelector('.th-ci').value=b.dataset.c;thSet(b.dataset.k,'c',b.dataset.c);return}
  if(a==='threset'){const k=b.dataset.k;thReset(k);thApply();b.closest('.th-r').outerHTML=thRow(k);thUpd();thSave();const n=$('adm').querySelector('.th-r[data-k="'+k+'"] .th-ci');if(n)n.focus();return}
  if(a==='thall'){if(b.dataset.sure){THA.forEach(([k])=>thReset(k));thApply();saveData();renderAdm();toast('ყველა ფერი საწყისზე დაბრუნდა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? დააჭირე კიდევ ერთხელ'}return}
  if(a==='thview'){thView(b.dataset.k);return}
- if(a==='bup'||a==='bdown'){const id=b.closest('.bn-r').dataset.bid,i=BAN.findIndex(x=>x.id===id),j=i+(a==='bup'?-1:1);if(i<0||j<0||j>=BAN.length)return;
-  [BAN[i],BAN[j]]=[BAN[j],BAN[i]];if(!saveData()){[BAN[i],BAN[j]]=[BAN[j],BAN[i]];return}renderAdm();renderBans();
-  const r=$('adm').querySelector('.bn-r[data-bid="'+id+'"]');if(r){const f=r.querySelector('[data-ax='+a+']'),g=r.querySelector('[data-ax='+(a==='bup'?'bdown':'bup')+']');(f&&!f.disabled?f:g).focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}return}
- if(a==='bdel'){if(b.dataset.sure){const i=BAN.findIndex(x=>x.id===b.closest('.bn-r').dataset.bid);if(i<0)return;const [rm]=BAN.splice(i,1);if(!saveData()){BAN.splice(i,0,rm);return}renderAdm();renderBans();toast('ბანერი წაიშალა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული?'}return}
- if(a==='bview'){closeAdm();goHash('#top');setTimeout(()=>{const s=$('bans');if(!s.hidden)s.scrollIntoView({block:'center',behavior:'smooth'})},450);return}
- if(a==='pgview'){closeAdm();goHash(PGD[b.dataset.pg][2]);return}
- if(a==='pgreset'){const k=b.dataset.pg,old=PGB[k];delete PGB[k];if(!saveData()){PGB[k]=old;return}applyPgb();renderAdm();toast('საწყისი სურათი დაბრუნდა');return}
  if(a==='kview'){closeAdm();location.hash='#cat/'+b.dataset.cid}
  if(a==='kdel'){const id=b.dataset.cid,n=cCount(id);if(n){toast(`ჯერ ${n} სათამაშო გადაიტანე სხვა კატეგორიაში`);return}if(CATS.length<2)return;
   if(b.dataset.sure){const i=CATS.findIndex(x=>x.id===id);if(i<0)return;const [rm]=CATS.splice(i,1);if(!saveData()){CATS.splice(i,0,rm);return}if(ACAT===id)ACAT='';renderAdm();refreshAll();if(curCat===id&&!$('pgCat').hidden)location.hash='#cats';toast('კატეგორია წაიშალა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული?'}}
  if(a==='cancel')$('amo').remove();
  if(a==='del'){if(b.dataset.sure){P=P.filter(p=>p.id!==AE.id);saveData();$('amo').remove();renderAdm();refreshAll();toast('წაიშალა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ?'}}
- if(a==='exp'){const blob=new Blob([localStorage.getItem('al_data')||JSON.stringify({products:P.map(p=>{const o={...p};if(o.k)delete o.img;return o}),contact:CONTACT,cats:CATS,texts:TXO,theme:THL,bans:BAN,pgb:PGB,pw:PW||undefined})],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='aladdin-data.json';l.click()}
+ if(a==='exp'){const blob=new Blob([JSON.stringify({...siteObj(),pw:PW||undefined})],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='aladdin-data.json';l.click()}
  if(a==='reset'){if(b.dataset.sure){localStorage.removeItem('al_data');localStorage.removeItem('al_thm');location.reload()}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? ყველა ცვლილება წაიშლება'}}
 });
-$('adm').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id==='txq'){txFilter(t.value);return}if(!k)return;
- if(t.classList.contains('tx-i'))txSet(k,'t',t.value===TXD[k]?null:t.value);
- else if(t.classList.contains('tx-cc'))txSet(k,'c',t.value);
- else if(t.classList.contains('tx-ss')){t.nextElementSibling.textContent=t.value+'%';txSet(k,'k',+t.value===100?null:+t.value)}});
 $('adm').addEventListener('input',e=>{if(e.target.id==='aq'){AQ=e.target.value;const pos=e.target.selectionStart;renderAdm();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)}});
 $('adm').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.classList.contains('th-ci'))thSet(k,'c',t.value.toLowerCase());else if(t.classList.contains('th-ti')){t.nextElementSibling.textContent=t.value+'%';thSet(k,'t',+t.value)}});
 $('adm').addEventListener('input',e=>{if(e.target.id!=='pinIn'||!adMk)return;const q=parsePin(e.target.value);if(q){adMk.setLatLng(q).setOpacity(1);adMap.setView(q,17)}});
@@ -601,14 +587,11 @@ $('adm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[d
  if(e.target.classList.contains('ak-in')){if(e.key==='Enter'){e.preventDefault();renameCat(e.target);e.target.blur()}if(e.key==='Escape'){const c=CATS.find(x=>x.id===e.target.dataset.cid);if(c)e.target.value=c.name;e.target.blur()}}});
 $('adm').addEventListener('change',async e=>{if(e.target.id==='acat'){ACAT=e.target.value;renderAdm();return}
  if(e.target.classList.contains('ak-in')){renameCat(e.target);return}
- if(e.target.id==='aeFile'&&e.target.files[0]){try{AE.img=await compress(e.target.files[0]);delete AE.k;$('aeI').src=AE.img}catch(x){toast('სურათი ვერ წაიკითხა')}}
- if(e.target.id==='bnFile'){const fl=e.target.files[0];e.target.value='';if(!fl)return;try{BNI=await compress(fl,1600,.8);const im=$('bnPrev'),dr=$('bnDrop');if(im){im.src=BNI;im.hidden=false}if(dr){dr.classList.add('has');dr.querySelector('.bn-pt').textContent='სურათის შეცვლა'}}catch(x){toast('სურათი ვერ წაიკითხა')}return}
- if(e.target.classList.contains('bn-img')){const fl=e.target.files[0],bn=BAN.find(x=>x.id===e.target.dataset.bid);e.target.value='';if(!fl||!bn)return;try{const d=await compress(fl,1600,.8),old=bn.img;bn.img=d;if(!saveData()){bn.img=old;return}renderAdm();renderBans();toast('სურათი შეიცვალა ✓')}catch(x){toast('სურათი ვერ წაიკითხა')}return}
- if(e.target.classList.contains('pgb-f')){const fl=e.target.files[0],k=e.target.dataset.pg;e.target.value='';if(!fl||!PGD[k])return;try{const d=await compress(fl,1800,.8),had=k in PGB,old=PGB[k];PGB[k]=d;if(!saveData()){if(had)PGB[k]=old;else delete PGB[k];return}applyPgb();renderAdm();toast('სურათი შეიცვალა ✓')}catch(x){toast('სურათი ვერ წაიკითხა')}return}
- const br=e.target.closest('.bn-r');if(br){bnEdit(br,e.target);return}
- if(e.target.name==='kind'&&e.target.closest('#bnF')){bnKindUI(e.target.closest('#bnF'));return}
+ if(e.target.id==='aeFile'&&e.target.files[0]){try{AE.img=await imgUp(e.target.files[0],600);delete AE.k;$('aeI').src=AE.img}catch(x){toast('სურათი ვერ წაიკითხა')}}
  if(e.target.id==='impF'&&e.target.files[0]){const fl=e.target.files[0];e.target.value='';try{if(fl.size>40e6)throw 0;const d=cleanData(JSON.parse(await fl.text()));if(!d||!d.products)throw 0;localStorage.setItem('al_data',JSON.stringify(d));try{localStorage.setItem('al_thm',JSON.stringify(d.theme||{}))}catch(x){}location.reload()}catch(x){toast('ფაილი არასწორია ან ძალიან დიდია')}}});
 $('adm').addEventListener('submit',async e=>{if(e.target.id!=='pwF')return;const f=new FormData(e.target),btn=e.target.querySelector('.pri'),cur=f.get('cur'),n1=f.get('n1'),n2=f.get('n2');
+ if(SRV.on){if(n1.length<8){toast('ახალი პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს');return}if(n1!==n2){toast('ახალი პაროლები ერთმანეთს არ ემთხვევა');return}
+  btn.disabled=true;try{await srv('password.php',{cur,next:n1});e.target.reset();toast('პაროლი შეიცვალა ✓')}catch(x){toast(x.message)}btn.disabled=false;return}
  if(!window.crypto||!crypto.subtle){toast('პაროლის შეცვლა შესაძლებელია მხოლოდ დაცული (https://) კავშირით');return}
  if(n1.length<8){toast('ახალი პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს');return}
  if(n1!==n2){toast('ახალი პაროლები ერთმანეთს არ ემთხვევა');return}
@@ -623,16 +606,18 @@ $('adm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e
   if(CATS.some(x=>x.name.toLowerCase()===v.toLowerCase())){toast('ასეთი კატეგორია უკვე არსებობს');$('akN').select();return}
   CATS.push({id:'k'+Date.now().toString(36),name:v});if(!saveData()){CATS.pop();return}
   renderAdm();refreshAll();const rows=$('adm').querySelectorAll('.ak-r'),r=rows[rows.length-1];r.classList.add('ak-new');r.scrollIntoView({block:'nearest'});$('akN').focus({preventScroll:true});toast('კატეგორია დაემატა ✓ — ახლა პროდუქტს შეგიძლია მიანიჭო');return}
- if(e.target.id==='bnF'){if(!BNI){toast('ჯერ აირჩიე ბანერის სურათი');$('bnFile').focus();return}if(BAN.length>=BAN_MAX)return;
-  const fd=bnRead(e.target),link=bnLinkOf(fd);if(link===null){bnBad(fd);return}
-  const id='b'+Date.now().toString(36);BAN.push({id,img:BNI,title:fd.title,btn:fd.btn,link,on:true});if(!saveData()){BAN.pop();return}
-  BNI='';renderAdm();renderBans();const r=$('adm').querySelector('.bn-r[data-bid="'+id+'"]');if(r){r.classList.add('ak-new');r.scrollIntoView({block:'nearest'})}toast('ბანერი დაემატა ✓ — მთავარ გვერდზე უკვე ჩანს');return}
  if(e.target.id==='acF'){const pinRaw=(f.get('pin')||'').trim(),pinP=parsePin(pinRaw);if(pinRaw&&!pinP){toast('ლოკაცია ვერ ამოვიცანი — ჩასვი კოორდინატები, მაგ. 41.7151, 44.8271');return}const lines=k=>f.get(k).split('\n').map(s=>s.trim()).filter(Boolean);
   Object.assign(CONTACT,{orders:(f.get('orders')||'').trim()||f.get('phone').trim(),pin:pinP?pinP.join(', '):'',phone:f.get('phone').trim(),email:f.get('email').trim(),address:f.get('address').trim(),map:f.get('map').trim(),payNote:f.get('payNote').trim(),hours:lines('hours').map(l=>{const [d,...h]=l.split('|');return [d.trim(),h.join('|').trim()]}),delivery:lines('delivery'),pay:lines('pay')});
   $('cMap').removeAttribute('src');if(saveData()){refreshAll();toast('შენახულია ✓')}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adm').hidden){if($('amo'))$('amo').remove();else closeAdm()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adm').hidden&&!(window.EDR&&EDR.isOpen())){if($('amo'))$('amo').remove();else closeAdm()}});
 
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash&&!a.dataset.cat){e.preventDefault();route()}});
+/* ================= editor frame: this page inside admin → რედაქტორი (index.html?edit=1) ================= */
+if(EDM){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+ window.ED={txd:k=>TXD[k]??'',
+  set(J,styleOnly){const D=JSON.parse(J);LAYOUT=lyClean(D.layout);const c=cleanData({bans:D.bans||[],texts:D.texts||{},pgb:D.pgb||{}})||{};BAN=c.bans||[];TXO=c.texts||{};PGB=c.pgb||{};
+   if(styleOnly){lyStyle();return}lyRender();renderBans();txApply();applyPgb();lyStyle();lyProd();navOn();anim()},
+  go(h){if(location.hash!==h)location.replace(location.pathname+location.search+h);else route()}}}
 /* playful floating shapes */
 (()=>{const S=['<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z" fill="#ffc83d"/></svg>','<svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="#ff8fb1"/></svg>','<svg width="26" height="14" viewBox="0 0 26 14"><path d="M2 10c4-8 7 4 11-3s7 4 11-3" fill="none" stroke="#5ec9b6" stroke-width="3" stroke-linecap="round"/></svg>','<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="4" fill="#8f7bff"/></svg>','<svg width="20" height="20"><circle cx="10" cy="10" r="7" fill="none" stroke="#6cb8ff" stroke-width="3"/></svg>'];
  const r=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
