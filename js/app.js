@@ -146,6 +146,11 @@ function lockPage(){const h=document.documentElement,b=document.body;if(h.classL
  if(touchUI.matches){b.classList.add('lock');b.style.top=-lockY+'px';const hd=document.querySelector('.hdr');if(hd)hd.style.transform=`translateY(${lockY}px)`}}
 function unlockPage(){const h=document.documentElement,b=document.body;if(!h.classList.contains('lock'))return;h.classList.remove('lock');b.style.paddingRight='';
  if(b.classList.contains('lock')){b.classList.remove('lock');b.style.top='';const hd=document.querySelector('.hdr');if(hd)hd.style.transform='';h.style.scrollBehavior='auto';scrollTo(0,lockY);h.style.scrollBehavior=''}}
+/* iPhone Safari: after the keyboard closes over a locked page (an open window or the admin panel) Safari can leave the
+   screen shifted, so an empty white area shows instead of the page. Once the keyboard is gone, put the screen back. */
+function vvFix(){const v=window.visualViewport;if(!document.body.classList.contains('lock')||!v||v.scale>1.01||v.height<innerHeight*.8)return;if(scrollY||v.offsetTop)scrollTo(0,0)}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visualViewport.addEventListener('scroll',vvFix)}
+document.addEventListener('focusout',()=>setTimeout(vvFix,400));
 function openSheet(el){closeSheet(true);lastFocus=document.activeElement;openEl=el;el.classList.add('on');$('scrim').classList.add('on');lockPage();el.tabIndex=-1;setTimeout(()=>{const f=el.querySelector('input');(f||el).focus({preventScroll:true})},60)}
 function closeSheet(silent){if(!openEl)return;openEl.classList.remove('on');$('scrim').classList.remove('on');unlockPage();const was=openEl;openEl=null;if(was===$('pd')&&location.hash.startsWith('#p/'))history.replaceState(null,'',location.pathname+location.search);if(!silent&&lastFocus)lastFocus.focus({preventScroll:true})}
 $('scrim').onclick=()=>closeSheet();
@@ -349,7 +354,11 @@ $('lgF').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector(
  if(lk.u>Date.now()){$('lgE').textContent=lkMsg(lk.u);return}
  if(!window.crypto||!crypto.subtle){$('lgE').textContent='შესვლა შესაძლებელია მხოლოდ დაცული (https://) კავშირით';return}
  btn.disabled=true;$('lgE').textContent='';let ok=false;try{ok=await pwCheck($('lgP').value)}catch(x){}btn.disabled=false;
- if(ok){localStorage.removeItem('al_lk');sessionStorage.setItem('al_adm','1');closeSheet(true);openAdm();return}
+ if(ok){try{localStorage.removeItem('al_lk');sessionStorage.setItem('al_adm','1')}catch(x){}
+  /* iPhone: close the keyboard first (focus left in the hidden password box keeps it open and Safari shifts the screen
+     onto an empty white area), and hand the page lock straight to the admin panel: unlocking in between would
+     scroll the page while the keyboard is still closing */
+  const f=$('lgP');f.value='';f.blur();$('login').classList.remove('on');$('scrim').classList.remove('on');openEl=null;openAdm();return}
  lk.n++;if(lk.n>=LK_MAX)lk.u=Date.now()+Math.min(30*60e3,60e3*2**(lk.n-LK_MAX));try{localStorage.setItem('al_lk',JSON.stringify(lk))}catch(x){}
  $('lgE').textContent=lk.n>=LK_MAX?lkMsg(lk.u):'პაროლი არასწორია — დარჩა '+(LK_MAX-lk.n)+' ცდა';$('lgP').select()};
 let AT='p',ATr='',AQ='',AE=null,ACAT='';
@@ -364,9 +373,12 @@ const AI={p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg>',
  q:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
  ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
-function openAdm(){$('adm').hidden=false;lockPage();renderAdm()}
+function openAdm(){$('adm').hidden=false;lockPage();renderAdm();vvFix()}
 function closeAdm(){$('adm').hidden=true;unlockPage();AE=null}
-function renderAdm(){const tabs=[['p','პროდუქტები','პროდუქტი'],['k','კატეგორიები','კატეგორია'],['b','ბანერები','ბანერი'],['t','ტექსტები','ტექსტი'],['f','ფერები','ფერები'],['c','კონტაქტი','კონტაქტი'],['d','მონაცემები','მონაცემი']];const sc=$('adm').querySelector('.ad-main');const st=sc&&ATr===AT?sc.scrollTop:0;ATr=AT;
+/* if a part of the panel fails on some phone, say so instead of leaving an empty screen */
+function renderAdm(){try{renderAdm0()}catch(e){const m=String(e&&e.message||e).slice(0,300);if($('adm').querySelector('.ad-main')){toast('ადმინში შეცდომა: '+m);return}
+ $('adm').innerHTML=`<div class="ad-err" role="alert"><h1>ადმინ პანელი ვერ გაიხსნა</h1><p>${esc(m)}</p><button type="button" class="pri" data-ax="close">საიტზე დაბრუნება</button></div>`}}
+function renderAdm0(){const tabs=[['p','პროდუქტები','პროდუქტი'],['k','კატეგორიები','კატეგორია'],['b','ბანერები','ბანერი'],['t','ტექსტები','ტექსტი'],['f','ფერები','ფერები'],['c','კონტაქტი','კონტაქტი'],['d','მონაცემები','მონაცემი']];const sc=$('adm').querySelector('.ad-main');const st=sc&&ATr===AT?sc.scrollTop:0;ATr=AT;
  $('adm').innerHTML=`<div class="adx"><aside class="ad-side"><div class="ad-brand"><span class="logo" aria-hidden="true"><i class="lg lg-a"></i><i class="lg lg-b"></i></span><small>ადმინ პანელი</small></div>
  <nav class="ad-tabs" aria-label="ადმინის განყოფილებები">${tabs.map(([k,l,sl])=>`<button class="${AT===k?'on':''}" data-at="${k}" ${AT===k?'aria-current="page"':''}>${AI[k]}<span class="tl">${l}</span><span class="ts">${sl}</span></button>`).join('')}</nav><span class="sp"></span>
  <div class="ad-foot"><button data-ax="close" aria-label="საიტზე დაბრუნება">${AI.back}<span>საიტზე დაბრუნება</span></button><button data-ax="out" aria-label="გასვლა">${AI.out}<span>გასვლა</span></button></div></aside>
