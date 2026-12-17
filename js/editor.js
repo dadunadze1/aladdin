@@ -99,6 +99,7 @@ function shell(){if($('edr'))return;const s=document.createElement('div');s.id='
  $('edFile').addEventListener('change',fileChosen);
  F.addEventListener('load',frameLoad);
  document.addEventListener('keydown',key,true);
+ {const ci=document.createElement('input');ci.type='color';if(ci.type!=='color')$('edr').classList.add('nocol')}
  addEventListener('resize',()=>{if(isOpen){fit();redraw()}});['edC','edS'].forEach(i=>$(i).addEventListener('scroll',e=>{const t=e.currentTarget;if(t.scrollTop||t.scrollLeft){t.scrollTop=0;t.scrollLeft=0}}));}
 
 function shellClick(e){const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
@@ -409,14 +410,14 @@ function cLink(v,lab){const has=!v||linkOpts(v,true).includes('value="'+H(v)+'" 
  return `<div class="ef ef-w"><label>${lab||'ბმული — სად გადავიდეს დაჭერისას'}</label><select data-f="link">${linkOpts(v,true)}</select>${!has||linkX?`<input type="url" data-f="linkx" placeholder="https://…" value="${H(has?'':v)}">`:''}</div>`}
 const grp=(t,body,open)=>body?`<details class="eg"${open?' open':''}><summary>${t}</summary><div class="eg-b">${body}</div></details>`:'';
 function comp(n,p){try{return n?FW.getComputedStyle(n)[p]:''}catch(e){return ''}}
-function hex(c){const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||'');return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):''}
+function hex(c){const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c||'');return m&&!(m[4]&&+m[4]<.1)?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):''}
 function insp(){const I=$('edI');if(!I)return;const s=sel;showInsp();
  const head=t=>`<div class="ei-h"><div><b>${t}</b><span class="ei-d">${ic(DEV[dev][2])} ${DEV[dev][1]}</span></div><button type="button" class="ep-x" data-x2="iclose" aria-label="დახურვა">${ic('x')}</button></div>`;
  if(!s){I.innerHTML=head('პარამეტრები')+`<div class="ei-e"><p><b>დააჭირე ნებისმიერ ელემენტს გვერდზე</b> — ტექსტს, ღილაკს, სურათს, სექციას ან ბანერს.</p><ul>
   <li>ტექსტი: დააჭირე ორჯერ და ჩაწერე ახალი</li><li>გადატანა: ჩაავლე ელემენტს ან ${ic('mv')} ხატულას</li><li>ზომა: გასწიე მონიშვნის კუთხეები</li><li>ცალკე დიზაინი ტელეფონისთვის: ზემოთ აირჩიე ${ic('phone')}</li><li>დამატება: მარცხენა „დამატება“</li></ul>
   <p class="ep-n">ცვლილებები ინახება „შენახვაზე“ დაჭერისას. „უკან“ (Ctrl+Z) აბრუნებს ბოლო ნაბიჯს.</p></div>`;return}
  const st=stH(s)||{},n=node(s),e=elOf(s),cv=onCv(s);let c='',t='',bx='',ly='';
- const txtStyle=(isBtn)=>{const cc=hex(comp(n,'color'));return fCol(st,'c','ტექსტის ფერი',cc)+(e&&e.k==='h'?fCol(st,'c2','გამოკვეთილის ფერი',hex(comp(n&&n.querySelector('em'),'color'))):'')+
+ const txtStyle=(isBtn)=>{const cc=hex(comp(n,'color'));return fCol(st,'c','ტექსტის ფერი',cc)+(e&&e.k==='h'?fCol(st,'c2','გამოკვეთილის ფერი',(hex(comp(n&&n.querySelector('em'),'webkitTextFillColor'))||hex(comp(n&&n.querySelector('em'),'color'))||hex(comp(n&&n.querySelector('em'),'backgroundImage')))):'')+
   fNum(st,'fs','ზომა',cv?'':'px',cv?Math.round((parseFloat(comp(n,'fontSize'))||16)*1000/((n&&n.closest('.cvs')||{}).clientWidth||1000)):Math.round(parseFloat(comp(n,'fontSize'))||16))+
   fSeg(st,'fw','სისქე',[[400,'ჩვეულ.'],[600,'საშუალო'],[800,'მსხვილი']])+fSeg(st,'ff','შრიფტი',[['d','სათაურის'],['s','ტექსტის']])+fTog(st,'it','დახრილი')+
   (isBtn?'':fSeg(st,'ta','სწორება',[['l','მარცხნივ'],['c','შუაში'],['r','მარჯვნივ']])+fNum(st,'lh','სტრიქონის სიმაღლე','',''))+fNum(st,'ls','ასოებს შორის','px','')};
