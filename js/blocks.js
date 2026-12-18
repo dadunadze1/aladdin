@@ -19,6 +19,69 @@ const LY_SP={c:'c',c2:'c',bg:'c',bga:[0,100],fs:[8,200],fw:[300,900],ff:['d','s'
  bgi:'i',bgs:['cover','contain'],ov:'c',ova:[0,100],ar:LY_AR,cols:[1,3],x:[-50,150],y:[-50,150],cw:[1,150],ch:[0,150],z:[0,50],hide:'b'};
 let LAYOUT=null,LY_EDIT=false;
 
+/* ---------- designs (admin → რედაქტორი → „დიზაინი“) ----------
+   A design is a small object of whitelisted values; the page turns it into CSS here (lyBtnCss), never from raw text.
+   Buttons: 10 looks (p), colours c1 main · c2 second · c3 text, shape r, size s, hover effect hv, weight fw, capitals up.
+   Saved styles ("ჩემი სტილები") are named copies of a design. */
+const LY_IC={arr:'M5 12h14M13 6l6 6-6 6',chev:'M9 6l6 6-6 6',bag:'M6 7h12l1 13H5L6 7zM9 7a3 3 0 0 1 6 0',
+ phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+ wa:'M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.6zM9 8.6c.2 2.9 2.6 5.3 5.4 5.6l1.1-1.3-1.9-1-.9.8a4 4 0 0 1-2-2l.8-.9-.9-1.9z',
+ vb:'M12 3c5 0 8 2.4 8 7.4S17 18 12 18l-3 3v-3.4C5.6 16.6 4 14 4 10.4 4 5.4 7 3 12 3zM13 7.2a3 3 0 0 1 2.8 2.8M10 8.4c.2 2.4 2 4.3 4.3 4.6',
+ msg:'M12 3c5 0 9 3.6 9 8.2s-4 8.2-9 8.2c-1 0-2-.1-2.9-.4L5 21v-3.6C3.8 16 3 13.7 3 11.2 3 6.6 7 3 12 3zM7.5 13.5l3-3.2 2.6 2 3.4-3.6',
+ heart:'M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+ gift:'M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7C10 3 6 3 6 5.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z',spark:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
+ pin:'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',mail:'M3 6h18v12H3zM3 7l9 6 9-6',
+ tag:'M3 12V4h8l10 10-8 8L3 12zM7.5 7.5h.01',play:'M7 4l13 8-13 8z',check:'M5 12l5 5L20 7'};
+const LY_ICN={arr:'ისარი',chev:'კუთხე',bag:'კალათა',phone:'ტელეფონი',wa:'WhatsApp',vb:'Viber',msg:'Messenger',heart:'გული',star:'ვარსკვლავი',gift:'საჩუქარი',spark:'ნაპერწკალი',pin:'მისამართი',mail:'ფოსტა',tag:'ფასი',play:'ვიდეო',check:'მონიშვნა'};
+const lyIco=k=>LY_IC[k]?'<svg class="bi-s" viewBox="0 0 24 24" aria-hidden="true"><path d="'+LY_IC[k]+'"/></svg>':'';
+const LY_BTN=['შევსებული','ჩარჩოიანი','კაფსულა','გრადიენტი','მოცულობითი','მინისებრი','რბილი','ხაზგასმული','ხატულით','მრგვალი ხატულა'];
+const LY_HV={no:'არა',lift:'აწევა',grow:'გადიდება',glow:'ნათება',dark:'ფერი',shine:'ბზინვა'},LY_BR=[0,6,12,20,99],LY_BSZ={s:[40,16,14],m:[50,24,15.5],l:[58,32,17]};
+const LY_ROLE={gold:'მთავარი (ოქროსფერი)',ghost:'მეორადი (ღია)',ink:'მუქი'},LY_BDEF={gold:'#ffc94d',ghost:'#ffffff',ink:'#1c1557'};
+function lyZb(z){if(!z||typeof z!=='object'||Array.isArray(z))return null;const o={p:Math.min(10,Math.max(1,Math.round(+z.p)||1))};
+ ['c1','c2','c3'].forEach(k=>{if(typeof z[k]==='string'&&LY_HEX.test(z[k]))o[k]=z[k].toLowerCase()});
+ if(LY_BR.includes(z.r))o.r=z.r;if(z.s in LY_BSZ)o.s=z.s;if(z.hv in LY_HV)o.hv=z.hv;if([400,600,800].includes(z.fw))o.fw=z.fw;if(z.up===true)o.up=true;return o}
+const lyRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const lyA=(c,a)=>'rgba('+lyRgb(c).join(',')+','+a+')';
+const lyMix=(a,b,p)=>{const x=lyRgb(a),y=lyRgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*p).toString(16).padStart(2,'0')).join('')};
+const lyLum=c=>lyRgb(c).reduce((s,v,i)=>{v/=255;return s+[.2126,.7152,.0722][i]*(v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4))},0);
+const lyOn=c=>lyLum(c)>.4?'#1c1557':'#ffffff';
+/* one button design → CSS for selector S (a simple selector, no commas). Everything sits in :where() so that the
+   settings of a single element (its own colour, size… compiled by lyComp) still win over the design. */
+function lyBtnCol(z,role){const p=z.p||1,c1=z.c1||(role==='ghost'&&[2,4,6,7,8].includes(p)?'#2a2650':LY_BDEF[role]||'#ffc94d'),dk=lyLum(c1)>.4;
+ return {c1,dk,c2:z.c2||(p===4?lyMix(c1,dk?'#ff7a59':'#8f6bff',.6):p===8?c1:lyMix(c1,'#000000',.28)),
+  c3:z.c3||(p===2||p===8?(dk?lyMix(c1,'#000000',.55):c1):p===7?lyMix(c1,'#000000',dk?.6:.15):lyOn(c1))}}
+function lyBtnCss(S,z,role){const p=z.p||1,{c1,c2,c3}=lyBtnCol(z,role),
+ r=z.r!=null?z.r:[12,12,99,14,16,14,12,0,99,99][p-1],[h,px,fs]=LY_BSZ[z.s||'m'],hv=z.hv||['dark','dark','lift','glow','lift','lift','dark','no','lift','grow'][p-1];
+ const b={display:'inline-flex','align-items':'center','justify-content':'center',gap:'10px',height:h+'px','min-height':'0',padding:'0 '+px+'px','font-size':fs+'px',
+  'font-weight':String(z.fw||600),'border-radius':(r>=99?'999px':r+'px'),border:'0',background:'none','box-shadow':'none',color:c3,'-webkit-text-fill-color':c3,
+  'text-decoration':'none','text-transform':z.up?'uppercase':'none','letter-spacing':z.up?'.05em':'normal',transform:'none',filter:'none','backdrop-filter':'none',
+  transition:'transform .2s ease,box-shadow .25s ease,background .2s ease,color .2s ease,filter .2s ease'},H={},X=[],W=x=>':where('+S+x+')';
+ if(p===1)Object.assign(b,{background:c1,'box-shadow':'0 6px 16px -8px '+lyA(c2,.6)});
+ if(p===2)Object.assign(b,{border:'2px solid '+c1});
+ if(p===3)Object.assign(b,{background:c1,'box-shadow':'0 10px 24px -10px '+lyA(c1,.75)});
+ if(p===4)Object.assign(b,{background:'linear-gradient(135deg,'+c1+','+c2+')','box-shadow':'0 10px 26px -10px '+lyA(c2,.7)});
+ if(p===5)Object.assign(b,{background:'linear-gradient(180deg,'+lyMix(c1,'#ffffff',.28)+','+c1+')','box-shadow':'inset 0 -4px 0 '+c2+',0 8px 20px -10px '+lyA(c2,.8)});
+ if(p===6)Object.assign(b,{background:lyA(c1,.24),border:'1px solid rgba(255,255,255,.55)','backdrop-filter':'blur(10px) saturate(1.4)','box-shadow':'0 8px 24px -12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)'});
+ if(p===7)Object.assign(b,{background:lyA(c1,.18)});
+ if(p===8)Object.assign(b,{padding:'0 2px','text-decoration':'underline','text-decoration-thickness':'2px','text-underline-offset':'7px','text-decoration-color':c2,transition:'text-underline-offset .2s ease,color .2s ease'});
+ if(p===9){Object.assign(b,{background:c1,'padding-right':Math.max(5,(h-36)/2+2)+'px','box-shadow':'0 10px 24px -12px '+lyA(c1,.8)});X.push(W(' .bi')+'{width:'+(h-14)+'px;height:'+(h-14)+'px;border-radius:50%;background:'+(z.c2||lyA(c3,.2))+';color:'+c3+'}')}
+ if(p===10){Object.assign(b,{width:h+'px','min-width':'0',flex:'none',padding:'0',background:c1,'border-radius':(r>=99?'50%':r+'px'),'box-shadow':'0 8px 20px -10px '+lyA(c2,.8)});X.push(W(' [data-p=t]')+'{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}')}
+ if(hv==='lift'){H.transform='translateY(-3px)';if(p!==8&&p!==2)H['box-shadow']='0 16px 30px -12px '+lyA(p===4?c2:c1,.75)+(p===5?',inset 0 -4px 0 '+c2:'')}
+ if(hv==='grow')H.transform='scale(1.05)';
+ if(hv==='glow')H['box-shadow']='0 0 0 4px '+lyA(c1,.28)+',0 12px 32px -8px '+lyA(c1,.7);
+ if(hv==='dark'){if(p===2){H.background=c1;H.color=H['-webkit-text-fill-color']=lyOn(c1)}else if(p===7)H.background=lyA(c1,.32);else if(p===8)H['text-underline-offset']='3px';else H.filter='brightness(.92) saturate(1.15)'}
+ if(hv==='shine'){b.position='relative';b.overflow='hidden';X.push(W('')+'::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%);transition:transform .75s ease}');H['--shine']='1'}
+ const im=o=>Object.keys(o).map(k=>k+':'+o[k]+'!important').join(';');
+ /* hover effects only where there is a mouse: on phones a tap would leave them "stuck" */
+ return W('')+'{'+im(b)+'}'+(Object.keys(H).length?'@media(hover:hover){'+W(':hover')+'{'+im(H)+'}'+(hv==='shine'?W(':hover')+'::after{transform:translateX(130%)!important}':'')+'}':'')+W(':active')+'{transform:'+(hv==='lift'?'translateY(0)':'scale(.97)')+'!important}'+X.map(x=>x.replace(/;/g,'!important;').replace(/\}$/,'!important}')).join('')}
+/* site-wide designs + saved styles */
+function lyDsClean(s){const o={};if(!s||typeof s!=='object'||Array.isArray(s))return o;
+ if(s.btn&&typeof s.btn==='object'&&!Array.isArray(s.btn)){const b={};Object.keys(LY_ROLE).forEach(r=>{const z=lyZb(s.btn[r]);if(z){if(z.p>8)z.p=3;b[r]=z}});if(Object.keys(b).length)o.btn=b}
+ if(Array.isArray(s.my)){const seen=new Set(),m=[];s.my.slice(0,60).forEach(x=>{if(!x||typeof x.id!=='string'||!LY_ID.test(x.id)||seen.has(x.id)||x.k!=='btn')return;const z=lyZb(x.z),n=lyTx(x.n,40).trim();if(z&&n){seen.add(x.id);m.push({id:x.id,k:'btn',n,z})}});if(m.length)o.my=m}
+ return o}
+/* the admin's own CSS (admin → რედაქტორი → დიზაინი → საკუთარი CSS): no @import, pictures only from this site */
+function lyCssClean(s){if(typeof s!=='string')return '';return s.slice(0,20000).replace(/@import[^;]*;?/gi,'').replace(/url\(\s*(['"]?)(?!(?:img|uploads)\/|data:image\/)[^)]*\)/gi,'none').replace(/<\/?style/gi,'').trim()}
+
 /* ---------- validation ---------- */
 const lyTx=(v,n,ml)=>typeof v==='string'?(ml?v.replace(/\r\n?/g,'\n'):v.replace(/[\r\n]+/g,' ')).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,'').slice(0,n):'';
 function lyStClean(s){const o={};if(!s||typeof s!=='object'||Array.isArray(s))return o;
@@ -35,7 +98,7 @@ function lyElClean(e,cv){if(!e||typeof e!=='object'||typeof e.id!=='string'||!LY
  const o={id:e.id,k,st:lyStClean(e.st)};
  if(k==='h'){o.t=lyTx(e.t,300);o.t2=lyTx(e.t2,200);o.lvl=[1,2,3].includes(e.lvl)?e.lvl:2}
  if(k==='p'){o.t=lyTx(e.t,3000,1);o.v=['eyebrow','lead'].includes(e.v)?e.v:''}
- if(k==='btn'){o.t=lyTx(e.t,80);o.v=['gold','ghost','ink'].includes(e.v)?e.v:'gold'}
+ if(k==='btn'){o.t=lyTx(e.t,80);o.v=e.v in LY_ROLE?e.v:'gold';if(LY_IC[e.ic])o.ic=e.ic;if(e.ip==='l')o.ip='l';const z=lyZb(e.z);if(z)o.z=z}
  if(k==='btn'||k==='img')o.link=lyLnk(e.link);
  if(k==='img'){o.src=typeof e.src==='string'&&LY_IMG.test(e.src)?e.src:'';o.alt=lyTx(e.alt,200)}
  if(k==='prod'){o.by=['new','sale','pop','cat'].includes(e.by)?e.by:'new';o.cat=typeof e.cat==='string'&&LY_CAT.test(e.cat)?e.cat:'';o.n=Math.min(24,Math.max(1,Math.round(+e.n)||8))}
@@ -52,7 +115,7 @@ function lyBlkClean(b){if(!b||typeof b!=='object'||typeof b.id!=='string'||!LY_I
 function lyClean(L){if(!L||typeof L!=='object'||!Array.isArray(L.home))return null;const ids=new Set(),eids=new Set(),home=[];
  L.home.slice(0,80).forEach(b=>{const x=lyBlkClean(b);if(!x||ids.has(x.id))return;ids.add(x.id);if(x.els)x.els=x.els.filter(e=>!eids.has(e.id)&&!!eids.add(e.id));home.push(x)});
  Object.keys(LY_SYS).forEach(k=>{if(!ids.has(k))home.push({id:k,k:'sys',st:{}})});
- const o={v:1,home};
+ const o={v:1,home};const ds=lyDsClean(L.ds);if(Object.keys(ds).length)o.ds=ds;const css=lyCssClean(L.css);if(css)o.css=css;
  if(Array.isArray(L.nav)){o.nav=[];L.nav.slice(0,12).forEach(n=>{if(!n||typeof n.id!=='string'||!LY_ID.test(n.id)||o.nav.some(m=>m.id===n.id))return;const t=lyTx(n.t,40).trim();if(t)o.nav.push({id:n.id,t,link:lyLnk(n.link)||'#top'})})}
  return o}
 
@@ -106,6 +169,9 @@ function lyComp(st,sel,x,k,out,hideSel){const d=st.d||{},t=st.t||{},m=st.m||{},m
  const fl=x==='e'&&k!=='img',aT=fl&&d.fs>34&&!('fs' in t)?Math.round(d.fs*.86):0,aM=fl&&mt.fs>24&&!('fs' in m)?Math.max(20,Math.round(mt.fs*.74)):0;
  one(0,d,d,0);one(1,mt,t,aT);one(2,mm,m,aM);
  const h=[!!d.hide,'hide' in t?!!t.hide:!!d.hide];h.push('hide' in m?!!m.hide:h[1]);h.forEach((on,i)=>{if(on)out[3][i].push(hideSel||sel)})}
+function lyZCss(){const Z=[],ds=LAYOUT&&LAYOUT.ds||{};if(ds.btn)Object.keys(ds.btn).forEach(r=>Z.push(lyBtnCss('.b.b-'+r,ds.btn[r],r)));
+ const each=els=>(els||[]).forEach(e=>{if(e.k==='btn'&&e.z)Z.push(lyBtnCss('.b[data-e="'+e.id+'"]',e.z,e.v))});
+ if(LAYOUT)LAYOUT.home.forEach(b=>each(b.els));(typeof BAN!=='undefined'?BAN:[]).forEach(b=>{if(b.cv)each(b.cv.els)});return Z.join('\n')}
 function lyCss(){const out=[[],[],[],[[],[],[]]];
  const E=els=>els.forEach(e=>lyComp(e.st||{},'[data-e="'+e.id+'"]','e',e.k,out)),C=els=>els.forEach(e=>lyComp(e.st||{},'[data-e="'+e.id+'"]','c',e.k,out));
  if(LAYOUT)LAYOUT.home.forEach(b=>{const s='.lyb[data-b="'+b.id+'"]';
@@ -116,11 +182,14 @@ function lyCss(){const out=[[],[],[],[[],[],[]]];
  if(typeof TXO!=='undefined')Object.keys(TXO).forEach(k=>{const o=TXO[k];if(o&&o.s)lyComp(o.s,'[data-t="'+k+'"]','e','t',out)});
  const H=(LY_EDIT?'opacity:.32;outline:2px dashed #9b8cf0;outline-offset:-2px':'display:none').split(';').map(z=>z+'!important').join(';');
  const hq=['(min-width:901px)','(min-width:641px) and (max-width:900px)','(max-width:640px)'];
- return out[0].join('\n')+(out[1].length?'\n@media(max-width:900px){'+out[1].join('\n')+'}':'')+(out[2].length?'\n@media(max-width:640px){'+out[2].join('\n')+'}':'')
+ return lyZCss()+'\n'+out[0].join('\n')+(out[1].length?'\n@media(max-width:900px){'+out[1].join('\n')+'}':'')+(out[2].length?'\n@media(max-width:640px){'+out[2].join('\n')+'}':'')
   +out[3].map((L,i)=>L.length?'\n@media'+hq[i]+'{'+L.join(',')+'{'+H+'}}':'').join('')}
-function lyStyle(){const css=lyCss();let s=document.getElementById('lyc');
- if(!css){if(s)s.remove();return}
- if(!s){s=document.createElement('style');s.id='lyc';document.head.appendChild(s)}if(s.textContent!==css)s.textContent=css}
+function lyStyle(){const css=lyCss().trim();let s=document.getElementById('lyc');
+ if(!css){if(s)s.remove()}else{if(!s){s=document.createElement('style');s.id='lyc';document.head.appendChild(s)}if(s.textContent!==css)s.textContent=css}
+ const own=LAYOUT&&LAYOUT.css&&!/[?&]safe=1(&|$)/.test(location.search)?LAYOUT.css:'';let u=document.getElementById('lyu');
+ if(!own){if(u)u.remove();return}if(!u){u=document.createElement('style');u.id='lyu';document.head.appendChild(u)}if(u.textContent!==own)u.textContent=own;lyOwnCss()}
+/* the admin's own CSS never applies to the admin window itself */
+function lyOwnCss(){const u=document.getElementById('lyu');if(u)u.disabled=document.documentElement.classList.contains('adm-on')}
 
 /* ---------- HTML ---------- */
 const lyE=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -129,7 +198,8 @@ function lyHrefAttr(l,noLink){if(!l||noLink)return '';const h=typeof bnHref==='f
 function lyElHtml(e,cv,noLink){const c=(cv?'ce ce-':'ue ue-')+e.k,d=' data-e="'+e.id+'"';
  if(e.k==='h'){const L=e.lvl||2;return '<h'+L+' class="'+c+'"'+d+'><span data-p="t">'+lyE(e.t)+'</span>'+(e.t2?' <em data-p="t2">'+lyE(e.t2)+'</em>':'')+'</h'+L+'>'}
  if(e.k==='p')return '<p class="'+c+(e.v==='eyebrow'?' eyebrow':e.v==='lead'?' lead':'')+'"'+d+'><span data-p="t">'+lyE(e.t).replace(/\n/g,'<br>')+'</span></p>';
- if(e.k==='btn'){const a=lyHrefAttr(e.link,noLink),tg=a?'a':'span';return '<'+tg+' class="'+c+' b b-'+(e.v||'gold')+'"'+d+a+'><span data-p="t">'+lyE(e.t)+'</span></'+tg+'>'}
+ if(e.k==='btn'){const a=lyHrefAttr(e.link,noLink),tg=a?'a':'span',z=e.z,ik=e.ic||(z&&z.p>=9?'arr':''),ico=ik?'<span class="bi" aria-hidden="true">'+lyIco(ik)+'</span>':'';
+  return '<'+tg+' class="'+c+' b b-'+(e.v||'gold')+(z?' bz bz'+z.p:'')+'"'+d+a+(z&&z.p===10?' aria-label="'+lyE(e.t)+'" title="'+lyE(e.t)+'"':'')+'>'+(e.ip==='l'?ico:'')+'<span data-p="t">'+lyE(e.t)+'</span>'+(e.ip==='l'?'':ico)+'</'+tg+'>'}
  if(e.k==='img'){const a=lyHrefAttr(e.link,noLink),im=e.src?'<img src="'+lyE(e.src)+'" alt="'+lyE(e.alt)+'" loading="lazy" decoding="async" draggable="false">':'<span class="ue-ph" aria-hidden="true"></span>';
   return '<figure class="'+c+'"'+d+'>'+(a?'<a'+a+'>'+im+'</a>':im)+'</figure>'}
  if(e.k==='box'||e.k==='sp')return '<div class="'+c+'"'+d+' aria-hidden="true"></div>';

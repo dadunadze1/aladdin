@@ -395,8 +395,8 @@ const AI={e:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></svg>',
  q:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
  ed:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'};
-function openAdm(){$('adm').hidden=false;lockPage();renderAdm();vvFix()}
-function closeAdm(){$('adm').hidden=true;unlockPage();AE=null}
+function openAdm(){$('adm').hidden=false;document.documentElement.classList.add('adm-on');lyOwnCss();lockPage();renderAdm();vvFix()}
+function closeAdm(){$('adm').hidden=true;document.documentElement.classList.remove('adm-on');lyOwnCss();unlockPage();AE=null}
 /* if a part of the panel fails on some phone, say so instead of leaving an empty screen */
 function renderAdm(){try{renderAdm0()}catch(e){const m=String(e&&e.message||e).slice(0,300);if($('adm').querySelector('.ad-main')){toast('ადმინში შეცდომა: '+m);return}
  $('adm').innerHTML=`<div class="ad-err" role="alert"><h1>ადმინ პანელი ვერ გაიხსნა</h1><p>${esc(m)}</p><button type="button" class="pri" data-ax="close">საიტზე დაბრუნება</button></div>`}}
