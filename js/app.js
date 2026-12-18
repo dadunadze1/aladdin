@@ -1,6 +1,7 @@
 /* Aladdin Toy Shop — shop logic. Loaded after js/data.js. */
 
 /* ---------- security: everything read from storage or from an imported file is validated before use ---------- */
+const CODE_RE=/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,23}$/,codeKey=c=>String(c==null?'':c).trim().toUpperCase();
 const ID_RE=/^[\w-]{1,40}$/,
  IMG_RE=/^(?:data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/]+=*|(?:img|uploads)\/[\w/.-]{1,120}\.(?:svg|webp|jpe?g|png|gif|avif))$/,
  PIN_RE=/^-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/,HEX_RE=/^#[0-9a-f]{6}$/i,TKEY_RE=/^[a-z]+\.[a-z0-9]+$/i,
@@ -13,7 +14,7 @@ function cleanData(d){if(!d||typeof d!=='object'||Array.isArray(d))return null;c
  if(Array.isArray(d.products))o.products=d.products.filter(p=>p&&typeof p==='object'&&ID_RE.test(p.id)).slice(0,5000).map(p=>{
   const q={id:p.id,name:cStr(p.name,200),price:cNum(p.price),old:cNum(p.old),cat:ID_RE.test(p.cat)?p.cat:'',brand:cStr(p.brand,80),age:cStr(p.age,12),desc:cStr(p.desc,4000),pop:!!p.pop,t:cNum(p.t)};
   if(typeof p.k==='string'&&Object.prototype.hasOwnProperty.call(PK,p.k))q.k=p.k;else q.img=IMG_RE.test(p.img||'')?p.img:'';
-  if(/^\d{5}$/.test(p.code))q.code=p.code;return q});
+  const cc=p.code==null?'':String(p.code).trim();if(CODE_RE.test(cc))q.code=cc;return q});
  if(d.contact&&typeof d.contact==='object'){const c=d.contact,r={};
   ['phone','email','cur','orders','address','map','payNote'].forEach(k=>{if(k in c)r[k]=cStr(c[k],400)});
   if('pin' in c){const v=cStr(c.pin,60).trim();r.pin=PIN_RE.test(v)?v:''}
@@ -61,11 +62,21 @@ txInit();txApply();
 if(EDM){LY_EDIT=true;document.documentElement.classList.add('edm')}
 lyRender();lyStyle();
 {let rt=0;addEventListener('resize',()=>{if(!Object.values(TXO).some(o=>o&&o.k&&o.k!==100))return;clearTimeout(rt);rt=setTimeout(()=>txApply(),200)})}
-/* every product has a permanent unique 5-digit code. Built-in products derive it from their id
-   (bijective mapping, so every visitor's browser shows the same code); new ones get a free random code. */
+/* every product has a unique code (letters, digits, - _ . /, up to 24; case does not matter).
+   A code the admin typed is kept; built-in products without one derive a permanent 5-digit code from their id
+   (bijective mapping, so every visitor's browser shows the same code); anything else gets a free random code. */
 const codeFor=id=>{const m=/^s(\d+)$/.exec(id);return m?String(10000+(+m[1]*7919+31337)%90000):''};
-function ensureCodes(){const used=new Set();P.forEach(p=>{const c=codeFor(p.id);if(c){p.code=c;used.add(c)}});
- P.forEach(p=>{if(codeFor(p.id))return;let c=String(p.code||'');while(!/^\d{5}$/.test(c)||used.has(c))c=String(10000+Math.floor(Math.random()*90000));used.add(p.code=c)})}
+const freeCode=used=>{let c;do c=String(10000+Math.floor(Math.random()*90000));while(used.has(c));return c};
+function ensureCodes(){const used=new Set();let n=0;
+ P.forEach(p=>{const c=p.code==null?'':String(p.code).trim(),k=codeKey(c);if(c&&CODE_RE.test(c)&&!used.has(k)){p.code=c;used.add(k)}else{if(c)n++;p.code=''}});
+ P.forEach(p=>{const c=codeFor(p.id);if(!p.code&&c&&!used.has(c)){p.code=c;used.add(c)}});
+ P.forEach(p=>{if(!p.code)used.add(p.code=freeCode(used))});return n}
+/* the product form: the typed code must be well-formed and not belong to another product */
+function codeChk(){const i=$('aeC');if(!i)return true;const v=i.value.trim(),ok=CODE_RE.test(v),o=ok?P.find(p=>p.id!==AE.id&&codeKey(p.code)===codeKey(v)):null;
+ const m=v&&!ok?'კოდში შეიძლება იყოს მხოლოდ ლათინური ასოები, ციფრები და - _ . / (24 სიმბოლომდე, დასაწყისში ასო ან ციფრი)':o?'ეს კოდი უკვე აქვს: ':'';
+ i.setCustomValidity(m?(o?m+o.name:m):'');i.setAttribute('aria-invalid',m?'true':'false');
+ $('aeCm').innerHTML=o?esc(m)+`<button type="button" class="ae-go" data-ax="aego" data-id="${esc(o.id)}">${esc(o.name)}</button>`:esc(m);
+ i.closest('.ae-code').classList.toggle('bad',!!m);const sb=$('aeF').querySelector('.amb-a .pri');if(sb)sb.disabled=!!m;return !m}
 ensureCodes();
 
 /* line icons per category (24x24, stroke) */
@@ -175,7 +186,7 @@ function openP(id,keepHash){const p=P.find(x=>x.id===id);if(!p)return;pq=1;const
  const rel=P.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,4);
  $('pd').style.setProperty('--tint',tintOf(ix(p)));
  $('pd').innerHTML=`<div class="grab"></div><button class="x" data-close aria-label="დახურვა">${I.x}</button><div class="pd-in">
- <div class="pd-g"><button class="pd-code" data-copy="${p.code}" title="დააჭირე კოდის დასაკოპირებლად" aria-label="პროდუქტის კოდი ${p.code} — დაკოპირება">კოდი <b>${p.code}</b></button><div class="pd-main"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div></div>
+ <div class="pd-g"><button class="pd-code" data-copy="${esc(p.code)}" title="დააჭირე კოდის დასაკოპირებლად" aria-label="პროდუქტის კოდი ${p.code} — დაკოპირება">კოდი <b>${p.code}</b></button><div class="pd-main"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div></div>
  <div><div class="pd-d"><span class="meta">${esc(catName(p.cat))}${p.brand?' · '+esc(p.brand):''}</span><h2 id="pdT">${esc(p.name)}</h2>
  <div><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span>${d?`<span class="save">დაზოგე ${fmt(p.old-p.price)}</span>`:''}</div>
  <div class="facts"><div>ასაკი<b>${esc(p.age||'—')}${p.age?' წ.':''}</b></div><div>ბრენდი<b>${esc(p.brand||'—')}</b></div><div>მარაგი<b style="color:var(--ok)">მარაგშია</b></div></div>
@@ -220,7 +231,8 @@ const nrm=s=>String(s??'').toLowerCase().replace(/[„“"'«»().,!?:;\/–—]
 const TL=[['sh','შ'],['ch','ჩ'],['ts','ც'],['dz','ძ'],['kh','ხ'],['gh','ღ'],['zh','ჟ'],['th','თ'],['ph','ფ'],['a','ა'],['b','ბ'],['g','გ'],['d','დ'],['e','ე'],['v','ვ'],['z','ზ'],['t','თ'],['i','ი'],['k','კ'],['l','ლ'],['m','მ'],['n','ნ'],['o','ო'],['p','პ'],['r','რ'],['s','ს'],['u','უ'],['f','ფ'],['q','ქ'],['y','ყ'],['c','ც'],['j','ჯ'],['h','ჰ'],['x','ხ'],['w','წ']];
 const tl=w=>{let o='',i=0;while(i<w.length){const m=TL.find(([a])=>w.startsWith(a,i));if(m){o+=m[1];i+=m[0].length}else o+=w[i++]}return o};
 const SYN={'პაზლ':'თავსატეხ','ლეგ':'კონსტრუქტორ','ლეგო':'კონსტრუქტორ','მიშკ':'დათუნ','ტედ':'დათუნ','ბარბ':'თოჯინ','ვერტოლიოტ':'ვერტმფრენ','puzzle':'თავსატეხ','lego':'კონსტრუქტორ','doll':'თოჯინ','car':'მანქან','bear':'დათუნ','ball':'ბურთ','train':'მატარებ','robot':'რობოტ'};
-function findP(q){const T=nrm(q).split(' ').filter(w=>w.length>1||/\d/.test(w)).map(w=>{const g=/[a-z]/.test(w)?tl(w):w,st=stem(g),v=new Set([w,lz(st)]),y=SYN[w]||SYN[g]||SYN[st];if(y)v.add(lz(y));return[...v]});
+function findP(q){const cq=codeKey(q),ex=cq&&P.find(p=>codeKey(p.code)===cq),R=findT(q);return ex?[ex,...R.filter(p=>p!==ex)]:R}
+function findT(q){const T=nrm(q).split(' ').filter(w=>w.length>1||/\d/.test(w)).map(w=>{const g=/[a-z]/.test(w)?tl(w):w,st=stem(g),v=new Set([w,lz(st)]),y=SYN[w]||SYN[g]||SYN[st];if(y)v.add(lz(y));return[...v]});
  if(!T.length)return[];const R=[];
  P.forEach((p,o)=>{const n=' '+lz(nrm(p.name)),c=lz(nrm(catName(p.cat))),b=nrm(p.brand),d=lz(nrm(String(p.desc||'').split('.')[0]));let sc=0;
   for(const V of T){let best=0;for(const v of V){const h=(n.includes(v)?4+(n.includes(' '+v)?1:0):0)+(c.includes(v)?2:0)+(b.includes(v)?2:0)+(p.age===v?2:0)+(p.code===v?10:0)+(d.includes(v)?1:0);if(h>best)best=h}if(!best)return;sc+=best}
@@ -410,17 +422,18 @@ function renderAdm0(){const tabs=[['e','რედაქტორი','რედ�
  <div class="ad-foot"><button data-ax="pub" class="ad-pub" aria-label="გამოქვეყნება">${AI.pub}<span>გამოქვეყნება</span><i class="pub-dot"${DIRTY?'':' hidden'}></i></button><button data-ax="close" aria-label="საიტზე დაბრუნება">${AI.back}<span>საიტზე დაბრუნება</span></button><button data-ax="out" aria-label="გასვლა">${AI.out}<span>გასვლა</span></button></div></aside>
  <section class="ad-main"><div class="ad-in">${!SRV.on&&pwDefault()&&AT!=='d'?'<div class="ad-warn-b" role="note">⚠ ადმინის პაროლი ჯერ ისევ საწყისია (0000) — ნებისმიერს შეუძლია გამოიცნოს.<button type="button" data-at="d">შეცვლა</button></div>':''}${AT==='e'?admE():AT==='p'?admP():AT==='k'?admK():AT==='f'?admF():AT==='c'?admC():admD()}</div></section></div>`;
  if(st)$('adm').querySelector('.ad-main').scrollTop=st;if(AT==='c')initAdMap();if(AT==='d'&&SRV.on&&SRV.auth)hisLoad()}
-function admP(){const q=AQ.trim().toLowerCase().replace(/^#/,'');const L=P.filter(p=>(!q||p.name.toLowerCase().includes(q)||String(p.code||'').includes(q))&&(!ACAT||p.cat===ACAT));
+function admP(){const q=AQ.trim().toLowerCase().replace(/^#/,'');const L=P.filter(p=>(!q||p.name.toLowerCase().includes(q)||String(p.code||'').toLowerCase().includes(q))&&(!ACAT||p.cat===ACAT));
  const st=[[P.length,'სულ პროდუქტი'],[P.filter(p=>p.old>p.price).length,'ფასდაკლებით'],[P.filter(p=>p.pop).length,'სიახლეებში'],[CATS.length,'კატეგორია']];
  return `<header class="ad-top"><div><h1>პროდუქტები</h1><p>დააჭირე პროდუქტს რედაქტირებისთვის</p></div><span class="sp" style="flex:1"></span><button class="pri" data-ax="new">+ ახალი პროდუქტი</button></header>
  <div class="ad-stats">${st.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
  <div class="ad-bar"><label class="ad-search">${AI.q}<span class="sr">ძებნა</span><input id="aq" placeholder="ძებნა სახელით ან კოდით…" value="${esc(AQ)}" autocomplete="off"></label>
  <label class="sr" for="acat">კატეგორია</label><select class="ad-sel" id="acat"><option value="">ყველა კატეგორია</option>${CATS.map(c=>`<option value="${c.id}" ${ACAT===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
  <div class="ad-table"><div class="ad-tr ad-th"><span>პროდუქტი</span><span>კატეგორია</span><span>ასაკი</span><span>ფასი</span><span>სტატუსი</span><span></span></div>
- ${L.slice(0,200).map(p=>`<div class="ad-tr" data-ae="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} — რედაქტირება"><span class="ad-p"><span class="im"><img src="${esc(p.img)}" alt="" loading="lazy"></span><span class="nm">${esc(p.name)}<small><span class="ad-code">${p.code||''}</span>${esc(p.brand||'')}<span class="mob">${p.brand?' · ':''}${esc(catName(p.cat))}</span></small></span></span><span class="ad-c">${esc(catName(p.cat))}</span><span class="ad-c">${esc(p.age||'—')}</span><span class="ad-pr"><b>${fmt(p.price)}</b>${p.old>p.price?`<s>${fmt(p.old)}</s>`:''}</span><span>${p.pop?'<i class="bdg n">სიახლე</i>':''}${p.old>p.price?`<i class="bdg s">-${disc(p)}%</i>`:''}</span><span class="ad-ed">${AI.ed}</span></div>`).join('')||'<p class="hint" style="padding:24px 16px;margin:0">ვერაფერი მოიძებნა</p>'}
+ ${L.slice(0,200).map(p=>`<div class="ad-tr" data-ae="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} — რედაქტირება"><span class="ad-p"><span class="im"><img src="${esc(p.img)}" alt="" loading="lazy"></span><span class="nm">${esc(p.name)}<small><span class="ad-code">${esc(p.code||'')}</span>${esc(p.brand||'')}<span class="mob">${p.brand?' · ':''}${esc(catName(p.cat))}</span></small></span></span><span class="ad-c">${esc(catName(p.cat))}</span><span class="ad-c">${esc(p.age||'—')}</span><span class="ad-pr"><b>${fmt(p.price)}</b>${p.old>p.price?`<s>${fmt(p.old)}</s>`:''}</span><span>${p.pop?'<i class="bdg n">სიახლე</i>':''}${p.old>p.price?`<i class="bdg s">-${disc(p)}%</i>`:''}</span><span class="ad-ed">${AI.ed}</span></div>`).join('')||'<p class="hint" style="padding:24px 16px;margin:0">ვერაფერი მოიძებნა</p>'}
  ${L.length>200?`<div class="ad-more">ნაჩვენებია 200 / ${L.length} — დააზუსტე ძებნა ან აირჩიე კატეგორია</div>`:`<div class="ad-more">${L.length} პროდუქტი</div>`}</div>`}
-function edForm(p){return `<div class="amo" id="amo"><form class="amb" id="aeF" aria-labelledby="aeT"><div class="amb-h"><h3 id="aeT">${p.id?'რედაქტირება':'ახალი პროდუქტი'}${p.code?`<span class="ad-code lg">კოდი ${p.code}</span>`:''}</h3><button type="button" class="amb-x" data-ax="cancel" aria-label="დახურვა">${I.x}</button></div>
+function edForm(p){return `<div class="amo" id="amo"><form class="amb" id="aeF" aria-labelledby="aeT"><div class="amb-h"><h3 id="aeT">${p.id?'რედაქტირება':'ახალი პროდუქტი'}${p.code?`<span class="ad-code lg">კოდი ${esc(p.code)}</span>`:''}</h3><button type="button" class="amb-x" data-ax="cancel" aria-label="დახურვა">${I.x}</button></div>
  <div class="amb-g"><div class="amb-img"><img id="aeI" src="${esc(p.img||'')}" alt=""><label class="up">სურათის არჩევა<input type="file" accept="image/*" id="aeFile" hidden></label></div><div>
+ <div class="ae-code"><label for="aeC">კოდი <small>ლათინური ასოები, ციფრები, - _ . /</small></label><div class="ae-cr"><input id="aeC" name="code" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(p.code||'')}" placeholder="მაგ. 10234 ან LEGO-60123" aria-describedby="aeCm"><button type="button" class="ae-auto" data-ax="acode">ავტომატური</button></div><p class="ae-cm" id="aeCm" aria-live="polite"></p></div>
  <label>სახელი<input name="name" required value="${esc(p.name||'')}"></label>
  <div class="g2"><label>ფასი (₾)<input name="price" type="number" step="0.01" min="0" required value="${p.price??''}"></label><label>ძველი ფასი (ფასდაკლებისთვის)<input name="old" type="number" step="0.01" min="0" value="${p.old||''}"></label></div>
  <div class="g2"><label>კატეგორია<select name="cat">${CATS.map(c=>`<option value="${c.id}" ${p.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>ასაკი<select name="age">${['','2-4','5-7','8+'].map(a=>`<option ${p.age===a?'selected':''}>${a}</option>`).join('')}</select></label></div>
@@ -573,7 +586,9 @@ $('adm').addEventListener('click',async e=>{const b=e.target.closest('[data-at],
   try{await srv('history.php',{action:'restore',id:b.dataset.id});try{localStorage.removeItem('al_data')}catch(x){}toast('ვერსია აღდგა — საიტი ახლა ასე ჩანს ყველასთვის');setTimeout(()=>location.reload(),900)}catch(x){b.disabled=false;toast(x.message)}return}
  if(a==='geo'){if(!navigator.geolocation){toast('მდებარეობა მიუწვდომელია');return}b.disabled=true;navigator.geolocation.getCurrentPosition(pos=>{b.disabled=false;setPin(pos.coords.latitude,pos.coords.longitude,true);toast('პინი დაისვა შენს მდებარეობაზე — შეამოწმე და შეინახე')},()=>{b.disabled=false;toast('მდებარეობა ვერ განისაზღვრა')},{enableHighAccuracy:true,timeout:10000})}
  if(a==='out'){sessionStorage.removeItem('al_adm');if(SRV.on){srv('logout.php').catch(()=>{});SRV.auth=false}closeAdm();toast('გამოხვედი ადმინიდან')}
- if(a==='new'){AE={id:'',name:'',price:'',old:0,cat:CATS[0].id,age:'',brand:'',desc:'',pop:true,img:''};$('adm').insertAdjacentHTML('beforeend',edForm(AE))}
+ if(a==='new'){AE={id:'',name:'',price:'',old:0,cat:CATS[0].id,age:'',brand:'',desc:'',pop:true,img:''};$('adm').insertAdjacentHTML('beforeend',edForm(AE));if(matchMedia('(hover:hover)').matches)$('aeC').focus()}
+ if(a==='acode'){$('aeC').value=freeCode(new Set(P.filter(p=>p.id!==AE.id).map(p=>codeKey(p.code))));codeChk();return}
+ if(a==='aego'){const p=P.find(x=>x.id===b.dataset.id);if(!p)return;$('amo').remove();AE={...p};$('adm').insertAdjacentHTML('beforeend',edForm(AE));return}
  if(a==='thp'){const r=b.closest('.th-r');r.querySelector('.th-ci').value=b.dataset.c;thSet(b.dataset.k,'c',b.dataset.c);return}
  if(a==='threset'){const k=b.dataset.k;thReset(k);thApply();b.closest('.th-r').outerHTML=thRow(k);thUpd();thSave();const n=$('adm').querySelector('.th-r[data-k="'+k+'"] .th-ci');if(n)n.focus();return}
  if(a==='thall'){if(b.dataset.sure){THA.forEach(([k])=>thReset(k));thApply();saveData();renderAdm();toast('ყველა ფერი საწყისზე დაბრუნდა')}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? დააჭირე კიდევ ერთხელ'}return}
@@ -586,6 +601,7 @@ $('adm').addEventListener('click',async e=>{const b=e.target.closest('[data-at],
  if(a==='exp'){const blob=new Blob([JSON.stringify({...siteObj(),pw:PW||undefined})],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='aladdin-data.json';l.click()}
  if(a==='reset'){if(b.dataset.sure){localStorage.removeItem('al_data');localStorage.removeItem('al_thm');location.reload()}else{b.dataset.sure=1;b.textContent='დარწმუნებული ხარ? ყველა ცვლილება წაიშლება'}}
 });
+$('adm').addEventListener('input',e=>{if(e.target.id==='aeC')codeChk()});
 $('adm').addEventListener('input',e=>{if(e.target.id==='aq'){AQ=e.target.value;const pos=e.target.selectionStart;renderAdm();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)}});
 $('adm').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(t.classList.contains('th-ci'))thSet(k,'c',t.value.toLowerCase());else if(t.classList.contains('th-ti')){t.nextElementSibling.textContent=t.value+'%';thSet(k,'t',+t.value)}});
 $('adm').addEventListener('input',e=>{if(e.target.id!=='pinIn'||!adMk)return;const q=parsePin(e.target.value);if(q){adMk.setLatLng(q).setOpacity(1);adMap.setView(q,17)}});
@@ -594,7 +610,9 @@ $('adm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[d
 $('adm').addEventListener('change',async e=>{if(e.target.id==='acat'){ACAT=e.target.value;renderAdm();return}
  if(e.target.classList.contains('ak-in')){renameCat(e.target);return}
  if(e.target.id==='aeFile'&&e.target.files[0]){try{AE.img=await imgUp(e.target.files[0],600);delete AE.k;$('aeI').src=AE.img}catch(x){toast('სურათი ვერ წაიკითხა')}}
- if(e.target.id==='impF'&&e.target.files[0]){const fl=e.target.files[0];e.target.value='';try{if(fl.size>40e6)throw 0;const d=cleanData(JSON.parse(await fl.text()));if(!d||!d.products)throw 0;localStorage.setItem('al_data',JSON.stringify(d));try{localStorage.setItem('al_thm',JSON.stringify(d.theme||{}))}catch(x){}location.reload()}catch(x){toast('ფაილი არასწორია ან ძალიან დიდია')}}});
+ if(e.target.id==='impF'&&e.target.files[0]){const fl=e.target.files[0];e.target.value='';try{if(fl.size>40e6)throw 0;const d=cleanData(JSON.parse(await fl.text()));if(!d||!d.products)throw 0;const seen=new Set();let dn=0;d.products.forEach(p=>{if(!p.code)return;const k=codeKey(p.code);if(seen.has(k)){dn++;delete p.code}else seen.add(k)});
+  localStorage.setItem('al_data',JSON.stringify(d));try{localStorage.setItem('al_thm',JSON.stringify(d.theme||{}))}catch(x){}
+  if(dn){toast(dn+' პროდუქტს სხვისი კოდი ჰქონდა — მათ ახალი კოდი მიენიჭა');setTimeout(()=>location.reload(),2600)}else location.reload()}catch(x){toast('ფაილი არასწორია ან ძალიან დიდია')}}});
 $('adm').addEventListener('submit',async e=>{if(e.target.id!=='pwF')return;const f=new FormData(e.target),btn=e.target.querySelector('.pri'),cur=f.get('cur'),n1=f.get('n1'),n2=f.get('n2');
  if(SRV.on){if(n1.length<8){toast('ახალი პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს');return}if(n1!==n2){toast('ახალი პაროლები ერთმანეთს არ ემთხვევა');return}
   btn.disabled=true;try{await srv('password.php',{cur,next:n1});e.target.reset();toast('პაროლი შეიცვალა ✓')}catch(x){toast(x.message)}btn.disabled=false;return}
@@ -605,7 +623,8 @@ $('adm').addEventListener('submit',async e=>{if(e.target.id!=='pwF')return;const
   const s=hex(crypto.getRandomValues(new Uint8Array(16))),h=await pwHash(n1,s,PW0.i),old=PW;PW={s,h,i:PW0.i};
   if(!saveData()){PW=old;btn.disabled=false;return}renderAdm();toast('პაროლი შეიცვალა ✓')}catch(x){btn.disabled=false;toast('პაროლი ვერ შეიცვალა')}});
 $('adm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
- if(e.target.id==='aeF'){const o={...AE,name:f.get('name').trim(),price:+f.get('price'),old:+f.get('old')||0,cat:f.get('cat'),age:f.get('age'),brand:f.get('brand').trim(),desc:f.get('desc'),pop:!!f.get('pop')};
+ if(e.target.id==='aeF'){if(!codeChk()||!$('aeC').value.trim()){toast($('aeC').validationMessage||'შეიყვანე პროდუქტის კოდი');$('aeC').focus();return}
+  const o={...AE,code:$('aeC').value.trim(),name:f.get('name').trim(),price:+f.get('price'),old:+f.get('old')||0,cat:f.get('cat'),age:f.get('age'),brand:f.get('brand').trim(),desc:f.get('desc'),pop:!!f.get('pop')};
   if(!o.id){o.id='u'+Date.now();o.t=0;P.unshift(o)}else P=P.map(p=>p.id===o.id?o:p);ensureCodes();
   if(saveData()){$('amo').remove();renderAdm();refreshAll();toast('შენახულია ✓')}}
  if(e.target.id==='akF'){const v=(f.get('name')||'').trim().replace(/\s+/g,' ');if(!v)return;
