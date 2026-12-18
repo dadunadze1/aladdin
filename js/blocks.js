@@ -77,8 +77,8 @@ function lyBtnCss(S,z,role){const p=z.p||1,{c1,c2,c3}=lyBtnCol(z,role),
 /* site-wide designs + saved styles */
 function lyDsClean(s){const o={};if(!s||typeof s!=='object'||Array.isArray(s))return o;
  if(s.btn&&typeof s.btn==='object'&&!Array.isArray(s.btn)){const b={};Object.keys(LY_ROLE).forEach(r=>{const z=lyZb(s.btn[r]);if(z){if(z.p>8)z.p=3;b[r]=z}});if(Object.keys(b).length)o.btn=b}
- const cd=lyCd(s.card);if(cd)o.card=cd;
- if(Array.isArray(s.my)){const seen=new Set(),m=[];s.my.slice(0,60).forEach(x=>{if(!x||typeof x.id!=='string'||!LY_ID.test(x.id)||seen.has(x.id)||(x.k!=='btn'&&x.k!=='card'))return;const z=x.k==='card'?lyCd(x.z):lyZb(x.z),n=lyTx(x.n,40).trim();if(z&&n){seen.add(x.id);m.push({id:x.id,k:x.k,n,z})}});if(m.length)o.my=m}
+ const cd=lyCd(s.card);if(cd)o.card=cd;const cz=lyCz(s.cat);if(cz)o.cat=cz;
+ if(Array.isArray(s.my)){const seen=new Set(),m=[];s.my.slice(0,60).forEach(x=>{if(!x||typeof x.id!=='string'||!LY_ID.test(x.id)||seen.has(x.id)||!['btn','card','cat'].includes(x.k))return;const z=x.k==='card'?lyCd(x.z):x.k==='cat'?lyCz(x.z):lyZb(x.z),n=lyTx(x.n,40).trim();if(z&&n){seen.add(x.id);m.push({id:x.id,k:x.k,n,z})}});if(m.length)o.my=m}
  return o}
 /* ---------- product cards: 10 designs (cd) ----------
    A card design = preset p 1–10 + colours bg (card) · tx (text) · ac (accent: price, cart button) · ph (photo background),
@@ -121,6 +121,23 @@ function lyVtClean(b){const o={id:b.id,k:'vt',st:lyStClean(b.st),lay:lyInt(b.lay
  if(typeof b.end==='string'&&/^20\d\d-[01]\d-[0-3]\d$/.test(b.end))o.end=b.end;const dl=lyTx(b.dl,40).trim();if(dl)o.dl=dl;
  const cd=lyCd(b.cd);if(cd)o.cd=cd;return o}
 
+/* ---------- categories: 10 styles (block kind 'ct' on the home page + the categories page) ----------
+   A style = preset p 1–10 + what stands for a category vi (photo · ic emoji · num number · no nothing), one colour for
+   all instead of each category's own (bg, fg), corners r, hover hv, photo shape ar, hidden parts x. */
+const CZ_N=['ფილები','წრეები','ფოტო ბარათები','სია','ღილაკები','მოზაიკა','კარუსელი','ხატულები','ფართო ბანერები','კატალოგი'];
+const CZ_X={cnt:'რაოდენობა',sub:'ქვეკატეგორიები',arr:'ისარი'};
+/* columns per screen size by style [computer, tablet, phone]; pills (5) just wrap */
+const CZ_COL={1:[4,3,2],2:[8,5,4],3:[4,3,2],4:[3,2,1],5:[0,0,0],6:[4,2,2],7:[4,3,2],8:[8,6,4],9:[2,2,1],10:[4,3,2]};
+const CT_WH={top:'მთავარი კატეგორიები',all:'ყველა, ქვეკატეგორიებითაც',pick:'ხელით არჩეული'};
+function lyCz(z){if(!z||typeof z!=='object'||Array.isArray(z))return null;const p=Math.round(+z.p);if(!(p>=1&&p<=10))return null;const o={p};
+ if(['ic','num','no'].includes(z.vi))o.vi=z.vi;['bg','fg'].forEach(k=>{if(typeof z[k]==='string'&&LY_HEX.test(z[k]))o[k]=z[k].toLowerCase()});if(!o.bg)delete o.fg;
+ if(CD_R.includes(z.r))o.r=z.r;if(z.hv in CD_HV)o.hv=z.hv;if(CD_AR.includes(z.ar))o.ar=z.ar;
+ if(Array.isArray(z.x)){const x=Object.keys(CZ_X).filter(k=>z.x.includes(k));if(x.length)o.x=x}return o}
+function lyCtClean(b){const o={id:b.id,k:'ct',st:lyStClean(b.st),cz:lyCz(b.cz)||{p:1},wh:b.wh in CT_WH?b.wh:'top'};
+ o.t=lyTx(b.t,120);o.s=lyTx(b.s,240);const al=lyTx(b.al,40).trim(),ah=lyLnk(b.ah);if(al)o.al=al;if(ah)o.ah=ah;
+ if(o.wh==='pick'&&Array.isArray(b.ids)){const c=[...new Set(b.ids.filter(x=>typeof x==='string'&&LY_CAT.test(x)))].slice(0,60);if(c.length)o.ids=c}
+ if(b.he===true)o.he=true;const c=lyInt(b.c,1,8),ct=lyInt(b.ct,1,6),cm=lyInt(b.cm,1,4);if(c)o.c=c;if(ct)o.ct=ct;if(cm)o.cm=cm;return o}
+
 /* the admin's own CSS (admin → რედაქტორი → დიზაინი → საკუთარი CSS): no @import, pictures only from this site */
 function lyCssClean(s){if(typeof s!=='string')return '';return s.slice(0,20000).replace(/@import[^;]*;?/gi,'').replace(/url\(\s*(['"]?)(?!(?:img|uploads)\/|data:image\/)[^)]*\)/gi,'none').replace(/<\/?style/gi,'').trim()}
 
@@ -150,7 +167,7 @@ function lyCvClean(c){if(!c||typeof c!=='object')return null;const o={st:lyStCle
  (Array.isArray(c.els)?c.els:[]).slice(0,30).forEach(e=>{const x=lyElClean(e,1);if(x&&!seen.has(x.id)){seen.add(x.id);o.els.push(x)}});return o}
 function lyBlkClean(b){if(!b||typeof b!=='object'||typeof b.id!=='string'||!LY_ID.test(b.id))return null;
  if(b.k==='sys')return LY_SYS[b.id]?{id:b.id,k:'sys',st:lyStClean(b.st),...(b.off===true?{off:true}:{})}:null;
- if(b.k==='vt')return lyVtClean(b);
+ if(b.k==='vt')return lyVtClean(b);if(b.k==='ct')return lyCtClean(b);
  if(b.k==='sec'){const els=[];(Array.isArray(b.els)?b.els:[]).slice(0,60).forEach(e=>{const x=lyElClean(e,0);if(x)els.push(x)});
   return {id:b.id,k:'sec',v:b.v==='hero'?'hero':'',st:lyStClean(b.st),els}}
  if(b.k==='cv'){const c=lyCvClean(b);return {id:b.id,k:'cv',st:c.st,els:c.els}}
@@ -220,7 +237,7 @@ function lyZCss(){const Z=[],ds=LAYOUT&&LAYOUT.ds||{};if(ds.btn)Object.keys(ds.b
 function lyCss(){const out=[[],[],[],[[],[],[]]];
  const E=els=>els.forEach(e=>lyComp(e.st||{},'[data-e="'+e.id+'"]','e',e.k,out)),C=els=>els.forEach(e=>lyComp(e.st||{},'[data-e="'+e.id+'"]','c',e.k,out));
  if(LAYOUT)LAYOUT.home.forEach(b=>{const s='.lyb[data-b="'+b.id+'"]';
-  if(b.k==='sys'||b.k==='vt')lyComp(b.st||{},s,'s','',out);
+  if(b.k==='sys'||b.k==='vt'||b.k==='ct')lyComp(b.st||{},s,'s','',out);
   else if(b.k==='sec'){lyComp(b.st||{},s,'b','',out);E(b.els)}
   else if(b.k==='cv'){lyComp(b.st||{},s+' .cvs','v','',out,s);C(b.els)}});
  (typeof BAN!=='undefined'?BAN:[]).forEach(b=>{if(b.cv){lyComp(b.cv.st||{},'[data-bn="'+b.id+'"] .cvs','v','',out,'[data-bn="'+b.id+'"]');C(b.cv.els)}});
@@ -263,6 +280,9 @@ function lyBlockHtml(b){
  /* a vitrine: the frame only; js/vitrine.js fills it with products */
  if(b.k==='vt'){const c=b.c||VT_COL[b.lay][0],ct=b.ct||VT_COL[b.lay][1],cm=b.cm||VT_COL[b.lay][2];
   return '<div class="lyb lys wrap vtw" data-b="'+b.id+'"><section class="sec rv in vt vt-l'+b.lay+'" data-vt="'+b.id+'" style="--vc:'+c+';--vct:'+ct+';--vcm:'+cm+'" aria-label="'+lyE(b.t||'სათამაშოები')+'"></section></div>'}
+ /* categories: the frame only; js/cats.js fills it */
+ if(b.k==='ct'){const v=[['c','--kc'],['ct','--kct'],['cm','--kcm']].filter(([k])=>b[k]).map(([k,n])=>n+':'+b[k]).join(';');
+  return '<div class="lyb lys wrap ktw" data-b="'+b.id+'"><section class="sec rv in kt" data-kt="'+b.id+'"'+(v?' style="'+v+'"':'')+' aria-label="'+lyE(b.t||'კატეგორიები')+'"></section></div>'}
  return ''}
 
 /* ---------- page ---------- */

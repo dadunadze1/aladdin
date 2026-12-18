@@ -12,7 +12,7 @@ const VTI={l:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 
 /* the products of a vitrine, before the visitor's own filters */
 function vtSrc(b){let L=P;
- if(b.by==='cat')L=b.cats?P.filter(p=>b.cats.includes(p.cat)):[];
+ if(b.by==='cat')L=b.cats?P.filter(p=>b.cats.some(id=>inCat(p,id))):[];
  else if(b.by==='sale')L=P.filter(p=>p.old>p.price);
  else if(b.by==='new')L=P.filter(p=>p.pop);
  else if(b.by==='pick'){const m=new Map(P.map(p=>[p.id,p]));L=(b.ids||[]).map(id=>m.get(id)).filter(Boolean)}
@@ -25,8 +25,8 @@ function vtSort(L,s){if(s==='my')return L;if(s==='new')return L.sort((a,b)=>vtNu
 function vtS(b){const k=JSON.stringify([b.by,b.cats,b.ids,b.age,b.pmin,b.pmax,b.brand,b.sort,b.n,b.lay,b.more]);let S=VTS[b.id];
  if(!S||S.k!==k)S=VTS[b.id]={k,c:'',sale:false,age:'',sort:b.sort,shown:b.n,from:0,pg:0,min:'',max:''};return S}
 function vtList(b,S){let L=vtSrc(b);const mn=S.min===''?null:+S.min,mx=S.max===''?null:+S.max;
- L=L.filter(p=>(!S.c||p.cat===S.c)&&(!S.sale||p.old>p.price)&&(!S.age||p.age===S.age)&&(mn==null||p.price>=mn)&&(mx==null||p.price<=mx));return vtSort(L,S.sort)}
-const vtCats=L=>CATS.filter(c=>L.some(p=>p.cat===c.id));
+ L=L.filter(p=>(!S.c||inCat(p,S.c))&&(!S.sale||p.old>p.price)&&(!S.age||p.age===S.age)&&(mn==null||p.price>=mn)&&(mx==null||p.price<=mx));return vtSort(L,S.sort)}
+const vtCats=L=>catTop().filter(c=>L.some(p=>inCat(p,c.id)));
 const vtOpt=(o,v)=>Object.keys(o).map(k=>`<option value="${k}"${k===v?' selected':''}>${esc(o[k])}</option>`).join('');
 
 function vtRender(){document.querySelectorAll('.vt[data-vt]').forEach(vtDraw);vtTick()}
@@ -54,9 +54,10 @@ function vtDraw(sec){const b=vtB(sec.dataset.vt);if(!b)return;const S=vtS(b),all
  if(lay===2)body=`<div class="car"><div class="track vt-t">${L.slice(0,per).map((p,i)=>C(p,i)).join('')||''}</div><div class="prog"><i></i></div></div>`+(L.length?'':empty);
  else if(lay===8){const R=L.slice(0,per).map(p=>C(p)).join('');body=L.length?`<div class="vt-rib"><div class="vt-rt" style="--vd:${Math.max(12,Math.min(per,L.length)*[0,5,3.4,2.2][b.sp||2])}s">${R}<div class="vt-dup" inert aria-hidden="true">${R}</div></div></div>`:empty}
  else if(lay===10){const D=L.slice(0,Math.max(1,Math.min(per,5)));body=D.length?`<div class="vt-deal"><div class="vt-dm"><div class="vt-dh"><b class="vt-dl" data-vtp="dl">${esc(b.dl||'დღის შეთავაზება')}</b><span class="vt-cd" data-end="${vtEnd(b)}" role="timer" aria-label="დარჩენილი დრო"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></span></div>${C(D[0],0)}</div>${D.length>1?`<div class="vt-ds">${D.slice(1).map((p,i)=>C(p,i+1)).join('')}</div>`:''}</div>`:empty}
- else if(lay===7){const cs=vtCats(all),n=p=>all.filter(x=>x.cat===p).length,act=S.c||S.sale||S.age||S.min!==''||S.max!=='';
+ else if(lay===7){const cs=vtCats(all),n=p=>all.filter(x=>inCat(x,p)).length,act=S.c||S.sale||S.age||S.min!==''||S.max!=='';
   body=`<div class="vt-cat"><details class="vt-fd"${matchMedia('(max-width:900px)').matches&&!act?'':' open'}><summary>${VTI.f} ფილტრები${act?' <i class="vt-dot"></i>':''}</summary><div class="vt-side">
-   <div class="vt-sg"><b>კატეგორია</b><button type="button" class="vt-ci${!S.c?' on':''}" data-vta="c" data-v=""><span>ყველა</span><small>${all.length}</small></button>${cs.map(c=>`<button type="button" class="vt-ci${S.c===c.id?' on':''}" data-vta="c" data-v="${esc(c.id)}"><span>${esc(c.name)}</span><small>${n(c.id)}</small></button>`).join('')}</div>
+   <div class="vt-sg"><b>კატეგორია</b><button type="button" class="vt-ci${!S.c?' on':''}" data-vta="c" data-v=""><span>ყველა</span><small>${all.length}</small></button>${cs.map(c=>{const B=(x,sub)=>`<button type="button" class="vt-ci${sub?' vt-cs':''}${S.c===x.id?' on':''}" data-vta="c" data-v="${esc(x.id)}"><span>${esc(x.name)}</span><small>${n(x.id)}</small></button>`,K=catKids(c.id).filter(k=>all.some(p=>p.cat===k.id));
+    return B(c)+(S.c===c.id||K.some(k=>k.id===S.c)?K.map(k=>B(k,1)).join(''):'')}).join('')}</div>
    <div class="vt-sg"><b>ასაკი</b><div class="vt-ac">${VT_AGE.map(a=>`<button type="button" class="chip${S.age===a?' on':''}" data-vta="age" data-v="${a}">${a}</button>`).join('')}</div></div>
    <div class="vt-sg"><b>ფასი (${esc(CONTACT.cur)})</b><div class="vt-pr"><input type="number" min="0" inputmode="decimal" placeholder="დან" value="${esc(S.min)}" data-vti="min" aria-label="ფასი დან"><span>—</span><input type="number" min="0" inputmode="decimal" placeholder="მდე" value="${esc(S.max)}" data-vti="max" aria-label="ფასი მდე"></div></div>
    <label class="vt-ck"><input type="checkbox" data-vts="sale"${S.sale?' checked':''}> მხოლოდ ფასდაკლებით</label>${act?'<button type="button" class="vt-clr" data-vta="clr">ფილტრების გასუფთავება</button>':''}</div></details>
