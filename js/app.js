@@ -104,12 +104,14 @@ const I={
 let tT;function toast(t){const e=$('toast');e.querySelector('span').textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2400)}
 
 /* ---------- cards ---------- */
-function card(p,i=-1){const d=disc(p);return `<article class="pc${i>=0?' ani':''}" data-p="${p.id}" style="--tint:${tintOf(ix(p))}" tabindex="0" aria-label="${esc(p.name)}">
+/* cd = card design (admin → რედაქტორი): a vitrine's own, else the site's (LAYOUT.ds.card), else the original look */
+const CDG=()=>LAYOUT&&LAYOUT.ds&&LAYOUT.ds.card||null;
+function card(p,i=-1,cd=CDG()){const d=disc(p),c=CATS.find(x=>x.id===p.cat),[cb,cf]=c?cpal(c):CPAL[0];return `<article class="pc${i>=0?' ani':''}${lyCdCls(cd)}" data-p="${p.id}" style="--tint:${tintOf(ix(p))};--cb:${cb};--cf:${cf}" tabindex="0" aria-label="${esc(p.name)}">
  ${d?`<span class="tag sale">-${d}%</span>`:(p.pop&&ix(p)%3===0?'<span class="tag">ჰიტი</span>':'')}
  <button class="fav ${fav[p.id]?'on':''}" data-fav="${p.id}" aria-label="რჩეულებში დამატება">${I.heart}</button>
  <div class="pi"><img src="${esc(p.img)}" alt="" loading="lazy"></div>
  <div class="pb"><span class="meta">${p.age?`<b class="m-a">${esc(p.age)} წ.</b>`:''}<span class="m-c">${esc(catName(p.cat))}</span></span><h3>${esc(p.name)}</h3>
- <div class="pr"><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}" aria-label="კალათაში დამატება">${I.bag}</button></div></div></article>`}
+ <div class="pr"><span class="price">${fmt(p.price)}${d?`<s>${fmt(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}" aria-label="კალათაში დამატება">${I.bag}<span class="add-t">კალათაში</span></button></div></div></article>`}
 
 /* ---------- categories ---------- */
 /* categories: a numbered list (no icons); each category keeps its colour on every page */
@@ -252,7 +254,7 @@ $('hsTags').addEventListener('click',e=>{const b=e.target.closest('[data-hq]');i
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fav],[data-add],[data-addq],[data-q],[data-cq],[data-open],[data-close],[data-age],[data-cat],[data-sale],[data-s],.pc');if(!t)return;
  if('age' in t.dataset){if(t.dataset.pg==='n'){ageN=t.dataset.age;renderNewPage()}else if(t.dataset.pg==='c'){ageC=t.dataset.age;renderCatPage(curCat)}return}
  if(t.dataset.fav){e.preventDefault();e.stopPropagation();const id=t.dataset.fav;fav[id]?delete fav[id]:fav[id]=1;sv('fav',fav);counts();document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{b.classList.toggle('on',!!fav[id]);if(b.classList.contains('fav-b'))b.style.color=fav[id]?'var(--rose)':'var(--ink)'});if(fav[id])toast('დაემატა რჩეულებში');return}
- if(t.dataset.add){e.stopPropagation();add(t.dataset.add);t.classList.add('done');t.innerHTML=I.check;setTimeout(()=>{t.classList.remove('done');t.innerHTML=I.bag},1200);return}
+ if(t.dataset.add){e.stopPropagation();add(t.dataset.add);if(t.classList.contains('done'))return;const h0=t.innerHTML;t.classList.add('done');t.innerHTML=I.check+(t.querySelector('.add-t')?'<span class="add-t">დაემატა</span>':'');setTimeout(()=>{t.classList.remove('done');t.innerHTML=h0},1200);return}
  if(t.dataset.addq){add(t.dataset.addq,pq);closeSheet();return}
  if(t.dataset.q){pq=Math.max(1,pq+ +t.dataset.q);$('pqN').textContent=pq;return}
  if(t.dataset.cq){const id=t.dataset.cq;crt[id]+= +t.dataset.d;if(crt[id]<1)delete crt[id];sv('crt',crt);counts();renderCart();return}
@@ -346,7 +348,9 @@ function route(){const h=location.hash;const m=/^#p\/([su]\d+)$/.exec(h);if(m){i
  if(h==='#cats')return go('cats',renderCatsPage);
  const cm=/^#cat\/([\w-]+)$/.exec(h);if(cm&&CATS.some(x=>x.id===cm[1]))return go('cat',()=>renderCatPage(cm[1]));
  const was=lastView;show('home');lastView='home';
- const sm=/^#s\/([\w-]+)$/.exec(h),el=sm?document.querySelector('.lyb[data-b="'+sm[1]+'"]'):h&&h.length>1&&document.getElementById(h.slice(1));
+ const sm=/^#s\/([\w-]+)$/.exec(h);let el=sm?document.querySelector('.lyb[data-b="'+sm[1]+'"]'):h&&h.length>1&&document.getElementById(h.slice(1));
+ /* the old shop section was replaced by a vitrine: go to that one */
+ if(el&&!sm&&!el.getClientRects().length&&el.closest('#home'))el=document.querySelector('.vt[data-vt="vshop"]')||document.querySelector('.vtw:not([hidden]) .vt')||el;
  if(el){requestAnimationFrame(()=>el.scrollIntoView({behavior:was==='home'?'smooth':'auto'}))}else if(was!=='home')top0()}
 renderBans();applyPgb();route();addEventListener('hashchange',route);
 /* ================= ADMIN (local) ================= */
@@ -454,9 +458,11 @@ function renderBans(){const s=$('bans'),g=$('bansG');if(!s||!g)return;const L=BA
 /* product blocks added in the editor */
 function lyProd(){document.querySelectorAll('.ue-prod').forEach(g=>{const by=g.dataset.by,n=+g.dataset.n||8;let L=P.slice();
  if(by==='sale')L=L.filter(p=>p.old>p.price).sort((a,b)=>disc(b)-disc(a));else if(by==='cat')L=L.filter(p=>p.cat===g.dataset.cat);else if(by==='pop')L=sortL(L,'pop');else L=L.filter(p=>p.pop);
- g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'})}
+ g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'});if(typeof vtRender==='function')vtRender()}
 function navOn(){const v=lastView==='cat'?'cats':lastView;document.querySelectorAll('.nav a,.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
-function lyApply(){lyRender();lyStyle();lyProd();navOn();anim()}
+/* every product list again (after the card design changed) */
+function cardsAll(){renderNew();renderGrid();if(!$('pgSale').hidden)renderSale();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCat').hidden&&curCat)renderCatPage(curCat);if($('hq').value.trim())hsRun()}
+function lyApply(){lyRender();lyStyle();cardsAll();lyProd();navOn();anim()}
 function pgImg(k){const p=$(PGD[k][0]);return p?p.querySelector('.phi img'):null}
 function pgDef(k){const im=pgImg(k);return im?im.dataset.src0||im.getAttribute('src'):''}
 function applyPgb(){Object.keys(PGD).forEach(k=>{const im=pgImg(k);if(!im)return;if(!im.dataset.src0){im.dataset.src0=im.getAttribute('src');im.dataset.alt0=im.alt}
@@ -616,7 +622,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 if(EDM){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
  window.ED={txd:k=>TXD[k]??'',
   set(J,styleOnly){const D=JSON.parse(J);LAYOUT=lyClean(D.layout);const c=cleanData({bans:D.bans||[],texts:D.texts||{},pgb:D.pgb||{}})||{};BAN=c.bans||[];TXO=c.texts||{};PGB=c.pgb||{};
-   if(styleOnly){lyStyle();return}lyRender();renderBans();txApply();applyPgb();lyStyle();lyProd();navOn();anim()},
+   if(styleOnly){lyStyle();return}lyRender();renderBans();txApply();applyPgb();lyStyle();cardsAll();lyProd();navOn();anim()},
   go(h){if(location.hash!==h)location.replace(location.pathname+location.search+h);else route()}}}
 /* playful floating shapes */
 (()=>{const S=['<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z" fill="#ffc83d"/></svg>','<svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="#ff8fb1"/></svg>','<svg width="26" height="14" viewBox="0 0 26 14"><path d="M2 10c4-8 7 4 11-3s7 4 11-3" fill="none" stroke="#5ec9b6" stroke-width="3" stroke-linecap="round"/></svg>','<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="4" fill="#8f7bff"/></svg>','<svg width="20" height="20"><circle cx="10" cy="10" r="7" fill="none" stroke="#6cb8ff" stroke-width="3"/></svg>'];

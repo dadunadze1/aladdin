@@ -7,7 +7,7 @@
 const $=id=>document.getElementById(id),H=lyE;
 const DEV={d:[1280,'კომპიუტერი','desk'],t:[820,'პლანშეტი','tab'],m:[390,'ტელეფონი','phone']};
 const PAGES=[['#top','მთავარი გვერდი'],['#sale','აქციები'],['#new','სიახლეები'],['#cats','კატეგორიები'],['#contact','კონტაქტი']];
-const KN={...LY_K,sec:'სექცია',hero:'მთავარი სექცია',cv:'თავისუფალი სექცია',ban:'ბანერი',tx:'ტექსტი',nav:'მენიუ',pg:'გვერდის სურათი',rb:'ღილაკი'};
+const KN={...LY_K,sec:'სექცია',hero:'მთავარი სექცია',cv:'თავისუფალი სექცია',ban:'ბანერი',tx:'ტექსტი',nav:'მენიუ',pg:'გვერდის სურათი',rb:'ღილაკი',vt:'ვიტრინა',rc:'პროდუქტის ბარათები'};
 const IC={back:'M15 18l-6-6 6-6',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',layers:'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',menu:'M4 6h16M4 12h16M4 18h16',
  sliders:'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',undo:'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',redo:'M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3',
  eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',eyeoff:'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.3 3.9M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6',
@@ -19,7 +19,7 @@ const IC={back:'M15 18l-6-6 6-6',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14
  reset:'M4 4v6h6M4.5 15a8 8 0 1 0 2-8.5L4 10',h:'M6 4v16M18 4v16M6 12h12',p:'M5 6h14M5 10h14M5 14h14M5 18h9',btn:'M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8zM9 12h6',
  box:'M4 4h7v7H4zM15.5 13a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM17 4l4 7h-8z',sp:'M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4',line:'M3 12h18',prod:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
  sec:'M3 5h18v14H3z',hero:'M3 5h18v14H3zM7 10h10M9 14h6',cv:'M3 5h18v14H3zM7 9h5M7 12h8M14 15h3',ban:'M3 6h18v12H3zM7 14l3-3 3 3 2-2 3 3',sys:'M3 5h18v14H3zM3 10h18',
- on:'M5 12l5 5L20 7',pal:'M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M17 11.5h.01',code:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',star:LY_IC.star,link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'};
+ on:'M5 12l5 5L20 7',pal:'M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M17 11.5h.01',code:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',star:LY_IC.star,vt:'M3 9l2-5h14l2 5M3 9h18M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5',link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';
 const uid=p=>(p||'e')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -35,14 +35,27 @@ function elOf(s){if(!s)return null;if(s.t==='el'){const b=blk(s.b);return b&&b.e
  if(s.t==='bel'){const b=ban(s.b);return b&&b.cv?b.cv.els.find(e=>e.id===s.e):null}return null}
 function listOf(s){if(s.t==='el'){const b=blk(s.b);return b&&b.els}if(s.t==='bel'){const b=ban(s.b);return b&&b.cv&&b.cv.els}return null}
 const onCv=s=>!!s&&(s.t==='bel'||s.t==='el'&&(blk(s.b)||{}).k==='cv');
+const VTP={t:'ვიტრინის სათაური',s:'ვიტრინის ქვესათაური',al:'ვიტრინის ბმული',mt:'ვიტრინის ღილაკი',dl:'შეთავაზების წარწერა'};
 const same=(a,b)=>!!a&&!!b&&a.t===b.t&&a.b===b.b&&a.e===b.e&&a.k===b.k&&a.r===b.r&&a.x===b.x;
-function blkName(b){if(b.k==='sys')return LY_SYS[b.id]||b.id;if(b.k==='cv')return KN.cv;if(b.v==='hero')return KN.hero;
+function blkName(b){if(b.k==='sys')return LY_SYS[b.id]||b.id;if(b.k==='vt')return 'ვიტრინა'+(b.t?': '+b.t.slice(0,32):' — '+VT_LAY[b.lay-1]);if(b.k==='cv')return KN.cv;if(b.v==='hero')return KN.hero;
  const h=(b.els||[]).find(e=>e.k==='h'&&e.t);return h?h.t.slice(0,40):KN.sec}
-function label(s){if(s.t==='el'||s.t==='bel'){const e=elOf(s);return e?KN[e.k]:''}if(s.t==='blk'){const b=blk(s.b);return b?(b.k==='sys'?LY_SYS[b.id]:b.k==='cv'?KN.cv:b.v==='hero'?KN.hero:KN.sec):''}return KN[s.t]||''}
+const vis0=()=>D.layout.home.filter(b=>!(b.k==='sys'&&b.off));
+/* move a section among the shown ones (removed built-in sections keep their place) */
+function blkMove(id,d){const L=D.layout.home,V=vis0(),i=V.findIndex(b=>b.id===id),j=i+d;if(i<0||j<0||j>=V.length)return false;const a=L.indexOf(V[i]),c=L.indexOf(V[j]);[L[a],L[c]]=[L[c],L[a]];return true}
+const vtOf=s=>{const b=s&&(s.t==='blk'||s.t==='vtt')?blk(s.b):null;return b&&b.k==='vt'?b:null};
+function vtPut(b){const L=D.layout.home,i=L.findIndex(x=>x.id===b.id),c=lyBlkClean(b);if(i>=0&&c)L[i]=c;return c}
+/* the old "სიახლეები" and "ყველა სათამაშო" sections become vitrines in the editor (same look, all the vitrine settings);
+   the visitors' page changes only when this is saved */
+function vtMig(L){const Hm=L.home,txt=k=>{const o=D.texts[k];return o&&typeof o.t==='string'?o.t:(typeof TXD==='object'&&TXD[k])||''};
+ [['hNew','vnew'],['shop','vshop']].forEach(([sid,vid])=>{const i=Hm.findIndex(b=>b.id===sid&&b.k==='sys');if(i<0||Hm[i].off)return;const o=Hm[i];
+  if(!Hm.some(b=>b.id===vid))Hm.splice(i,0,lyBlkClean(sid==='hNew'?{id:vid,k:'vt',lay:2,by:'new',sort:'my',n:12,t:txt('hnew.h')||'სიახლეები',s:txt('hnew.p'),al:txt('hnew.all')||'ყველა სიახლე',ah:'#new',st:clone(o.st||{})}
+   :{id:vid,k:'vt',lay:1,by:'all',sort:'pop',n:12,t:txt('shop.h')||'ყველა სათამაშო',s:'',cnt:true,fc:true,fsl:true,fs:true,fa:true,more:'more',mt:txt('shop.more'),st:clone(o.st||{})}));
+  o.off=true;o.st={}})}
+function label(s){if(s.t==='el'||s.t==='bel'){const e=elOf(s);return e?KN[e.k]:''}if(s.t==='vtt')return VTP[s.k]||KN.vt;if(s.t==='blk'){const b=blk(s.b);return b?(b.k==='sys'?LY_SYS[b.id]:b.k==='vt'?KN.vt:b.k==='cv'?KN.cv:b.v==='hero'?KN.hero:KN.sec):''}return KN[s.t]||''}
 /* the style object (per screen size) of what is selected */
 function stH(s,make){if(!s)return null;
  if(s.t==='el'||s.t==='bel'){const e=elOf(s);if(!e)return null;if(!e.st&&make)e.st={};return e.st||{}}
- if(s.t==='blk'){const b=blk(s.b);if(!b)return null;if(!b.st&&make)b.st={};return b.st||{}}
+ if(s.t==='blk'||s.t==='vtt'){const b=blk(s.b);if(!b)return null;if(!b.st&&make)b.st={};return b.st||{}}
  if(s.t==='ban'){const b=ban(s.b);if(!b||!b.cv)return null;if(!b.cv.st&&make)b.cv.st={};return b.cv.st||{}}
  if(s.t==='tx'){let o=D.texts[s.k];if(!o){if(!make)return {};o=D.texts[s.k]={}}if(!o.s&&make)o.s={};return o.s||{}}
  return null}
@@ -62,7 +75,7 @@ function commit(keepInsp){snap();push();if(!keepInsp)insp();if(panel)panelR();}
 function undo(){if(ed)finishEdit(true);if(hi<=0)return;hi--;D=JSON.parse(hist[hi]);after()}
 function redo(){if(hi>=hist.length-1)return;hi++;D=JSON.parse(hist[hi]);after()}
 function after(){if(sel&&!node(sel)&&!exists(sel))sel=null;push();insp();if(panel)panelR();dirtyUI();draft()}
-function exists(s){if(s.t==='el'||s.t==='bel')return !!elOf(s);if(s.t==='blk')return !!blk(s.b);if(s.t==='ban')return !!ban(s.b);return true}
+function exists(s){if(s.t==='el'||s.t==='bel')return !!elOf(s);if(s.t==='vtt')return !!blk(s.b);if(s.t==='blk')return !!blk(s.b);if(s.t==='ban')return !!ban(s.b);return true}
 const dirty=()=>hist[hi]!==saved;
 function dirtyUI(){const r=$('edr');if(!r)return;r.querySelector('[data-x="undo"]').disabled=hi<=0;r.querySelector('[data-x="redo"]').disabled=hi>=hist.length-1;r.classList.toggle('dirty',dirty())}
 function draft(){clearTimeout(draftT);draftT=setTimeout(()=>{try{if(dirty())localStorage.setItem('al_ed',JSON.stringify({t:Date.now(),d:D}));else localStorage.removeItem('al_ed')}catch(e){}},700)}
@@ -95,7 +108,7 @@ function shell(){if($('edr'))return;const s=document.createElement('div');s.id='
  document.body.appendChild(s);F=$('edF');
  s.addEventListener('click',shellClick);
  $('edPg').addEventListener('change',e=>goPage(e.target.value));
- const I=$('edI');I.addEventListener('input',inInput);I.addEventListener('change',inChange);I.addEventListener('click',inClick);
+ const I=$('edI');I.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.g;if(g)GO[g]=e.target.open},true);I.addEventListener('input',inInput);I.addEventListener('change',inChange);I.addEventListener('click',inClick);
  const L=$('edL');L.addEventListener('input',inInput);L.addEventListener('change',inChange);L.addEventListener('click',inClick);
  $('edFile').addEventListener('change',fileChosen);
  F.addEventListener('load',frameLoad);
@@ -116,13 +129,13 @@ function fit(){if(!F)return;const c=$('edC'),w=DEV[dev][0],pad=c.clientWidth>w+4
 
 /* ---------- open / close ---------- */
 async function open(p){shell();if(isOpen)return;pg=PAGES.some(x=>x[0]===p)?p:'#top';
- D={layout:clone(LAYOUT||lyDefault()),bans:clone(BAN),texts:clone(TXO),pgb:clone(PGB)};
+ D={layout:clone(LAYOUT||lyDefault()),bans:clone(BAN),texts:clone(TXO),pgb:clone(PGB)};vtMig(D.layout);
  saved=JSON.stringify(D);hist=[saved];hi=0;sel=null;hovS=null;prev=false;ed=null;drag=null;panel='';linkX=false;
  const r=$('edr');r.hidden=false;r.classList.remove('pv');isOpen=true;document.documentElement.classList.add('edr-on');
  $('edPg').value=pg;inspOpen=innerWidth>760;
  let dr=null;try{dr=JSON.parse(localStorage.getItem('al_ed')||'null')}catch(e){}
  if(dr&&dr.d&&dr.d.layout&&JSON.stringify(dr.d)!==saved){const c=await ask('შეუნახავი ცვლილებები','წინა ჯერზე რედაქტორში გაკეთებული ცვლილებები არ შეინახა ('+fmtT(dr.t)+'). აღვადგინო?',[['restore','აღდგენა','pri'],['drop','არა, თავიდან დაწყება']]);
-  if(c==='restore'){const L=lyClean(dr.d.layout),c2=cleanData({bans:dr.d.bans||[],texts:dr.d.texts||{},pgb:dr.d.pgb||{}})||{};if(L){D={layout:L,bans:c2.bans||[],texts:c2.texts||{},pgb:c2.pgb||{}};hist.push(JSON.stringify(D));hi=1}}
+  if(c==='restore'){const L=lyClean(dr.d.layout),c2=cleanData({bans:dr.d.bans||[],texts:dr.d.texts||{},pgb:dr.d.pgb||{}})||{};if(L){D={layout:L,bans:c2.bans||[],texts:c2.texts||{},pgb:c2.pgb||{}};vtMig(D.layout);hist.push(JSON.stringify(D));hi=1}}
   else dropDraft()}
  setDev(innerWidth<700?'m':dev==='m'&&innerWidth>=1100?'d':dev);openPanel('');load();dirtyUI();insp();
  tick=setInterval(()=>{if(isOpen&&!drag)redraw()},400)}
@@ -176,8 +189,10 @@ function pick(t){if(!t||!t.closest||O&&O.contains(t))return null;
  const ce=t.closest('[data-e]');if(ce){const bn=ce.closest('[data-bn]');if(bn)return {t:'bel',b:bn.dataset.bn,e:ce.dataset.e};const b=ce.closest('.lyb[data-b]');if(b)return {t:'el',b:b.dataset.b,e:ce.dataset.e}}
  const bn=t.closest('[data-bn]');if(bn)return {t:'ban',b:bn.dataset.bn};
  if(t.closest('a[data-n]')||t.closest('.hdr .nav'))return {t:'nav'};
+ const vp=t.closest('[data-vtp]');if(vp){const v=vp.closest('.vt[data-vt]');if(v&&pg==='#top'){const rb=vp.closest('.b'),r=rb&&Object.keys(LY_ROLE).find(x=>rb.classList.contains('b-'+x));return {t:'vtt',b:v.dataset.vt,k:vp.dataset.vtp,...(r?{r}:{})}}}
  const rb=t.closest('.b');if(rb){const r=Object.keys(LY_ROLE).find(x=>rb.classList.contains('b-'+x));if(r){if(!rb.dataset.rbx)rb.dataset.rbx=String(++rbN);
-  const tn=rb.matches('[data-t]')?rb:rb.querySelector('[data-t]'),k=tn&&!tn.hasAttribute('data-tj')&&!tn.hasAttribute('data-tp')?tn.dataset.t:'';return {t:'rb',r,x:rb.dataset.rbx,...(k?{k}:{})}}}
+  const tn=rb.matches('[data-t]')?rb:rb.querySelector('[data-t]'),k=tn&&!tn.hasAttribute('data-tj')&&!tn.hasAttribute('data-tp')?tn.dataset.t:'';
+  const vs=rb.querySelector('[data-vtp]'),vv=vs&&rb.closest('.vt[data-vt]');return {t:'rb',r,x:rb.dataset.rbx,...(k?{k}:{}),...(vv&&pg==='#top'?{vb:vv.dataset.vt,vk:vs.dataset.vtp}:{})}}}
  const tx=t.closest('[data-t]');if(tx&&!tx.classList.contains('lg')&&!tx.hasAttribute('data-tj')&&!tx.hasAttribute('data-tp')&&(tx.textContent||'').trim())return {t:'tx',k:tx.dataset.t};
  const ph=t.closest('.phi');if(ph){const p=ph.closest('.page'),k=p&&Object.keys(PGD).find(k=>PGD[k][0]===p.id);if(k)return {t:'pg',k}}
  const b=t.closest('.lyb[data-b]');if(b&&pg==='#top')return {t:'blk',b:b.dataset.b};
@@ -185,7 +200,7 @@ function pick(t){if(!t||!t.closest||O&&O.contains(t))return null;
 const vis=n=>!!n&&n.getClientRects().length>0;
 function node(s){if(!s||!FD)return null;const q=x=>FD.querySelector(x);
  if(s.t==='el')return q('.lyb[data-b="'+s.b+'"] [data-e="'+s.e+'"]');if(s.t==='bel')return q('[data-bn="'+s.b+'"] [data-e="'+s.e+'"]');
- if(s.t==='blk')return q('.lyb[data-b="'+s.b+'"]');if(s.t==='ban')return q('[data-bn="'+s.b+'"]');
+ if(s.t==='blk')return q('.lyb[data-b="'+s.b+'"]');if(s.t==='vtt')return q('.lyb[data-b="'+s.b+'"] [data-vtp="'+s.k+'"]');if(s.t==='ban')return q('[data-bn="'+s.b+'"]');
  if(s.t==='tx')return [...FD.querySelectorAll('[data-t="'+s.k+'"]')].find(vis)||null;
  if(s.t==='nav')return q('.hdr .nav');if(s.t==='rb')return s.x?q('[data-rbx="'+s.x+'"]'):null;if(s.t==='pg')return q('#'+PGD[s.k][0]+' .phi');return null}
 function box(n){const r=n.getBoundingClientRect();return {x:r.left+FW.scrollX,y:r.top+FW.scrollY,w:r.width,h:r.height}}
@@ -206,11 +221,12 @@ function tools(s){const B=(a,i,t,c)=>`<button type="button" data-a="${a}" title=
   if(cv)h+=B('fwd','fwd','წინა პლანზე')+B('bwd','bwd','უკანა პლანზე');else h+=B('up','up','ზემოთ')+B('dn','dn','ქვემოთ');
   h+=B('set','sliders','პარამეტრები','tb-set')+B('dup','dup','დუბლირება')+B('del','del','წაშლა','dng')+B('par','par',s.t==='bel'?'ბანერის მონიშვნა':'სექციის მონიშვნა')}
  else if(s.t==='blk'){const b=blk(s.b);if(!b)return '';h+=B('mv','mv','ჩაავლე და გადაიტანე','mv')+B('up','up','ზემოთ')+B('dn','dn','ქვემოთ');
-  if(b.k!=='sys')h+=B('add','plus','ელემენტის დამატება');h+=B('set','sliders','პარამეტრები','tb-set');
-  h+=b.k==='sys'?B('hide',mv(b.st,'hide')?'eye':'eyeoff',mv(b.st,'hide')?'გამოჩენა ამ ზომაზე':'დამალვა ამ ზომაზე'):B('dup','dup','დუბლირება')+B('del','del','წაშლა','dng')}
+  if(b.k==='sec'||b.k==='cv')h+=B('add','plus','ელემენტის დამატება');h+=B('set','sliders','პარამეტრები','tb-set');
+  h+=b.k==='sys'?B('hide',mv(b.st,'hide')?'eye':'eyeoff',mv(b.st,'hide')?'გამოჩენა ამ ზომაზე':'დამალვა ამ ზომაზე')+B('del','del','წაშლა','dng'):B('dup','dup','დუბლირება')+B('del','del','წაშლა','dng')}
  else if(s.t==='ban'){const b=ban(s.b);if(!b)return '';h+=B('up','lf','წინ')+B('dn','rt','უკან')+B('add','plus','ტექსტის, ღილაკის ან სურათის დამატება')+B('set','sliders','პარამეტრები','tb-set')+B('on',b.on?'eyeoff':'eye',b.on?'გამორთვა':'ჩართვა')+B('dup','dup','დუბლირება')+B('del','del','წაშლა','dng')}
  else if(s.t==='tx')h+=B('ed','ed','ტექსტის შეცვლა')+B('set','sliders','პარამეტრები','tb-set');
- else if(s.t==='rb')h+=(s.k?B('ed','ed','ტექსტის შეცვლა'):'')+B('set','pal','დიზაინი','tb-set');
+ else if(s.t==='vtt')h+=B('ed','ed','ტექსტის შეცვლა')+(s.r?B('rbd','pal','ღილაკის დიზაინი'):'')+B('set','sliders','ვიტრინის პარამეტრები','tb-set')+B('par','par','ვიტრინის მონიშვნა');
+ else if(s.t==='rb')h+=(s.k?B('ed','ed','ტექსტის შეცვლა'):'')+B('set','pal','დიზაინი','tb-set')+(s.vb?B('vtp','sliders','ვიტრინის პარამეტრები'):'');
  else if(s.t==='nav')h+=B('menu','menu','მენიუს შეცვლა');
  else if(s.t==='pg')h+=B('img','img','სურათის შეცვლა')+(D.pgb[s.k]?B('rs','reset','საწყისი სურათი'):'');
  return h}
@@ -245,7 +261,7 @@ function startMove(e,armed){const s=sel;if(!s)return;const n=node(s);if(!n)retur
     x=sn(x,ew,tx,'x');y=sn(y,eh,ty,'y');setSt('x',r1(Math.max(-50,Math.min(150,x))),s);setSt('y',r1(Math.max(-50,Math.min(150,y))),s);push(true);guides(cv,g)},
    end(){commit(true);insp()}};return}
  if(s.t==='el'||s.t==='blk'){const isB=s.t==='blk';
-  const d={...base,to:null,move(ev){n.classList.add('eo-ghost');d.to=isB?dropBlk(ev.clientY):dropEl(ev.clientX,ev.clientY,s);mark(d.to&&d.to.m)},
+  const d={...base,to:null,move(ev){n.classList.add('eo-ghost');d.to=isB?dropBlk(ev.clientY,s.b):dropEl(ev.clientX,ev.clientY,s);mark(d.to&&d.to.m)},
    end(){n.classList.remove('eo-ghost');const r=d.to;if(!r)return;
     if(isB){const L=D.layout.home,i=L.findIndex(b=>b.id===s.b);if(i<0)return;const [b]=L.splice(i,1);L.splice(r.i,0,b)}
     else{const src=blk(s.b),dst=blk(r.b);if(!src||!dst)return;const i=src.els.findIndex(x=>x.id===s.e);if(i<0)return;const [x]=src.els.splice(i,1);dst.els.splice(r.i,0,x);sel={t:'el',b:r.b,e:s.e}}
@@ -262,9 +278,9 @@ function dropEl(x,y,s){let sec=null;const all=[...FD.querySelectorAll('.ub-in[da
   if(y<r.top+r.height/2){i=k;m={x:sr.left+sx,y:r.top+sy-6,w:sr.width,h:4};break}}
  if(!m){const l=items[items.length-1],r=l?l.getBoundingClientRect():null;m=r?{x:sr.left+sx,y:r.bottom+sy+3,w:sr.width,h:4}:{x:sr.left+sx,y:sr.top+sy+sr.height/2,w:sr.width,h:4}}
  return {b:sec.dataset.bx,i,m}}
-function dropBlk(y){const L=[...FD.querySelectorAll('#home>.lyb[data-b]')].filter(n=>!n.classList.contains('eo-ghost')),sy=FW.scrollY;
- for(let k=0;k<L.length;k++){const r=L[k].getBoundingClientRect();if(y<r.top+r.height/2)return {i:k,m:{x:r.left,y:r.top+sy-8,w:r.width,h:5}}}
- const l=L[L.length-1];if(!l)return null;const r=l.getBoundingClientRect();return {i:L.length,m:{x:r.left,y:r.bottom+sy+3,w:r.width,h:5}}}
+function dropBlk(y,id){const L=[...FD.querySelectorAll('#home>.lyb[data-b]')].filter(n=>!n.hidden&&!n.classList.contains('eo-ghost')),sy=FW.scrollY,ids=D.layout.home.filter(b=>b.id!==id).map(b=>b.id);
+ for(let k=0;k<L.length;k++){const r=L[k].getBoundingClientRect();if(y<r.top+r.height/2){const i=ids.indexOf(L[k].dataset.b);return i<0?null:{i,m:{x:r.left,y:r.top+sy-8,w:r.width,h:5}}}}
+ const l=L[L.length-1];if(!l)return null;const r=l.getBoundingClientRect();return {i:ids.length,m:{x:r.left,y:r.bottom+sy+3,w:r.width,h:5}}}
 function startResize(e,hd){const s=sel,n=node(s);if(!n)return;const cv=onCv(s)?n.closest('.cvs'):null,st=stH(s,true),e0=elOf(s),nr=n.getBoundingClientRect();
  const cr=cv?cv.getBoundingClientRect():null,cs=FW.getComputedStyle(n),px0=parseFloat(cs.fontSize)||16;
  const fs0=mv(st,'fs')??(cv?Math.round(px0*1000/cr.width):Math.round(px0)),x0=e.clientX,y0=e.clientY;
@@ -281,9 +297,9 @@ function startResize(e,hd){const s=sel,n=node(s);if(!n)return;const cv=onCv(s)?n
  FD.documentElement.classList.add('eo-drag');try{FD.documentElement.setPointerCapture(e.pointerId)}catch(x){}draw()}
 
 /* ---------- typing straight on the page ---------- */
-function editable(s){if(s.t==='tx'||s.t==='rb'&&s.k)return true;const e=elOf(s);return !!e&&['h','p','btn'].includes(e.k)}
+function editable(s){if(s.t==='tx'||s.t==='vtt'||s.t==='rb'&&s.k)return true;const e=elOf(s);return !!e&&['h','p','btn'].includes(e.k)}
 function startEdit(s,part){if(prev)return;const n=node(s);if(!n)return;part=part==='t2'?'t2':'t';
- const el=s.t==='tx'?n:s.t==='rb'?(n.matches('[data-t]')?n:n.querySelector('[data-t]')):n.querySelector('[data-p="'+part+'"]')||n.querySelector('[data-p="t"]');if(!el)return;
+ const el=s.t==='tx'||s.t==='vtt'?n:s.t==='rb'?(n.matches('[data-t]')?n:n.querySelector('[data-t]')):n.querySelector('[data-p="'+part+'"]')||n.querySelector('[data-p="t"]');if(!el)return;
  ed={s,el,part:el.dataset.p||'t',old:el.textContent};try{el.contentEditable='plaintext-only'}catch(x){}if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
  el.spellcheck=false;el.addEventListener('keydown',edKey);el.addEventListener('paste',edPaste);el.addEventListener('blur',edBlur);el.focus();
  try{const r=FD.createRange();r.selectNodeContents(el);const g=FW.getSelection();g.removeAllRanges();g.addRange(r)}catch(x){}draw()}
@@ -294,7 +310,8 @@ function edBlur(){setTimeout(()=>{if(ed&&FD&&FD.activeElement!==ed.el)finishEdit
 function finishEdit(keep){const x=ed;if(!x)return;ed=null;const el=x.el;el.removeEventListener('keydown',edKey);el.removeEventListener('paste',edPaste);el.removeEventListener('blur',edBlur);el.removeAttribute('contenteditable');
  try{FW.getSelection().removeAllRanges()}catch(e){}
  let t=(el.innerText||el.textContent||'').replace(/ /g,' ');t=x.s.t==='tx'||x.s.t==='rb'||!multi2(x)?t.replace(/\s*\n\s*/g,' ').trim():t.replace(/\n{3,}/g,'\n\n').trim();
- if(keep&&t!==x.old.trim()){if(x.s.t==='tx'||x.s.t==='rb'){const def=FW.ED.txd(x.s.k),o=D.texts[x.s.k]=D.texts[x.s.k]||{};if(!t||t===def)delete o.t;else o.t=t;if(!Object.keys(o).length)delete D.texts[x.s.k]}
+ if(keep&&t!==x.old.trim()&&x.s.t==='vtt'){const b=blk(x.s.b);if(b){if(t)b[x.s.k]=t;else if(['t','s','al'].includes(x.s.k))b[x.s.k]='';else delete b[x.s.k];vtPut(b)}commit()}
+ else if(keep&&t!==x.old.trim()){if(x.s.t==='tx'||x.s.t==='rb'){const def=FW.ED.txd(x.s.k),o=D.texts[x.s.k]=D.texts[x.s.k]||{};if(!t||t===def)delete o.t;else o.t=t;if(!Object.keys(o).length)delete D.texts[x.s.k]}
   else{const e=elOf(x.s);if(e){if(x.part==='t2')e.t2=t;else if(t)e.t=t}}commit()}
  else push();redraw()}
 const multi2=x=>x.s.t!=='tx'&&(elOf(x.s)||{}).k==='p';
@@ -303,16 +320,20 @@ const multi2=x=>x.s.t!=='tx'&&(elOf(x.s)||{}).k==='p';
 function select(s){if(ed)finishEdit(true);sel=s;linkX=false;tbKey='';if(s&&innerWidth>760)inspOpen=true;insp();if(panel==='secs'||panel==='menu')panelR();redraw()}
 function scrollTo(s){setTimeout(()=>{const n=node(s);if(n&&FW){const r=n.getBoundingClientRect();FW.scrollTo({top:Math.max(0,FW.scrollY+r.top-Math.max(0,(FW.innerHeight-r.height)/2)),behavior:'smooth'})}setTimeout(redraw,450)},60)}
 function act(a){const s=sel;if(!s)return;
+ if((a==='delv'||a==='dupv')&&s.t==='vtt'){sel={t:'blk',b:s.b};return act(a.slice(0,3))}if(a==='delv'||a==='dupv')return act(a.slice(0,3));
  if(a==='ed')return startEdit(s);if(a==='set'){inspOpen=true;showInsp();return}if(a==='menu'){openPanel('menu');return}
  if(a==='img')return pickImg(url=>{if(s.t==='pg'){D.pgb[s.k]=url}else{const e=elOf(s);if(e)e.src=url}commit()},s.t==='pg'?1920:1400);
  if(a==='rs'&&s.t==='pg'){delete D.pgb[s.k];commit();return}
  if(a==='par'){select(s.t==='bel'?{t:'ban',b:s.b}:{t:'blk',b:s.b});return}
+ if(a==='rbd'&&s.r){select({t:'rb',r:s.r});inspOpen=true;showInsp();return}
+ if(a==='vtp'&&s.vb){select({t:'blk',b:s.vb});inspOpen=true;showInsp();return}
  if(a==='add'){openPanel('add');return}
  if(a==='hide'){setSt('hide',!mv(stH(s),'hide'));commit();return}
  if(a==='on'){const b=ban(s.b);if(b){b.on=!b.on;commit()}return}
  if(a==='fwd'||a==='bwd'){const st=stH(s,true),z=(mv(st,'z')||0)+(a==='fwd'?1:-1);setSt('z',Math.max(0,Math.min(50,z)));commit();return}
  if(a==='up'||a==='dn'){const d=a==='up'?-1:1;let L,i;
-  if(s.t==='el'){L=listOf(s);i=L.findIndex(e=>e.id===s.e)}else if(s.t==='blk'){L=D.layout.home;i=L.findIndex(b=>b.id===s.b)}else if(s.t==='ban'){L=D.bans;i=L.findIndex(b=>b.id===s.b)}
+  if(s.t==='blk'){if(blkMove(s.b,d)){commit();scrollTo(s)}return}
+  if(s.t==='el'){L=listOf(s);i=L.findIndex(e=>e.id===s.e)}else if(s.t==='ban'){L=D.bans;i=L.findIndex(b=>b.id===s.b)}
   if(!L||i<0||i+d<0||i+d>=L.length)return;[L[i],L[i+d]]=[L[i+d],L[i]];commit();scrollTo(s);return}
  if(a==='dup'){if(s.t==='el'||s.t==='bel'){const L=listOf(s),i=L.findIndex(e=>e.id===s.e),c=clone(L[i]);c.id=uid();
    if(onCv(s)){const st=c.st=c.st||{},d=st[dev]=st[dev]||{};d.x=r1((mv(L[i].st,'x')??8)+3);d.y=r1((mv(L[i].st,'y')??10)+5)}
@@ -321,7 +342,7 @@ function act(a){const s=sel;if(!s)return;
   else if(s.t==='ban'){if(D.bans.length>=BAN_MAX){toast('ბანერები მაქსიმუმ '+BAN_MAX+' შეიძლება');return}const i=D.bans.findIndex(b=>b.id===s.b),c=clone(D.bans[i]);c.id=uid('b');if(c.cv)c.cv.els.forEach(e=>{e.id=uid()});D.bans.splice(i+1,0,c);sel={t:'ban',b:c.id}}
   commit();scrollTo(sel);return}
  if(a==='del'){if(s.t==='el'||s.t==='bel'){const L=listOf(s),i=L.findIndex(e=>e.id===s.e);if(i>=0)L.splice(i,1);sel=s.t==='bel'?{t:'ban',b:s.b}:{t:'blk',b:s.b}}
-  else if(s.t==='blk'){const b=blk(s.b);if(!b||b.k==='sys')return;D.layout.home=D.layout.home.filter(x=>x.id!==s.b);sel=null}
+  else if(s.t==='blk'){const b=blk(s.b);if(!b)return;if(b.k==='sys')b.off=true;else D.layout.home=D.layout.home.filter(x=>x.id!==s.b);sel=null;if(b.k==='sys'){commit();toast('სექცია წაიშალა. დასაბრუნებლად: „დამატება“ → „ჩაშენებული სექციები“ ან Ctrl+Z');return}}
   else if(s.t==='ban'){D.bans=D.bans.filter(x=>x.id!==s.b);sel=null}else return;
   commit();toast('წაიშალა — დასაბრუნებლად დააჭირე „უკან“ (Ctrl+Z)')}}
 
@@ -357,6 +378,7 @@ function secOf(kind){if(kind==='cv')return {id:uid('s'),k:'cv',st:{d:{ar:'8/3',b
   {id:uid(),k:'p',v:'eyebrow',t:'✦ ახალი კოლექცია',st:{}},{id:uid(),k:'h',lvl:2,t:'დიდი სათაური',t2:'გამოკვეთილი სიტყვით',st:{d:{fs:44}}},
   {id:uid(),k:'p',v:'lead',t:'მოკლე აღწერა: რას ნახავს მნახველი ამ სექციაში.',st:{}},{id:uid(),k:'btn',v:'gold',t:'ყიდვა',link:'#cats',st:{}},{id:uid(),k:'btn',v:'ghost',t:'აქციები',link:'#sale',st:{}}]};
  if(kind==='prod')return {id:uid('s'),k:'sec',st:{},els:[{id:uid(),k:'h',lvl:2,t:'რჩეული სათამაშოები',t2:'',st:{}},{id:uid(),k:'prod',by:'pop',cat:'',n:8,st:{}}]};
+ if(kind==='vt')return lyBlkClean({id:uid('v'),k:'vt',lay:1,by:'all',sort:'pop',n:8,t:'ახალი ვიტრინა',s:'',more:'more',st:{}});
  return {id:uid('s'),k:'sec',st:{},els:[{id:uid(),k:'h',lvl:2,t:'ახალი სექცია',t2:'',st:{}},{id:uid(),k:'p',v:'',t:'დაწერე აქ ტექსტი — დააჭირე ორჯერ და შეცვალე.',st:{}}]}}
 function addSec(kind){if(pg!=='#top')goPage('#top');
  if(kind==='ban'){if(D.bans.length>=BAN_MAX){toast('ბანერები მაქსიმუმ '+BAN_MAX+' შეიძლება');return}
@@ -375,16 +397,18 @@ function openPanel(p){panel=p;const L=$('edL');document.querySelectorAll('#edr .
  if(!p){L.hidden=true;L.innerHTML='';return}L.hidden=false;panelR();if(innerWidth<=760){inspOpen=false;showInsp()}}
 function panelR(){const L=$('edL');if(!panel)return;const head=t=>`<div class="ep-h"><h3>${t}</h3><button type="button" class="ep-x" data-x2="pclose" aria-label="დახურვა">${ic('x')}</button></div>`;
  if(panel==='add'){const home=pg==='#top';const T=(a,k,i,n)=>`<button type="button" class="et-t" data-${a}="${k}">${ic(i)}<span>${n}</span></button>`;
-  const tgt=sel&&(sel.t==='ban'||sel.t==='bel')?'არჩეულ ბანერზე':sel&&(sel.t==='el'||sel.t==='blk')&&(blk(sel.b)||{}).k!=='sys'?'არჩეულ სექციაში':'ახალ სექციაში';
+  const tgt=sel&&(sel.t==='ban'||sel.t==='bel')?'არჩეულ ბანერზე':sel&&(sel.t==='el'||sel.t==='blk')&&['sec','cv'].includes((blk(sel.b)||{}).k)?'არჩეულ სექციაში':'ახალ სექციაში';
+  const off=D.layout.home.filter(b=>b.k==='sys'&&b.off);
   L.innerHTML=head('დამატება')+(home?'':`<p class="ep-n">ელემენტები და სექციები ემატება მთავარ გვერდს. ამ გვერდზე შეგიძლია ტექსტების და ზედა სურათის შეცვლა.</p>`)+
   `<h4>ელემენტები <small>→ ${tgt}</small></h4><div class="et-g">${T('add','h','h','სათაური')+T('add','p','p','ტექსტი')+T('add','btn','btn','ღილაკი')+T('add','img','img','სურათი')+T('add','box','box','ფიგურა')+T('add','sp','sp','სივრცე')+T('add','line','line','ხაზი')+T('add','prod','prod','პროდუქტები')}</div>
-  <h4>სექციები</h4><div class="et-g et-g2">${T('sec','blank','sec','ცარიელი სექცია')+T('sec','hero','hero','სათაური და ღილაკები')+T('sec','cv','cv','თავისუფალი სექცია')+T('sec','prod','prod','პროდუქტების სექცია')+T('sec','ban','ban','ბანერი')}</div>
+  <h4>სექციები</h4><div class="et-g et-g2">${T('sec','blank','sec','ცარიელი სექცია')+T('sec','hero','hero','სათაური და ღილაკები')+T('sec','cv','cv','თავისუფალი სექცია')+T('sec','vt','vt','ვიტრინა (პროდუქტები)')+T('sec','ban','ban','ბანერი')}</div>
+  ${off.length?`<h4>ჩაშენებული სექციები</h4><p class="ep-n">ეს სექციები წაშლილია. დააჭირე, რომ დაბრუნდეს.</p><div class="et-g et-g2">${off.map(b=>T('sysr',b.id,'sys',H(LY_SYS[b.id]))).join('')}</div>`:''}
   <p class="ep-n">„თავისუფალ სექციაში“ და ბანერზე ელემენტებს ნებისმიერ ადგილას გადაიტან. ჩვეულებრივ სექციაში ისინი ერთმანეთის ქვეშ ლაგდება, ღილაკები კი გვერდიგვერდ.</p>`;return}
  if(panel==='secs'){if(pg!=='#top'){L.innerHTML=head('სექციები')+'<p class="ep-n">სექციების რიგი იცვლება მთავარ გვერდზე.</p><button type="button" class="ep-b" data-x2="gohome">მთავარ გვერდზე გადასვლა</button>';return}
   L.innerHTML=head('სექციები')+'<p class="ep-n">დააჭირე სექციას მის მოსანიშნად. ისრებით შეცვალე რიგი. თვალის ხატულა მალავს სექციას მხოლოდ ამ ეკრანის ზომაზე ('+DEV[dev][1]+').</p><ol class="esl">'+
-  D.layout.home.map((b,i)=>{const hd=!!mv(b.st,'hide'),on=sel&&sel.t==='blk'&&sel.b===b.id;const sub=b.id==='bans'?`<ul class="esl-s">${D.bans.map((x,j)=>`<li class="${sel&&sel.b===x.id?'on':''}"><button type="button" class="esl-n" data-sban="${x.id}">${ic('ban')}<span>ბანერი ${j+1}${x.on?'':' (გამორთული)'}</span></button><button type="button" class="esl-i" data-bon="${x.id}" title="${x.on?'გამორთვა':'ჩართვა'}">${ic(x.on?'eye':'eyeoff')}</button></li>`).join('')}<li><button type="button" class="esl-n esl-add" data-sec="ban">${ic('plus')}<span>ბანერის დამატება</span></button></li></ul>`:'';
-   return `<li class="${on?'on':''}${hd?' hd':''}"><div class="esl-r"><button type="button" class="esl-n" data-sb="${b.id}">${ic(b.k==='sys'?'sys':b.k==='cv'?'cv':b.v==='hero'?'hero':'sec')}<span>${H(blkName(b))}</span></button>
-   <button type="button" class="esl-i" data-su="${b.id}" ${i?'':'disabled'} aria-label="ზემოთ">${ic('up')}</button><button type="button" class="esl-i" data-sd="${b.id}" ${i<D.layout.home.length-1?'':'disabled'} aria-label="ქვემოთ">${ic('dn')}</button>
+  vis0().map((b,i,V)=>{const hd=!!mv(b.st,'hide'),on=sel&&sel.t==='blk'&&sel.b===b.id;const sub=b.id==='bans'?`<ul class="esl-s">${D.bans.map((x,j)=>`<li class="${sel&&sel.b===x.id?'on':''}"><button type="button" class="esl-n" data-sban="${x.id}">${ic('ban')}<span>ბანერი ${j+1}${x.on?'':' (გამორთული)'}</span></button><button type="button" class="esl-i" data-bon="${x.id}" title="${x.on?'გამორთვა':'ჩართვა'}">${ic(x.on?'eye':'eyeoff')}</button></li>`).join('')}<li><button type="button" class="esl-n esl-add" data-sec="ban">${ic('plus')}<span>ბანერის დამატება</span></button></li></ul>`:'';
+   return `<li class="${on?'on':''}${hd?' hd':''}"><div class="esl-r"><button type="button" class="esl-n" data-sb="${b.id}">${ic(b.k==='sys'?'sys':b.k==='vt'?'vt':b.k==='cv'?'cv':b.v==='hero'?'hero':'sec')}<span>${H(blkName(b))}</span></button>
+   <button type="button" class="esl-i" data-su="${b.id}" ${i?'':'disabled'} aria-label="ზემოთ">${ic('up')}</button><button type="button" class="esl-i" data-sd="${b.id}" ${i<V.length-1?'':'disabled'} aria-label="ქვემოთ">${ic('dn')}</button>
    <button type="button" class="esl-i" data-sh="${b.id}" title="${hd?'გამოჩენა':'დამალვა'} (${DEV[dev][1]})" aria-label="${hd?'გამოჩენა':'დამალვა'}">${ic(hd?'eyeoff':'eye')}</button></div>${sub}</li>`}).join('')+'</ol>'+
   `<button type="button" class="ep-b" data-p2="add">${ic('plus')} სექციის დამატება</button>`;return}
  if(panel==='menu'){L.innerHTML=head('მთავარი მენიუ')+menuHtml();return}
@@ -394,7 +418,7 @@ function menuHtml(){const N=D.layout.nav||(D.layout.nav=[]);
   <div class="enr-b"><button type="button" class="esl-i" data-nu="${n.id}" ${i?'':'disabled'} aria-label="ზემოთ">${ic('up')}</button><button type="button" class="esl-i" data-nd="${n.id}" ${i<N.length-1?'':'disabled'} aria-label="ქვემოთ">${ic('dn')}</button><button type="button" class="esl-i dng" data-nx="${n.id}" aria-label="წაშლა">${ic('del')}</button></div></div>`).join('')+'</div>'+
   (N.length<12?`<button type="button" class="ep-b" data-x2="navadd">${ic('plus')} პუნქტის დამატება</button>`:'')}
 function linkOpts(v,none){const o=[];if(none)o.push(['','— ბმულის გარეშე —']);PAGES.forEach(([h,n])=>o.push([h,n]));
- CATS.forEach(c=>o.push(['#cat/'+c.id,'კატეგორია: '+c.name]));D.layout.home.forEach(b=>o.push(['#s/'+b.id,'სექცია: '+blkName(b)]));
+ CATS.forEach(c=>o.push(['#cat/'+c.id,'კატეგორია: '+c.name]));vis0().forEach(b=>o.push(['#s/'+b.id,'სექცია: '+blkName(b)]));
  const ph=(CONTACT.phone||'').replace(/[^\d+]/g,'');if(ph.length>=3)o.push(['tel:'+ph,'დარეკვა: '+CONTACT.phone]);if(CONTACT.email&&/^[\w.+-]{1,64}@[\w.-]{1,190}$/.test(CONTACT.email))o.push(['mailto:'+CONTACT.email,'ელფოსტა: '+CONTACT.email]);
  const has=!v||o.some(x=>x[0]===v);return o.map(([x,n])=>`<option value="${H(x)}"${x===v?' selected':''}>${H(n)}</option>`).join('')+`<option value="*"${has?'':' selected'}>სხვა ბმული (https://…)</option>`}
 
@@ -414,7 +438,8 @@ const cSel=(f,lab,v,opts)=>`<div class="ef ef-w"><label>${lab}</label><select da
 const cSeg=(f,lab,v,opts)=>`<div class="ef ef-w"><label>${lab}</label><div class="seg">${opts.map(([x,t])=>`<button type="button" data-f="${f}" data-v="${x}" class="${String(v)===String(x)?'on':''}">${t}</button>`).join('')}</div></div>`;
 function cLink(v,lab){const has=!v||linkOpts(v,true).includes('value="'+H(v)+'" selected');
  return `<div class="ef ef-w"><label>${lab||'ბმული — სად გადავიდეს დაჭერისას'}</label><select data-f="link">${linkOpts(v,true)}</select>${!has||linkX?`<input type="url" data-f="linkx" placeholder="https://…" value="${H(has?'':v)}">`:''}</div>`}
-const grp=(t,body,open)=>body?`<details class="eg"${open?' open':''}><summary>${t}</summary><div class="eg-b">${body}</div></details>`:'';
+const GO={};
+const grp=(t,body,open)=>body?`<details class="eg"${(t in GO?GO[t]:open)?' open':''} data-g="${H(t)}"><summary>${t}</summary><div class="eg-b">${body}</div></details>`:'';
 function comp(n,p){try{return n?FW.getComputedStyle(n)[p]:''}catch(e){return ''}}
 function hex(c){const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c||'');return m&&!(m[4]&&+m[4]<.1)?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):''}
 function insp(){const I=$('edI');if(!I)return;const s=sel;showInsp();
@@ -444,10 +469,12 @@ function insp(){const I=$('edI');if(!I)return;const s=sel;showInsp();
   if(k==='prod'){c=cSeg('by','რომელი სათამაშოები',e.by,[['pop','პოპულარული'],['new','ახალი'],['sale','ფასდაკლებით'],['cat','კატეგორიიდან']])+(e.by==='cat'?`<div class="ef ef-w"><label>კატეგორია</label><select data-f="cat"><option value="">აირჩიე…</option>${CATS.map(x=>`<option value="${H(x.id)}"${x.id===e.cat?' selected':''}>${H(x.name)}</option>`).join('')}</select></div>`:'')+
    `<div class="ef ef-w"><label>რამდენი (1–24)</label><input type="number" min="1" max="24" data-f="n" value="${e.n}"></div>`;ly=fNum(st,'mt','დაშორება ზემოდან','px','')+fNum(st,'mb','დაშორება ქვემოდან','px','')}
   I.innerHTML=head(KN[k])+(c?`<div class="ec-c">${c}</div>`:'')+(k==='btn'?grp('დიზაინი',cSeg('v','საიტის სტილი',e.v,Object.keys(LY_ROLE).map(r=>[r,LY_ROLE[r].replace(/ \(.*\)/,'')]))+zUI(e.z||null,e.v,false),1):'')+grp('ტექსტი',t,k!=='btn')+grp(k==='img'?'სურათის სტილი':'ფონი და ჩარჩო',bx,k==='img'||k==='box'||k==='line')+grp(cv?'პოზიცია და ზომა':'განლაგება',ly,k==='sp'||!t&&!bx)+`<div class="ec-c">${hide}</div>`+delBtn();return}
+ const vb=vtOf(s);if(vb){const pk=I.querySelector('.vpk-l'),pkT=pk?pk.scrollTop:0;I.innerHTML=head(KN.vt)+vtInsp(vb,st,bgStyle,hide);const pk2=I.querySelector('.vpk-l');if(pk2)pk2.scrollTop=pkT;return}
+ if(s.t==='rc'){I.innerHTML=head(KN.rc)+`<div class="ec-c">${cdUI(D.layout.ds&&D.layout.ds.card||null,true)}</div>`;return}
  if(s.t==='blk'){const b=blk(s.b);if(!b){I.innerHTML=head('');return}
-  if(b.k==='sys'){I.innerHTML=head(LY_SYS[b.id])+`<p class="ep-n ei-p">ეს სექცია საიტის ჩაშენებული ნაწილია (${H(LY_SYS[b.id])}). მისი შიგთავსი ავტომატურია, მაგრამ შეგიძლია შეცვალო ფონი, დაშორებები, რიგი და დამალო. სათაურებს დააჭირე ორჯერ ტექსტის შესაცვლელად.</p>`+
+  if(b.k==='sys'){I.innerHTML=head(LY_SYS[b.id])+`<p class="ep-n ei-p">ეს სექცია საიტის ჩაშენებული ნაწილია (${H(LY_SYS[b.id])}). მისი შიგთავსი ავტომატურია, მაგრამ შეგიძლია შეცვალო ფონი, დაშორებები, რიგი, დამალო ან წაშალო. სათაურებს დააჭირე ორჯერ ტექსტის შესაცვლელად.</p>`+
    grp('ფონი',bgStyle(1)+fNum(st,'r','კუთხეების მომრგვალება','px',0),1)+grp('დაშორებები',fNum(st,'mt','დაშორება ზემოდან','px','')+fNum(st,'pt','შიდა დაშორება ზემოთ','px','')+fNum(st,'pb','შიდა დაშორება ქვემოთ','px',''),1)+
-   (b.id==='bans'?grp('ბანერების განლაგება',fSeg(st,'cols','სვეტები',[[1,'1'],[2,'2'],[3,'3']])+`<button type="button" class="ep-b" data-sec="ban">${ic('plus')} ბანერის დამატება</button>`,1):'')+`<div class="ec-c">${hide}</div>`;return}
+   (b.id==='bans'?grp('ბანერების განლაგება',fSeg(st,'cols','სვეტები',[[1,'1'],[2,'2'],[3,'3']])+`<button type="button" class="ep-b" data-sec="ban">${ic('plus')} ბანერის დამატება</button>`,1):'')+`<div class="ec-c">${hide}</div><div class="ec-c ec-d"><button type="button" class="ep-b dng" data-a2="del">${ic('del')} სექციის წაშლა</button></div>`;return}
   if(b.k==='cv'){I.innerHTML=head(KN.cv)+grp('ფონი',fSel(st,'ar','პროპორცია (სიგანე/სიმაღლე)',LY_AR.map(x=>[x,x.replace('/',' : ')]))+bgStyle(1)+fNum(st,'r','კუთხეების მომრგვალება','px',24)+fSeg(st,'sh','ჩრდილი',[[0,'არა'],[1,'მსუბუქი'],[2,'საშუალო'],[3,'ძლიერი']]),1)+
    `<div class="ec-c"><button type="button" class="ep-b" data-p2="add">${ic('plus')} ტექსტის, ღილაკის ან სურათის დამატება</button>${hide}</div>`+delBtn();return}
   I.innerHTML=head(b.v==='hero'?KN.hero:KN.sec)+grp('ფონი',fTog(st,'full','ფონი ეკრანის მთელ სიგანეზე')+bgStyle(1)+fNum(st,'r','კუთხეების მომრგვალება','px',0)+fSeg(st,'sh','ჩრდილი',[[0,'არა'],[1,'მსუბუქი'],[2,'საშუალო'],[3,'ძლიერი']]),1)+
@@ -464,7 +491,8 @@ function insp(){const I=$('edI');if(!I)return;const s=sel;showInsp();
    grp('ტექსტი',txtStyle(),1)+grp('ფონი და ჩარჩო',bgStyle()+fNum(st,'px','შიდა დაშორება გვერდებზე','px','')+fNum(st,'py','შიდა დაშორება ზემოთ/ქვემოთ','px','')+frame(),0)+grp('განლაგება',fNum(st,'mt','დაშორება ზემოდან','px','')+fNum(st,'mb','დაშორება ქვემოდან','px','')+fNum(st,'rot','შებრუნება','°',0),0)+`<div class="ec-c">${hide}</div>`;return}
  if(s.t==='nav'){I.innerHTML=head(KN.nav)+`<div class="ec-c">${menuHtml()}</div>`;return}
  if(s.t==='rb'){const o=s.k?D.texts[s.k]||{}:null,v=s.k?(typeof o.t==='string'?o.t:FW&&FW.ED?FW.ED.txd(s.k):''):'';
-  I.innerHTML=head('ღილაკი — '+LY_ROLE[s.r])+(s.k?`<div class="ec-c">${cIn('tt','ტექსტი',v,1000)}</div>`:'')+`<div class="ec-c">${zUI((D.layout.ds&&D.layout.ds.btn||{})[s.r]||null,s.r,true)}</div>`;return}
+  const vb=s.vb?blk(s.vb):null,vv=vb?(typeof vb[s.vk]==='string'&&vb[s.vk]?vb[s.vk]:((FD&&FD.querySelector('.vt[data-vt="'+s.vb+'"] [data-vtp="'+s.vk+'"]')||{}).textContent||'')):'';
+  I.innerHTML=head('ღილაკი — '+LY_ROLE[s.r])+(s.k?`<div class="ec-c">${cIn('tt','ტექსტი',v,1000)}</div>`:'')+(vb?`<div class="ec-c">${cIn('vtx','ტექსტი',vv,60)}<p class="ep-n">ეს ღილაკი ვიტრინის ნაწილია. დიზაინი ცვლის საიტის ყველა ამ ტიპის ღილაკს.</p></div>`:'')+`<div class="ec-c">${zUI((D.layout.ds&&D.layout.ds.btn||{})[s.r]||null,s.r,true)}</div>`;return}
  if(s.t==='pg'){const v=D.pgb[s.k];I.innerHTML=head(PGD[s.k][1]+' — ზედა სურათი')+`<div class="ec-c"><div class="ef ef-w"><div class="ef-im ef-im2">${v?`<img src="${H(v)}" alt="">`:'<span class="ef-ph">საწყისი სურათი</span>'}<button type="button" class="ef-b pri" data-a2="img">სურათის შეცვლა</button></div></div>${v?'<button type="button" class="ep-b" data-a2="rs">საწყისი სურათის დაბრუნება</button>':''}</div>`;return}
  I.innerHTML=head('')}
 const delBtn=()=>`<div class="ec-c ec-d"><button type="button" class="ep-b dng" data-a2="dup">${ic('dup')} დუბლირება</button><button type="button" class="ep-b dng" data-a2="del">${ic('del')} წაშლა</button></div>`;
@@ -500,13 +528,95 @@ function zUI(z,role,forRole){const ds=D.layout.ds||{},cur=z,txt='ღილაკ
 function dsHtml(){const ds=D.layout.ds||{},my=ds.my||[];let css='';Object.keys(LY_ROLE).forEach(r=>{if(ds.btn&&ds.btn[r])css+=lyBtnCss('.zr-'+r+' .b',{...ds.btn[r],s:'s'},r)});setPrev('edzr',css);
  return `<p class="ep-n">აქ იცვლება საიტის საერთო სტილები. ცალკეული ელემენტის დიზაინს შეცვლი მასზე დაჭერით.</p>
  <h4>საიტის ღილაკები</h4><div class="zr">${Object.keys(LY_ROLE).map(r=>`<button type="button" class="zr-i${sel&&sel.t==='rb'&&sel.r===r?' on':''}" data-zrole="${r}"><span class="zt-v zr-${r}"><span class="b b-${r}">ღილაკი</span></span><span class="zr-t"><b>${LY_ROLE[r]}</b><small>${ds.btn&&ds.btn[r]?LY_BTN[ds.btn[r].p-1]:'საწყისი დიზაინი'}</small></span></button>`).join('')}</div>
- <h4>${ic('star')} ჩემი სტილები</h4>${my.length?`<div class="zml">${my.map(m=>`<div class="zml-r"><span>${H(m.n)}<small>ღილაკი · ${LY_BTN[m.z.p-1]}</small></span><button type="button" class="esl-i dng" data-zmd="${m.id}" title="წაშლა" aria-label="წაშლა">${ic('del')}</button></div>`).join('')}</div>`:'<p class="ep-n">ჯერ ცარიელია. მონიშნე ღილაკი, შეცვალე დიზაინი და დააჭირე „შენახვას“ — სტილი აქ გამოჩნდება და სხვა ღილაკებზეც გამოიყენებ.</p>'}
+ <h4>პროდუქტის ბარათები</h4><button type="button" class="zr-i cds${sel&&sel.t==='rc'?' on':''}" data-cdsite="1"><span class="zt-v cdv" style="${lyCdVars(ds.card,true)}"><span class="cdw">${cdPrev(ds.card||null)}</span></span><span class="zr-t"><b>ყველა ბარათი საიტზე</b><small>${ds.card?CD_N[ds.card.p-1]:'საწყისი დიზაინი'}</small></span></button>
+ <h4>${ic('star')} ჩემი სტილები</h4>${my.length?`<div class="zml">${my.map(m=>`<div class="zml-r"><span>${H(m.n)}<small>${m.k==='card'?'ბარათი · '+CD_N[m.z.p-1]:'ღილაკი · '+LY_BTN[m.z.p-1]}</small></span><button type="button" class="esl-i dng" data-zmd="${m.id}" title="წაშლა" aria-label="წაშლა">${ic('del')}</button></div>`).join('')}</div>`:'<p class="ep-n">ჯერ ცარიელია. მონიშნე ღილაკი, შეცვალე დიზაინი და დააჭირე „შენახვას“ — სტილი აქ გამოჩნდება და სხვა ღილაკებზეც გამოიყენებ.</p>'}
  <h4>${ic('code')} საკუთარი CSS <small>გამოცდილი მომხმარებლისთვის</small></h4><p class="ep-n">CSS მოქმედებს მთელ საიტზე, ადმინის გარდა. თუ რამე გაფუჭდა, გახსენი საიტი ასე: <b>…/index.html?safe=1</b> — საკუთარი CSS გაითიშება და აქ გაასწორებ.</p>
  <textarea class="zcss" data-zcss rows="9" spellcheck="false" placeholder=".pc h3 { letter-spacing: .02em }" aria-label="საკუთარი CSS">${H(D.layout.css||'')}</textarea><button type="button" class="ep-b pri" data-zcssok="1">CSS-ის გამოყენება</button>`}
+
+/* ---------- vitrines: settings ---------- */
+let pkQ='';
+/* small pictures of the 10 layouts */
+function vlIco(i){const R=(x,y,w,h,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.4"${o?` opacity="${o}"`:''}/>`,g=(a,b2)=>{let r='';for(let y=0;y<a;y++)for(let x=0;x<b2;x++)r+=R(2+x*(20/b2),3+y*(18/a),20/b2-1.6,18/a-1.6);return r};
+ const S=[g(2,2),R(0,6,5,12,.4)+R(6.5,5,11,14)+R(19,6,5,12,.4)+R(9,20.5,6,1.5,.6),R(2,3,6,5)+R(10,4.5,12,2,.55)+R(2,10,6,5)+R(10,11.5,12,2,.55)+R(2,17,6,5)+R(10,18.5,12,2,.55),
+  R(2,2,6,10)+R(2,13.5,6,8.5,.6)+R(9,2,6,6,.6)+R(9,9.5,6,12.5)+R(16,2,6,12)+R(16,15.5,6,6.5,.6),R(2,3,11,18)+R(14.5,3,7.5,8.2,.6)+R(14.5,12.8,7.5,8.2,.6),
+  R(2,2.5,6,2.5)+R(9.5,2.5,5,2.5,.4)+R(16,2.5,6,2.5,.4)+R(2,7,9.2,6.5)+R(12.8,7,9.2,6.5)+R(2,15.3,9.2,6.5,.6)+R(12.8,15.3,9.2,6.5,.6),R(2,3,6,18,.4)+R(9.5,3,5.6,8.2)+R(16.4,3,5.6,8.2)+R(9.5,12.8,5.6,8.2)+R(16.4,12.8,5.6,8.2),
+  R(-2,7,6,10,.4)+R(5,7,6,10)+R(12,7,6,10)+R(19,7,6,10,.4)+'<path d="M4 20.5h16M17 19l3 1.5-3 1.5" fill="none" stroke="currentColor" stroke-width="1.2"/>',g(3,4),
+  R(2,3,12,18)+R(15.5,3,6.5,5.2,.6)+R(15.5,9.4,6.5,5.2,.6)+R(15.5,15.8,6.5,5.2,.6)+'<circle cx="8" cy="7" r="2.6" fill="#fff"/>'];
+ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+S[i]+'</svg>'}
+function setVt(k,v){const b=vtOf(sel);if(!b)return;
+ if(['lay','n','c','ct','cm','ap','sp'].includes(k))v=v===''||v==null?undefined:+v;if(k==='pmin'||k==='pmax')v=v===''||v==null?undefined:+v;
+ if(v===undefined||v==='')delete b[k];else b[k]=v;
+ if(k==='lay'){delete b.c;delete b.ct;delete b.cm}
+ if(k==='by'){if(v==='pick'&&!b.ids)b.sort='my';else if(b.sort==='my'&&v!=='pick'&&v!=='new')b.sort='pop';if(v==='cat'&&!(b.cats&&b.cats.length)&&CATS[0])b.cats=[CATS[0].id];if(v==='age'&&!b.age)b.age=VT_AGE[0];
+  if(v==='brand'&&!b.brand){const x=P.map(p=>(p.brand||'').trim()).find(Boolean);if(x)b.brand=x}}
+ vtPut(b)}
+function vtInsp(b,st,bgStyle,hide){const L=b.lay,ck=dev==='m'?'cm':dev==='t'?'ct':'c',cmax=dev==='m'?3:dev==='t'?4:6,cdef=VT_COL[L][dev==='m'?2:dev==='t'?1:0];
+ const seg=(k,lab,v,opts)=>`<div class="ef ef-w"><label>${lab}</label><div class="seg">${opts.map(([x,t])=>`<button type="button" data-vf="${k}" data-vv="${x}" class="${String(v)===String(x)?'on':''}">${t}</button>`).join('')}</div></div>`;
+ const tog=(k,lab)=>`<div class="ef ef-t"><label>${lab}</label><div class="ef-in"><label class="tg"><input type="checkbox" data-vff="${k}"${b[k]?' checked':''}><span></span></label></div><span class="ef-rs0"></span></div>`;
+ const inp=(k,lab,v,mx,ph)=>`<div class="ef ef-w"><label>${lab}</label><input type="text" data-vf="${k}" maxlength="${mx}" value="${H(v||'')}" placeholder="${H(ph||'')}"></div>`;
+ let lay=`<div class="zg vlg">${VT_LAY.map((n,i)=>`<button type="button" class="zt${L===i+1?' on':''}" data-vf="lay" data-vv="${i+1}" title="${n}"><span class="zt-v vl-v">${vlIco(i)}</span><small>${n}</small></button>`).join('')}</div>`;
+ if(![8,10].includes(L)){const o=[];for(let c=1;c<=cmax;c++)o.push([c,String(c)]);lay+=seg(ck,(L===2?'ერთ ეკრანზე ჩანს':'სვეტები')+' — '+DEV[dev][1],b[ck]||cdef,o)+`<p class="ep-n">სვეტების რაოდენობა ცალკეა კომპიუტერზე, პლანშეტზე და ტელეფონზე — ზემოთ შეცვალე ეკრანი.</p>`}
+ if(L===2)lay+=seg('ap','ავტომატური გადაფურცვლა',b.ap||0,[[0,'არა'],[3,'3 წამი'],[5,'5 წამი'],[8,'8 წამი']]);
+ if(L===8)lay+=seg('sp','სიჩქარე',b.sp||2,[[1,'ნელა'],[2,'საშუალო'],[3,'სწრაფად']]);
+ if(L===10)lay+=inp('dl','წარწერა',b.dl,40,'დღის შეთავაზება')+`<div class="ef ef-w"><label>შეთავაზების ბოლო დღე</label><input type="date" data-vf="end" value="${H(b.end||'')}"></div><p class="ep-n">თარიღის გარეშე ათვლა ყოველდღე შუაღამემდე მიდის. პირველი სათამაშო დიდად ჩანს, შემდეგი ოთხი — გვერდით.</p>`;
+ let pr=`<div class="ef ef-w"><label>რომელი სათამაშოები</label><select data-vf="by">${Object.keys(VT_BY).map(k=>`<option value="${k}"${b.by===k?' selected':''}>${VT_BY[k]}</option>`).join('')}</select></div>`;
+ if(b.by==='cat')pr+=`<div class="ef ef-w"><label>კატეგორიები (შეიძლება რამდენიმე)</label><div class="vcl">${CATS.map(c=>`<button type="button" class="vc${(b.cats||[]).includes(c.id)?' on':''}" data-vcat="${H(c.id)}">${H(c.name)}</button>`).join('')}</div></div>`;
+ if(b.by==='age')pr+=seg('age','ასაკი',b.age,VT_AGE.map(a=>[a,a+' წელი']));
+ if(b.by==='price')pr+=`<div class="ef ef-w"><label>ფასი (${H(CONTACT.cur)})</label><div class="vpr"><input type="number" min="0" data-vf="pmin" value="${b.pmin??''}" placeholder="დან" aria-label="ფასი დან"><span>—</span><input type="number" min="0" data-vf="pmax" value="${b.pmax??''}" placeholder="მდე" aria-label="ფასი მდე"></div></div>`;
+ if(b.by==='brand'){const br=[...new Set(P.map(p=>(p.brand||'').trim()).filter(Boolean))].sort((a,c)=>a.localeCompare(c));pr+=`<div class="ef ef-w"><label>ბრენდი</label><select data-vf="brand">${br.map(x=>`<option${x===b.brand?' selected':''}>${H(x)}</option>`).join('')}</select></div>`}
+ if(b.by==='pick')pr+=pickUI(b);
+ pr+=`<div class="ef ef-w"><label>${L===10?'რამდენი (1 დიდი და 4-მდე პატარა)':L===2||L===8?'რამდენი':b.more==='pages'?'რამდენი ერთ გვერდზე':'რამდენი ჩანს თავიდან'}</label><input type="number" min="1" max="60" data-vf="n" value="${b.n}"></div>`;
+ pr+=`<div class="ef ef-w"><label>დალაგება</label><select data-vf="sort">${Object.keys(VT_SORT).map(k=>`<option value="${k}"${b.sort===k?' selected':''}>${k==='my'&&b.by==='pick'?'როგორც ავირჩიე':VT_SORT[k]}</option>`).join('')}</select></div>`;
+ const cnt=typeof vtSrc==='function'?vtSrc(b).length:0;pr+=`<p class="ep-n vt-nn">${cnt?'ამ ვიტრინაში ახლა '+cnt+' სათამაშოა.':'ამ არჩევანით სათამაშო არ მოიძებნა.'}</p>`;
+ const tx=inp('t','სათაური',b.t,120,'სათაურის გარეშე')+inp('s','ქვესათაური',b.s,240,'')+tog('cnt','რაოდენობის ჩვენება („24 სათამაშო“)')+inp('al','ბმული სათაურის გვერდით',b.al,40,'მაგ. ყველა სიახლე')+(b.al?`<div class="ef ef-w"><label>სად გადავიდეს</label><select data-vf="ah">${linkOpts(b.ah||'',true)}</select></div>`:'')+'<p class="ep-n">ტექსტები გვერდზეც იცვლება — დააჭირე ორჯერ.</p>';
+ let fl='';
+ if(![2,8,10].includes(L)){
+  fl+=L===7?'<p class="ep-n">კატალოგს ფილტრები გვერდით აქვს: კატეგორია, ასაკი, ფასი და ფასდაკლება.</p>':(L===6?'':tog('fc','კატეგორიების ღილაკები')+(b.fc?tog('fsl','„აქციების“ ღილაკი'):''))+tog('fs','დალაგების არჩევა')+tog('fa','ასაკის არჩევა');
+  fl+=seg('more','სათამაშოების ქვემოთ',b.more,Object.entries(VT_MORE));
+  if(b.more==='more'||b.more==='link')fl+=inp('mt','ღილაკის ტექსტი',b.mt,40,b.more==='more'?'მეტის ნახვა':'ყველას ნახვა');
+  if(b.more==='link')fl+=`<div class="ef ef-w"><label>ღილაკის ბმული</label><select data-vf="ah">${linkOpts(b.ah||'',true)}</select></div>`}
+ const look=bgStyle(1)+fNum(st,'r','კუთხეების მომრგვალება','px',0)+fNum(st,'mt','დაშორება ზემოდან','px','')+fNum(st,'pt','შიდა დაშორება ზემოთ','px','')+fNum(st,'pb','შიდა დაშორება ქვემოთ','px','');
+ return grp('განლაგება',lay,1)+grp('სათამაშოები',pr,1)+grp('სათაური და ბმული',tx,0)+(fl?grp('ფილტრები და ღილაკები',fl,0):'')+grp('ბარათების დიზაინი',cdUI(b.cd||null,false),0)+grp('ფონი და დაშორებები',look,0)+
+  `<div class="ec-c">${hide}</div><div class="ec-c ec-d"><button type="button" class="ep-b dng" data-a2="dupv">${ic('dup')} დუბლირება</button><button type="button" class="ep-b dng" data-a2="delv">${ic('del')} წაშლა</button></div>`}
+/* hand-picked products: the chosen ones (in order) and a searchable list */
+function pickUI(b){const ids=b.ids||[],m=new Map(P.map(p=>[p.id,p])),q=pkQ.trim().toLowerCase();
+ return `<div class="ef ef-w"><label>არჩეული (${ids.length} / 60)</label>${ids.length?`<div class="vpk-s">${ids.map((id,i)=>{const p=m.get(id);return p?`<span class="vpk-c"><img src="${H(p.img)}" alt=""><span>${H(p.name)}</span><button type="button" data-vpu="${H(id)}" ${i?'':'disabled'} aria-label="წინ">${ic('up')}</button><button type="button" data-vpk="${H(id)}" aria-label="ამოღება">${ic('x')}</button></span>`:''}).join('')}</div>`:'<p class="ep-n">ჯერ არცერთი — მონიშნე ქვემოთ.</p>'}</div>
+ <div class="ef ef-w"><label>დაამატე სიიდან</label><input type="search" data-vps value="${H(pkQ)}" placeholder="მოძებნე სახელით, ბრენდით…" aria-label="სათამაშოს ძებნა"><div class="vpk-l">${P.map(p=>{const n=(p.name+' '+(p.brand||'')+' '+catName(p.cat)).toLowerCase();return `<button type="button" class="vpk-i${ids.includes(p.id)?' on':''}" data-vpk="${H(p.id)}" data-n="${H(n)}"${q&&!n.includes(q)?' hidden':''}><img src="${H(p.img)}" alt="" loading="lazy"><span>${H(p.name)}<small>${H(fmt(p.price))}</small></span><i>${ic('on')}</i></button>`}).join('')}</div></div>`}
+/* ---------- product cards: design ---------- */
+const CD_DEF={bg:'#fffdf8',tx:'#211c4f',ac:'#ffc94d',ph:'#f3f0fb'};
+function cdPrev(z){const s=P.find(x=>x.old>x.price&&x.age)||P[0];if(!s)return '';return card(s,-1,z).replace(/<button\b/g,'<span').replace(/<\/button>/g,'</span>').replace(' tabindex="0"','')}
+function cdGet(make){const s=sel;if(!s)return null;
+ if(s.t==='rc'){const ds=D.layout.ds=D.layout.ds||{};if(!ds.card&&make)ds.card={p:1};return ds.card||null}
+ const b=vtOf(s);if(!b)return null;if(!b.cd&&make){const g=D.layout.ds&&D.layout.ds.card;b.cd=g?clone(g):{p:1}}return b.cd||null}
+function cdSet(z){const s=sel;if(s.t==='rc'){(D.layout.ds=D.layout.ds||{}).card=z;return}const b=vtOf(s);if(b)b.cd=z}
+function cdDel(){const s=sel;if(s.t==='rc'){if(D.layout.ds)delete D.layout.ds.card;return}const b=vtOf(s);if(b)delete b.cd}
+function cdCol(z,k,lab){const v=z[k];return `<div class="ef ef-c"><label>${lab}</label><div class="ef-in"><input type="color" value="${v||CD_DEF[k]}" data-cd="${k}" aria-label="${lab}"><span class="ef-cv">${v?v.toUpperCase():'ავტომატური'}</span></div>${v?`<button type="button" class="ef-rs" data-cdr="${k}" title="დაბრუნება" aria-label="დაბრუნება">${ic('reset')}</button>`:'<span class="ef-rs0"></span>'}</div>`}
+function cdSeg(z,k,lab,opts){const v=z[k]==null?'':z[k];return `<div class="ef ef-w"><label>${lab}</label><div class="seg">${opts.map(([x,t])=>`<button type="button" data-cdk="${k}" data-cdv="${x}" class="${String(v)===String(x)?'on':''}">${t}</button>`).join('')}</div></div>`}
+function cdUI(z,forSite){const ds=D.layout.ds||{},cur=z;
+ let h=forSite?'<p class="ep-n">ეს დიზაინი ეხება საიტის ყველა პროდუქტის ბარათს — მთავარ გვერდზე, კატეგორიებში, აქციებში და ძებნაში. ვიტრინა, რომელსაც საკუთარი დიზაინი აქვს, თავისას ინარჩუნებს.</p>':'';
+ h+=`<div class="zl">${forSite?'აირჩიე ბარათის დიზაინი':'ამ ვიტრინის ბარათები'}</div><div class="zg cdg" style="${lyCdVars(cur,true)}"><button type="button" class="zt zt0${!cur?' on':''}" data-cdp="0"><span class="zt-v">${ic(forSite?'reset':'link')}</span><small>${forSite?'საწყისი':'საიტის სტილით'}</small></button>`;
+ for(let p=1;p<=10;p++)h+=`<button type="button" class="zt${cur&&cur.p===p?' on':''}" data-cdp="${p}" title="${CD_N[p-1]}"><span class="zt-v cdv"><span class="cdw">${cdPrev({...(cur||{}),p})}</span></span><small>${CD_N[p-1]}</small></button>`;
+ h+='</div>';
+ if(cur){h+='<div class="zf">'+cdCol(cur,'bg','ბარათის ფონი')+cdCol(cur,'tx','ტექსტის ფერი')+cdCol(cur,'ac','აქცენტი (ფასი, ღილაკი)')+cdCol(cur,'ph','ფოტოს ფონი')+
+  (cur.ph?'':cdSeg(cur,'pm','ფოტოს ფონი ავტომატურად',[['','პასტელი'],['cat','კატეგორიის ფერი'],['none','გამჭვირვალე']]))+
+  cdSeg(cur,'r','კუთხეები',[['','ჩვეული'],[0,'კუთხე'],[8,'ოდნავ'],[16,'მრგვალი'],[32,'ძალიან']])+cdSeg(cur,'sh','ჩრდილი',[['','ჩვეული'],[0,'არა'],[1,'მსუბუქი'],[2,'საშუალო'],[3,'ძლიერი']])+
+  cdSeg(cur,'ar',cur.p===5?'ბარათის ფორმა':'ფოტოს ფორმა',[['','ჩვეული'],['1/1','კვადრატი'],['4/5','მაღალი'],['3/4','უფრო მაღალი'],['4/3','განიერი']])+
+  cdSeg(cur,'hv','მაუსის მიტანისას',[['','ჩვეული'],...Object.entries(CD_HV)])+cdSeg(cur,'at','კალათის ღილაკი',[['','ხატულა'],['tx','ტექსტით'],['full','მთელ სიგანეზე']])+
+  cdSeg(cur,'bs','ნიშნის ფორმა',[['','კაფსულა'],['sq','კვადრატი'],['rib','ლენტი']])+cdSeg(cur,'ta','ტექსტი',[['','მარცხნივ'],['c','შუაში']])+
+  `<div class="ef ef-w"><label>რა ჩანს ბარათზე</label><div class="vcl">${Object.keys(CD_X).map(k=>`<button type="button" class="vc${(cur.x||[]).includes(k)?'':' on'}" data-cdx="${k}" aria-pressed="${!(cur.x||[]).includes(k)}">${CD_X[k]}</button>`).join('')}</div></div></div>`}
+ const my=(ds.my||[]).filter(m=>m.k==='card');
+ h+=`<div class="zm"><div class="zl">${ic('star')} ჩემი სტილები</div>${my.length?`<div class="zm-l">${my.map(m=>`<button type="button" class="zm-c" data-cdm="${m.id}" title="გამოყენება">${H(m.n)}</button>`).join('')}</div>`:'<p class="ep-n">აქ გამოჩნდება შენახული ბარათის სტილები.</p>'}`+
+  (cur?`<div class="zm-s"><input type="text" maxlength="40" placeholder="ახალი სტილის სახელი" data-cdn aria-label="სტილის სახელი"><button type="button" class="ef-b" data-cdsave="1">შენახვა</button></div>`:'')+'</div>';
+ if(!forSite&&cur)h+=`<button type="button" class="ep-b" data-cdall="1">${ic('dup')} ეს დიზაინი საიტის ყველა ბარათს</button>`;
+ return h}
 
 /* inspector + panel events */
 function numOf(t){const v=t.value;return v===''?undefined:+v}
 function inInput(e){const t=e.target;
+ if(t.dataset.cd!=null){if(!LY_HEX.test(t.value))return;const z=cdGet(true);if(!z)return;z[t.dataset.cd]=t.value.toLowerCase();const l=t.parentNode.querySelector('.ef-cv');if(l)l.textContent=z[t.dataset.cd].toUpperCase();
+  const g=$('edI').querySelector('.cdg');if(g)g.setAttribute('style',lyCdVars(z,true));push(true);return}
+ if(t.hasAttribute('data-vps')){pkQ=t.value;const q=pkQ.trim().toLowerCase();t.parentNode.querySelectorAll('.vpk-i').forEach(r=>{r.hidden=!!q&&!r.dataset.n.includes(q)});return}
+ if(t.dataset.vf&&t.type==='text'){const b=vtOf(sel);if(b){b[t.dataset.vf]=t.value;clearTimeout(liveT);liveT=setTimeout(()=>{vtPut(b);push()},200)}return}
  if(t.dataset.z){if(t.type==='checkbox'||!LY_HEX.test(t.value))return;const z=zGet(true);if(!z)return;z[t.dataset.z]=t.value.toLowerCase();const l=t.parentNode.querySelector('.ef-cv');if(l)l.textContent=z[t.dataset.z].toUpperCase();push(true);zPrevCss(z,zRole());return}
  if(t.dataset.k){const k=t.dataset.k;let v;if(LY_SP[k]==='c'){if(!LY_HEX.test(t.value))return;v=t.value.toLowerCase();const l=t.parentNode.querySelector('.ef-cv');if(l)l.textContent=v.toUpperCase()}
   else if(t.type==='checkbox')return;else{v=numOf(t);const o=t.parentNode.querySelector(t.type==='range'?'input[type=number]':'input[type=range]');if(o&&v!=null)o.value=v;t.classList.remove('ef-0')}
@@ -514,12 +624,17 @@ function inInput(e){const t=e.target;
  if(t.dataset.f&&(t.tagName==='TEXTAREA'||t.type==='text')){setF(t.dataset.f,t.value);clearTimeout(liveT);liveT=setTimeout(()=>push(),160);return}
  if(t.dataset.nt){const n=(D.layout.nav||[]).find(x=>x.id===t.dataset.nt);if(n){n.t=t.value.slice(0,40);clearTimeout(liveT);liveT=setTimeout(()=>push(),160)}}}
 function inChange(e){const t=e.target;
+ if(t.dataset.cd!=null){const z=cdGet(true);if(z&&LY_HEX.test(t.value))z[t.dataset.cd]=t.value.toLowerCase();commit();return}
+ if(t.dataset.vff){const b=vtOf(sel);if(b){if(t.checked)b[t.dataset.vff]=true;else delete b[t.dataset.vff];vtPut(b);commit()}return}
+ if(t.dataset.vf){const k=t.dataset.vf;if(k==='ah'&&t.value==='*'){const v=prompt('ბმული (https://…)','https://');if(v&&LY_LINK.test(v.trim()))setVt('ah',v.trim());else{if(v)toast('ბმული უნდა იწყებოდეს https://-ით');insp();return}}
+  else setVt(k,t.type==='text'?t.value:t.value);commit();return}
  if(t.dataset.z){const z=zGet(true);if(!z)return;const k=t.dataset.z;if(t.type==='checkbox'){if(t.checked)z[k]=true;else delete z[k]}else if(LY_HEX.test(t.value))z[k]=t.value.toLowerCase();commit();return}
  if(t.dataset.k){const k=t.dataset.k;if(t.type==='checkbox')setSt(k,t.checked);else if(t.tagName==='SELECT')setSt(k,t.value||undefined);else if(LY_SP[k]==='c'){if(LY_HEX.test(t.value))setSt(k,t.value.toLowerCase())}else setSt(k,numOf(t));commit();return}
  if(t.dataset.f){const f=t.dataset.f;
   if(f==='link'){if(t.value==='*'){linkX=true;insp();const x=$('edI').querySelector('[data-f="linkx"]');if(x)x.focus();return}linkX=false;setF('link',t.value)}
   else if(f==='linkx'){const v=t.value.trim();if(v&&!LY_LINK.test(v)){toast('ბმული უნდა იწყებოდეს https://-ით');return}setF('link',v)}
   else if(f==='on'){const b=ban(sel.b);if(b)b.on=t.checked}
+  else if(f==='vtx'){const b=blk(sel.vb);if(b){const v=t.value.replace(/\s*\n\s*/g,' ').trim();if(v)b[sel.vk]=v;else if(['t','s','al'].includes(sel.vk))b[sel.vk]='';else delete b[sel.vk];vtPut(b)}}
   else if(f==='tt'){const o=D.texts[sel.k]=D.texts[sel.k]||{},def=FW.ED.txd(sel.k),v=t.value.replace(/\s*\n\s*/g,' ').trim();if(!v||v===def)delete o.t;else o.t=v;if(!Object.keys(o).length)delete D.texts[sel.k]}
   else setF(f,t.value);
   commit();return}
@@ -528,6 +643,19 @@ function inChange(e){const t=e.target;
 function setF(f,v){const e=elOf(sel),b=sel.t==='ban'?ban(sel.b):null,o=e||b;if(!o)return;
  if(f==='lvl'||f==='n')v=Math.max(1,Math.min(f==='n'?24:3,Math.round(+v)||1));if(f==='t'&&e&&e.k!=='p')v=String(v).replace(/[\r\n]+/g,' ');o[f]=v}
 function inClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.vf&&d.vv!=null){const v=d.vv,cur=(vtOf(sel)||{})[d.vf];setVt(d.vf,['c','ct','cm'].includes(d.vf)&&String(cur)===String(v)?undefined:v);commit();return}
+ if(d.vcat){const x=vtOf(sel);if(!x)return;const c=x.cats||[];x.cats=c.includes(d.vcat)?c.filter(i=>i!==d.vcat):[...c,d.vcat];vtPut(x);commit();return}
+ if(d.vpk){const x=vtOf(sel);if(!x)return;const c=x.ids||[];if(!c.includes(d.vpk)&&c.length>=60){toast('მაქსიმუმ 60 სათამაშო');return}x.ids=c.includes(d.vpk)?c.filter(i=>i!==d.vpk):[...c,d.vpk];vtPut(x);commit();return}
+ if(d.vpu){const x=vtOf(sel);if(!x||!x.ids)return;const i=x.ids.indexOf(d.vpu);if(i>0){[x.ids[i-1],x.ids[i]]=[x.ids[i],x.ids[i-1]];commit()}return}
+ if(d.cdp!=null){const p=+d.cdp;if(!p)cdDel();else{const z=cdGet(true);if(z)z.p=p}commit();return}
+ if(d.cdk){const z=cdGet(true);if(!z)return;const v=d.cdv;if(v==='')delete z[d.cdk];else z[d.cdk]=['r','sh'].includes(d.cdk)?+v:v;cdSet(lyCd(z));commit();return}
+ if(d.cdr){const z=cdGet(false);if(z){delete z[d.cdr];commit()}return}
+ if(d.cdx){const z=cdGet(true);if(!z)return;const x=z.x||[];z.x=x.includes(d.cdx)?x.filter(k=>k!==d.cdx):[...x,d.cdx];if(!z.x.length)delete z.x;commit();return}
+ if(d.cdm){const m=((D.layout.ds||{}).my||[]).find(x=>x.id===d.cdm);if(!m||!sel)return;cdSet(clone(m.z));commit();toast('სტილი „'+m.n+'“ გამოყენებულია');return}
+ if(d.cdsave){const z=cdGet(false);if(!z)return;const ds=D.layout.ds=D.layout.ds||{},my=ds.my=ds.my||[],inp=$('edI').querySelector('[data-cdn]'),n=((inp&&inp.value)||'').trim()||'ბარათი '+(my.filter(m=>m.k==='card').length+1);
+  if(my.length>=60){toast('მაქსიმუმ 60 სტილი — ზოგი წაშალე „დიზაინის“ პანელში');return}my.push({id:uid('m'),k:'card',n:n.slice(0,40),z:clone(z)});commit();toast('„'+n+'“ შენახულია „ჩემ სტილებში“ ✓');return}
+ if(d.cdall){const x=vtOf(sel);if(!x||!x.cd)return;(D.layout.ds=D.layout.ds||{}).card=clone(x.cd);delete x.cd;commit();toast('საიტის ყველა ბარათი შეიცვალა ✓');return}
+ if(d.cdsite){select({t:'rc'});inspOpen=true;showInsp();if(innerWidth<=760)openPanel('');return}
  if(d.zp!=null){const p=+d.zp;if(!p)zDel();else{const z=zGet(true);if(z)z.p=p}commit();return}
  if(d.zk){const z=zGet(true);if(!z)return;const v=isNaN(+d.zv)?d.zv:+d.zv;if(String(z[d.zk])===String(v))delete z[d.zk];else z[d.zk]=v;commit();return}
  if(d.zr){const z=zGet(false);if(z){delete z[d.zr];commit()}return}
@@ -548,7 +676,8 @@ function inClick(e){const b=e.target.closest('button');if(!b)return;const d=b.da
  if(d.sb){select({t:'blk',b:d.sb});scrollTo(sel);if(innerWidth<=760)openPanel('');return}
  if(d.sban){select({t:'ban',b:d.sban});scrollTo(sel);if(innerWidth<=760)openPanel('');return}
  if(d.bon){const x=ban(d.bon);if(x){x.on=!x.on;commit()}return}
- if(d.su||d.sd){const id=d.su||d.sd,L=D.layout.home,i=L.findIndex(x=>x.id===id),j=i+(d.su?-1:1);if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];commit();scrollTo({t:'blk',b:id});return}
+ if(d.su||d.sd){const id=d.su||d.sd;if(blkMove(id,d.su?-1:1)){commit();scrollTo({t:'blk',b:id})}return}
+ if(d.sysr){const x=blk(d.sysr);if(x){delete x.off;commit();select({t:'blk',b:x.id});scrollTo(sel);if(innerWidth<=760)openPanel('')}return}
  if(d.sh){const x=blk(d.sh);if(x){setSt('hide',!mv(x.st,'hide'),{t:'blk',b:d.sh});commit()}return}
  if(d.nu||d.nd){const N=D.layout.nav,id=d.nu||d.nd,i=N.findIndex(x=>x.id===id),j=i+(d.nu?-1:1);if(i<0||j<0||j>=N.length)return;[N[i],N[j]]=[N[j],N[i]];commit();return}
  if(d.nx){D.layout.nav=D.layout.nav.filter(x=>x.id!==d.nx);commit();return}
