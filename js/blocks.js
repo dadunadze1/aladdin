@@ -78,7 +78,7 @@ function lyBtnCss(S,z,role){const p=z.p||1,{c1,c2,c3}=lyBtnCol(z,role),
 function lyDsClean(s){const o={};if(!s||typeof s!=='object'||Array.isArray(s))return o;
  if(s.btn&&typeof s.btn==='object'&&!Array.isArray(s.btn)){const b={};Object.keys(LY_ROLE).forEach(r=>{const z=lyZb(s.btn[r]);if(z){if(z.p>8)z.p=3;b[r]=z}});if(Object.keys(b).length)o.btn=b}
  const cd=lyCd(s.card);if(cd)o.card=cd;const cz=lyCz(s.cat);if(cz)o.cat=cz;
- if(Array.isArray(s.my)){const seen=new Set(),m=[];s.my.slice(0,60).forEach(x=>{if(!x||typeof x.id!=='string'||!LY_ID.test(x.id)||seen.has(x.id)||!['btn','card','cat','sq'].includes(x.k))return;const z=x.k==='card'?lyCd(x.z):x.k==='cat'?lyCz(x.z):x.k==='sq'?lySz(x.z):lyZb(x.z),n=lyTx(x.n,40).trim();if(z&&n){seen.add(x.id);m.push({id:x.id,k:x.k,n,z})}});if(m.length)o.my=m}
+ if(Array.isArray(s.my)){const seen=new Set(),m=[];s.my.slice(0,60).forEach(x=>{if(!x||typeof x.id!=='string'||!LY_ID.test(x.id)||seen.has(x.id)||!['btn','card','cat','sq','gl'].includes(x.k))return;const z=x.k==='card'?lyCd(x.z):x.k==='cat'?lyCz(x.z):x.k==='sq'?lySz(x.z):x.k==='gl'?lyGz(x.z):lyZb(x.z),n=lyTx(x.n,40).trim();if(z&&n){seen.add(x.id);m.push({id:x.id,k:x.k,n,z})}});if(m.length)o.my=m}
  return o}
 /* ---------- product cards: 10 designs (cd) ----------
    A card design = preset p 1–10 + colours bg (card) · tx (text) · ac (accent: price, cart button) · ph (photo background),
@@ -159,6 +159,24 @@ function lySx(x){const o={};if(!x||typeof x!=='object'||Array.isArray(x))return 
  if(Array.isArray(x.syn)){const sy=[];x.syn.slice(0,60).forEach(q=>{if(!Array.isArray(q))return;const a=lyTx(q[0],40).trim(),b=lyTx(q[1],40).trim();if(a&&b&&!sy.some(r=>r[0].toLowerCase()===a.toLowerCase()))sy.push([a,b])});if(sy.length)o.syn=sy}
  const nf=lyTx(x.nf,120).trim();if(nf)o.nf=nf;if(x.hi===true)o.hi=true;if(['sale','cat','no'].includes(x.hp))o.hp=x.hp;const hn=lyInt(x.hn,3,12);if(hn)o.hn=hn;return o}
 
+/* ---------- galleries: 10 designs (block kind 'gl'), photos and YouTube videos ----------
+   A design = preset p 1–10 + accent ac (play button, dots, ring) · panel colour pb · corners r · gap g · picture shape ar ·
+   hover effect hv · captions cp. An item = a picture src (this site's or uploaded) or a YouTube video id yt, a caption, a link. */
+const GL_N=['ბადე','მოზაიკა','კოლაჟი','კარუსელი','სლაიდშოუ','ფილმის ზოლი','პოლაროიდი','წრეები','ბარათები','კინო'];
+const GL_COL={1:[4,3,2],2:[4,3,2],3:[4,3,2],4:[4,3,1],5:[1,1,1],6:[1,1,1],7:[4,3,2],8:[6,4,3],9:[3,2,2],10:[3,2,1]};
+const GL_R=[0,6,12,20,28],GL_G=[0,6,12,20,28],GL_AR=['1/1','4/5','3/4','4/3','3/2','16/9'],GL_HV=['zoom','lift','dim','no'],GL_CP=['below','over','hover','no'],LY_YT=/^[\w-]{11}$/,GL_MAX=40;
+function lyGz(z){if(!z||typeof z!=='object'||Array.isArray(z))return null;const p=Math.round(+z.p);if(!(p>=1&&p<=10))return null;const o={p};
+ ['ac','pb'].forEach(k=>{if(typeof z[k]==='string'&&LY_HEX.test(z[k]))o[k]=z[k].toLowerCase()});
+ if(GL_R.includes(z.r))o.r=z.r;if(GL_G.includes(z.g))o.g=z.g;if(GL_AR.includes(z.ar))o.ar=z.ar;if(GL_HV.includes(z.hv))o.hv=z.hv;if(GL_CP.includes(z.cp))o.cp=z.cp;return o}
+function lyGlItem(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const y={};
+ if(typeof x.yt==='string'&&LY_YT.test(x.yt))y.yt=x.yt;else if(typeof x.src==='string'&&LY_IMG.test(x.src))y.src=x.src;else return null;
+ const c=lyTx(x.cap,120).trim();if(c)y.cap=c;const l=lyLnk(x.lk);if(l)y.lk=l;return y}
+function lyGlClean(b){const o={id:b.id,k:'gl',st:lyStClean(b.st),gz:lyGz(b.gz)||{p:1}};
+ o.t=lyTx(b.t,120);o.s=lyTx(b.s,240);if(b.hl===true)o.hl=true;
+ o.it=(Array.isArray(b.it)?b.it:[]).slice(0,GL_MAX).map(lyGlItem).filter(Boolean);
+ if(['lk','no'].includes(b.on))o.on=b.on;const n=lyInt(b.n,4,40);if(n)o.n=n;if([3,5,8].includes(b.ap))o.ap=b.ap;
+ const c=lyInt(b.c,1,8),ct=lyInt(b.ct,1,6),cm=lyInt(b.cm,1,4);if(c)o.c=c;if(ct)o.ct=ct;if(cm)o.cm=cm;return o}
+
 /* the admin's own CSS (admin → რედაქტორი → დიზაინი → საკუთარი CSS): no @import, pictures only from this site */
 function lyCssClean(s){if(typeof s!=='string')return '';return s.slice(0,20000).replace(/@import[^;]*;?/gi,'').replace(/url\(\s*(['"]?)(?!(?:img|uploads)\/|data:image\/)[^)]*\)/gi,'none').replace(/<\/?style/gi,'').trim()}
 
@@ -188,7 +206,7 @@ function lyCvClean(c){if(!c||typeof c!=='object')return null;const o={st:lyStCle
  (Array.isArray(c.els)?c.els:[]).slice(0,30).forEach(e=>{const x=lyElClean(e,1);if(x&&!seen.has(x.id)){seen.add(x.id);o.els.push(x)}});return o}
 function lyBlkClean(b){if(!b||typeof b!=='object'||typeof b.id!=='string'||!LY_ID.test(b.id))return null;
  if(b.k==='sys')return LY_SYS[b.id]?{id:b.id,k:'sys',st:lyStClean(b.st),...(b.off===true?{off:true}:{})}:null;
- if(b.k==='vt')return lyVtClean(b);if(b.k==='ct')return lyCtClean(b);if(b.k==='sq')return lySqClean(b);
+ if(b.k==='vt')return lyVtClean(b);if(b.k==='ct')return lyCtClean(b);if(b.k==='sq')return lySqClean(b);if(b.k==='gl')return lyGlClean(b);
  if(b.k==='sec'){const els=[];(Array.isArray(b.els)?b.els:[]).slice(0,60).forEach(e=>{const x=lyElClean(e,0);if(x)els.push(x)});
   return {id:b.id,k:'sec',v:b.v==='hero'?'hero':'',st:lyStClean(b.st),els}}
  if(b.k==='cv'){const c=lyCvClean(b);return {id:b.id,k:'cv',st:c.st,els:c.els}}
@@ -258,7 +276,7 @@ function lyZCss(){const Z=[],ds=LAYOUT&&LAYOUT.ds||{};if(ds.btn)Object.keys(ds.b
 function lyCss(){const out=[[],[],[],[[],[],[]]];
  const E=els=>els.forEach(e=>lyComp(e.st||{},'[data-e="'+e.id+'"]','e',e.k,out)),C=els=>els.forEach(e=>lyComp(e.st||{},'[data-e="'+e.id+'"]','c',e.k,out));
  if(LAYOUT)LAYOUT.home.forEach(b=>{const s='.lyb[data-b="'+b.id+'"]';
-  if(b.k==='sys'||b.k==='vt'||b.k==='ct'||b.k==='sq')lyComp(b.st||{},s,'s','',out);
+  if(b.k==='sys'||b.k==='vt'||b.k==='ct'||b.k==='sq'||b.k==='gl')lyComp(b.st||{},s,'s','',out);
   else if(b.k==='sec'){lyComp(b.st||{},s,'b','',out);E(b.els)}
   else if(b.k==='cv'){lyComp(b.st||{},s+' .cvs','v','',out,s);C(b.els)}});
  (typeof BAN!=='undefined'?BAN:[]).forEach(b=>{if(b.cv){lyComp(b.cv.st||{},'[data-bn="'+b.id+'"] .cvs','v','',out,'[data-bn="'+b.id+'"]');C(b.cv.els)}});
@@ -306,6 +324,8 @@ function lyBlockHtml(b){
   return '<div class="lyb lys wrap ktw" data-b="'+b.id+'"><section class="sec rv in kt" data-kt="'+b.id+'"'+(v?' style="'+v+'"':'')+' aria-label="'+lyE(b.t||'კატეგორიები')+'"></section></div>'}
  /* search: the frame only; js/search.js fills it */
  if(b.k==='sq')return '<div class="lyb lys wrap sqw" data-b="'+b.id+'"><section class="sec rv in sq" data-sq="'+b.id+'" aria-label="'+lyE(b.t||'ძებნა')+'"></section></div>';
+ /* a gallery: the frame only; js/gallery.js fills it */
+ if(b.k==='gl')return '<div class="lyb lys wrap glw" data-b="'+b.id+'"><section class="sec rv in gl" data-gl="'+b.id+'" aria-label="'+lyE(b.t||'გალერეა')+'"></section></div>';
  return ''}
 
 /* ---------- page ---------- */

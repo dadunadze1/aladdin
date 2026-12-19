@@ -511,7 +511,7 @@ function renderBans(){const s=$('bans'),g=$('bansG');if(!s||!g)return;const L=BA
 /* product blocks added in the editor */
 function lyProd(){document.querySelectorAll('.ue-prod').forEach(g=>{const by=g.dataset.by,n=+g.dataset.n||8;let L=P.slice();
  if(by==='sale')L=L.filter(p=>p.old>p.price).sort((a,b)=>disc(b)-disc(a));else if(by==='cat')L=L.filter(p=>inCat(p,g.dataset.cat));else if(by==='pop')L=sortL(L,'pop');else L=L.filter(p=>p.pop);
- g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'});if(typeof vtRender==='function')vtRender();if(typeof ktRender==='function')ktRender();if(typeof sqRender==='function')sqRender()}
+ g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'});if(typeof vtRender==='function')vtRender();if(typeof ktRender==='function')ktRender();if(typeof sqRender==='function')sqRender();if(typeof glRender==='function')glRender()}
 function navOn(){const v=lastView==='cat'?'cats':lastView;document.querySelectorAll('.nav a,.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
 /* every product list again (after the card design changed) */
 function cardsAll(){renderNew();renderGrid();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgSale').hidden)renderSale();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCat').hidden&&curCat)renderCatPage(curCat);if($('hq').value.trim())hsRun()}
