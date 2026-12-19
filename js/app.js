@@ -124,10 +124,11 @@ let tT;function toast(t){const e=$('toast');e.querySelector('span').textContent=
 /* ---------- cards ---------- */
 /* cd = card design (admin → რედაქტორი): a vitrine's own, else the site's (LAYOUT.ds.card), else the original look */
 const CDG=()=>LAYOUT&&LAYOUT.ds&&LAYOUT.ds.card||null;
+const BDG=()=>LAYOUT&&LAYOUT.ds&&LAYOUT.ds.bd||{};
 /* a product without a picture gets a soft gift box instead of a broken image */
 const NOIMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="none" stroke="#c4bdf0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><rect x="52" y="90" width="96" height="62" rx="10"/><rect x="44" y="70" width="112" height="22" rx="8"/><path d="M100 70v82M100 70c-10-22-38-22-34-4 3 10 34 4 34 4zM100 70c10-22 38-22 34-4-3 10-34 4-34 4z"/></g></svg>'),pim=p=>p&&p.img?p.img:NOIMG;
 function card(p,i=-1,cd=CDG()){const d=disc(p),c=CATS.find(x=>x.id===p.cat),[cb,cf]=c?cpal(c):CPAL[0];return `<article class="pc${i>=0?' ani':''}${lyCdCls(cd)}" data-p="${p.id}" style="--tint:${tintOf(ix(p))};--cb:${cb};--cf:${cf}" tabindex="0" aria-label="${esc(p.name)}">
- ${d?`<span class="tag sale">-${d}%</span>`:(p.pop&&ix(p)%3===0?'<span class="tag">ჰიტი</span>':'')}
+ ${d?`<span class="tag sale">-${d}%</span>`:(p.pop&&ix(p)%3===0&&!BDG().nh?'<span class="tag">'+esc(BDG().hit||'ჰიტი')+'</span>':'')}
  <button class="fav ${fav[p.id]?'on':''}" data-fav="${p.id}" aria-label="რჩეულებში დამატება">${I.heart}</button>
  <div class="pi"><img src="${esc(pim(p))}" alt="" loading="lazy"></div>
  <div class="pb"><span class="meta">${p.age?`<b class="m-a">${esc(p.age)} წ.</b>`:''}<span class="m-c">${esc(catName(p.cat))}</span></span><h3>${esc(p.name)}</h3>

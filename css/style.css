@@ -2154,3 +2154,26 @@ div.gl-i{cursor:default}
  .glb-p{left:calc(50% - 62px)}.glb-nx{right:calc(50% - 62px)}
  .glb-v{width:100%}
 }
+
+/* ---------- dividers (block 'dv', made in js/blocks.js lyDvHtml): 10 designs ---------- */
+.dvw{padding-top:14px;padding-bottom:14px}
+.dv{display:flex;align-items:center;justify-content:center;gap:14px;width:var(--dvw,60%);max-width:100%;margin:0 auto}
+.dv-l{display:block;flex:1 1 0;min-width:0;height:var(--dvt);background:var(--dvc);border-radius:9px}
+.dv2 .dv-l{height:0;background:none;border-top:var(--dvt) dashed var(--dvc);border-radius:0}
+.dv3{gap:calc(10px + var(--dvt)*2)}
+.dv3 i{display:block;flex:none;width:calc(6px + var(--dvt)*2);height:calc(6px + var(--dvt)*2);border-radius:50%;background:var(--dvc)}
+.dv3 i:nth-child(2){background:var(--dvc2)}
+.dv7 .dv-l{background:linear-gradient(90deg,transparent,var(--dvc) 22%,var(--dvc2) 78%,transparent)}
+.dv8 .dv-l{height:calc(var(--dvt)*2 + 4px);background:none;border-top:var(--dvt) solid var(--dvc);border-bottom:var(--dvt) solid var(--dvc);border-radius:0}
+.dv6 svg,.dv9 svg{display:block;flex:none;width:calc(20px + var(--dvt)*3);height:auto;fill:var(--dvc2)}
+.dv9 svg{width:calc(56px + var(--dvt)*6)}
+.dv4,.dv5,.dv10{position:relative;height:var(--dvh)}
+.dv4,.dv10{width:100%}
+.dv4 i,.dv5 i,.dv10 i{position:absolute;inset:0;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:auto 100%;mask-size:auto 100%;-webkit-mask-position:50% 50%;mask-position:50% 50%}
+.dv4 i:first-child{background:var(--dvc2);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40'%3E%3Cpath d='M0 22Q40 38 80 22T160 22V30Q120 14 80 30T0 30Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40'%3E%3Cpath d='M0 22Q40 38 80 22T160 22V30Q120 14 80 30T0 30Z'/%3E%3C/svg%3E")}
+.dv4 i:last-child{background:var(--dvc);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40'%3E%3Cpath d='M0 18Q40 2 80 18T160 18V28Q120 44 80 28T0 28Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40'%3E%3Cpath d='M0 18Q40 2 80 18T160 18V28Q120 44 80 28T0 28Z'/%3E%3C/svg%3E")}
+.dv5 i{background:var(--dvc);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M0 9l6-6 6 6 6-6 6 6' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M0 9l6-6 6 6 6-6 6 6' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.dv10 i:first-child{background:var(--dvc2);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Ccircle cx='70' cy='17' r='8'/%3E%3Ccircle cx='82' cy='13' r='10'/%3E%3Ccircle cx='94' cy='18' r='7'/%3E%3Crect x='70' y='15' width='24' height='10' rx='5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Ccircle cx='70' cy='17' r='8'/%3E%3Ccircle cx='82' cy='13' r='10'/%3E%3Ccircle cx='94' cy='18' r='7'/%3E%3Crect x='70' y='15' width='24' height='10' rx='5'/%3E%3C/svg%3E")}
+.dv10 i:last-child{background:var(--dvc);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Ccircle cx='24' cy='27' r='9'/%3E%3Ccircle cx='40' cy='20' r='13'/%3E%3Ccircle cx='57' cy='27' r='9'/%3E%3Crect x='24' y='26' width='33' height='10' rx='5'/%3E%3Ccircle cx='89' cy='31' r='5'/%3E%3Ccircle cx='98' cy='27' r='7'/%3E%3Ccircle cx='107' cy='31' r='5'/%3E%3Crect x='89' y='30' width='18' height='6' rx='3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Ccircle cx='24' cy='27' r='9'/%3E%3Ccircle cx='40' cy='20' r='13'/%3E%3Ccircle cx='57' cy='27' r='9'/%3E%3Crect x='24' y='26' width='33' height='10' rx='5'/%3E%3Ccircle cx='89' cy='31' r='5'/%3E%3Ccircle cx='98' cy='27' r='7'/%3E%3Ccircle cx='107' cy='31' r='5'/%3E%3Crect x='89' y='30' width='18' height='6' rx='3'/%3E%3C/svg%3E")}
+.dv-fl{transform:scaleY(-1)}
+@media(max-width:640px){.dv:not(.dv4):not(.dv10){width:min(100%,calc(var(--dvw) + 20%))}}

@@ -319,3 +319,18 @@ html.edm .ue-prod:empty{min-height:120px}
 .glp-i.on{border-color:var(--ac)}
 .glp-i.on::after{content:'✓';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:var(--ac);color:#fff;font-size:11px;display:grid;place-items:center}
 .glp-i[hidden]{display:none}
+
+/* ---------- headings · badges · menu · footer · dividers: design tiles ---------- */
+.zt-v.hdt{place-items:center stretch;padding:0 8px;background:#fbfaff}
+.hds{display:flex;flex-wrap:wrap;min-width:0}
+.hds>span{display:block;min-width:0}
+.hds b{display:block;margin:0;font:700 12.5px/1.2 var(--display);color:#1c1557;white-space:nowrap}
+.hds small{display:block;margin-top:3px;font-size:8.5px;line-height:1.2;color:#5f5a82;white-space:nowrap}
+.zt-v.bdt{background:#fbfaff}
+.bdc{position:relative;display:block;width:76px;height:50px;border-radius:9px;background:linear-gradient(135deg,#f3eeff,#e7f0ff);overflow:hidden;font-size:8.5px}
+.bdc .tag{font-size:8.5px}
+.zt-v.dvt{place-items:center stretch;padding:0 6px;background:#fff}
+.zt-v.dvt .dv{--dvh:22px}
+.zr-i .zt-v.hdt,.zr-i .zt-v.bdt{width:104px}
+.zt-v.zsi{padding:0 5px;background:#fbfaff}
+.zt-v.zsi svg{width:100%;height:auto;max-height:46px}
