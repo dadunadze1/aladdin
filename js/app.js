@@ -239,16 +239,24 @@ const nrm=s=>String(s??'').toLowerCase().replace(/[„“"'«»().,!?:;\/–—]
 const TL=[['sh','შ'],['ch','ჩ'],['ts','ც'],['dz','ძ'],['kh','ხ'],['gh','ღ'],['zh','ჟ'],['th','თ'],['ph','ფ'],['a','ა'],['b','ბ'],['g','გ'],['d','დ'],['e','ე'],['v','ვ'],['z','ზ'],['t','თ'],['i','ი'],['k','კ'],['l','ლ'],['m','მ'],['n','ნ'],['o','ო'],['p','პ'],['r','რ'],['s','ს'],['u','უ'],['f','ფ'],['q','ქ'],['y','ყ'],['c','ც'],['j','ჯ'],['h','ჰ'],['x','ხ'],['w','წ']];
 const tl=w=>{let o='',i=0;while(i<w.length){const m=TL.find(([a])=>w.startsWith(a,i));if(m){o+=m[1];i+=m[0].length}else o+=w[i++]}return o};
 const SYN={'პაზლ':'თავსატეხ','ლეგ':'კონსტრუქტორ','ლეგო':'კონსტრუქტორ','მიშკ':'დათუნ','ტედ':'დათუნ','ბარბ':'თოჯინ','ვერტოლიოტ':'ვერტმფრენ','puzzle':'თავსატეხ','lego':'კონსტრუქტორ','doll':'თოჯინ','car':'მანქან','bear':'დათუნ','ball':'ბურთ','train':'მატარებ','robot':'რობოტ'};
-function findP(q){const cq=codeKey(q),ex=cq&&P.find(p=>codeKey(p.code)===cq),R=findT(q);return ex?[ex,...R.filter(p=>p!==ex)]:R}
-function findT(q){const T=nrm(q).split(' ').filter(w=>w.length>1||/\d/.test(w)).map(w=>{const g=/[a-z]/.test(w)?tl(w):w,st=stem(g),v=new Set([w,lz(st)]),y=SYN[w]||SYN[g]||SYN[st];if(y)v.add(lz(y));return[...v]});
+/* the admin's search settings (რედაქტორი → ძებნის სისტემა): where to look (n name · c category · b brand · d description · k code) and own synonyms */
+const sxOf=()=>(typeof LAYOUT==='object'&&LAYOUT&&LAYOUT.sx)||{},sxIn=k=>{const i=sxOf().in;return !i||i.includes(k)};
+function sxSyn(){const M={};(sxOf().syn||[]).forEach(([a,b])=>{const k=nrm(a),w=lz(nrm(b)).split(' ');if(!k||!w[0])return;w[w.length-1]=stem(w[w.length-1]);const v=w.join(' ');
+ [k,stem(k),lz(stem(k))].forEach(x=>{(M[x]=M[x]||[]).includes(v)||M[x].push(v)})});return M}
+function findP(q){const cq=sxIn('k')&&codeKey(q),ex=cq&&P.find(p=>codeKey(p.code)===cq),R=findT(q);return ex?[ex,...R.filter(p=>p!==ex)]:R}
+function findT(q){const SX=sxSyn(),iN=sxIn('n'),iC=sxIn('c'),iB=sxIn('b'),iD=sxIn('d'),iK=sxIn('k');
+ const T=nrm(q).split(' ').filter(w=>w.length>1||/\d/.test(w)).map(w=>{const g=/[a-z]/.test(w)?tl(w):w,st=stem(g),v=new Set([w,lz(st)]),y=SYN[w]||SYN[g]||SYN[st];if(y)v.add(lz(y));(SX[w]||SX[g]||SX[st]||SX[lz(st)]||[]).forEach(x=>v.add(x));return[...v]});
  if(!T.length)return[];const R=[];
  P.forEach((p,o)=>{const n=' '+lz(nrm(p.name)),c=lz(nrm(catPath(catOf(p.cat)))),b=nrm(p.brand),d=lz(nrm(String(p.desc||'').split('.')[0]));let sc=0;
-  for(const V of T){let best=0;for(const v of V){const h=(n.includes(v)?4+(n.includes(' '+v)?1:0):0)+(c.includes(v)?2:0)+(b.includes(v)?2:0)+(p.age===v?2:0)+(p.code===v?10:0)+(d.includes(v)?1:0);if(h>best)best=h}if(!best)return;sc+=best}
+  for(const V of T){let best=0;for(const v of V){const h=(iN&&n.includes(v)?4+(n.includes(' '+v)?1:0):0)+(iC&&c.includes(v)?2:0)+(iB&&b.includes(v)?2:0)+(p.age===v?2:0)+(iK&&p.code===v?10:0)+(iD&&d.includes(v)?1:0);if(h>best)best=h}if(!best)return;sc+=best}
   R.push([sc+(p.pop?.5:0),o,p])});
  return R.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
 
-$('q').oninput=()=>{const q=$('q').value.trim();const L=q?findP(q).slice(0,8):P.filter(p=>p.pop).slice(0,5);
- $('srchR').innerHTML=(q?'':'<div style="padding:8px 10px;font-size:12.5px;color:var(--mut);font-weight:600">პოპულარული</div>')+(L.map(p=>`<button class="sr-it" data-open="${p.id}"><span class="im" style="--tint:${tintOf(ix(p))}"><img src="${esc(pim(p))}" alt=""></span><span>${esc(p.name)}</span><b>${fmt(p.price)}</b></button>`).join('')||'<div class="empty" style="padding:30px 0">ვერაფერი მოიძებნა</div>')};
+/* the header search window: what shows before typing (sx.hp: popular · sale · categories · nothing) and how many results (sx.hn) */
+$('q').oninput=()=>{const q=$('q').value.trim(),sx=sxOf(),hp=sx.hp||'pop',it=p=>`<button class="sr-it" data-open="${p.id}"><span class="im" style="--tint:${tintOf(ix(p))}"><img src="${esc(pim(p))}" alt=""></span><span>${esc(p.name)}</span><b>${fmt(p.price)}</b></button>`,hd=t=>`<div class="sr-hd">${t}</div>`;
+ if(!q){$('srchR').innerHTML=hp==='no'?'':hp==='cat'?hd('კატეგორიები')+`<div class="sr-cs">${catTop().map(c=>`<a class="chip" href="#cat/${esc(c.id)}" data-close>${esc(c.name)}</a>`).join('')}</div>`
+  :hd(hp==='sale'?'ფასდაკლებები':'პოპულარული')+(hp==='sale'?sortL(P.filter(p=>p.old>p.price),'ds'):P.filter(p=>p.pop)).slice(0,5).map(it).join('');return}
+ const L=findP(q).slice(0,sx.hn||8);$('srchR').innerHTML=L.map(it).join('')||`<div class="empty" style="padding:30px 0">${esc(sx.nf||'ვერაფერი მოიძებნა')}</div>`};
 
 /* ---------- home search ---------- */
 let hsN=8,hsF=0,hsT;
@@ -503,7 +511,7 @@ function renderBans(){const s=$('bans'),g=$('bansG');if(!s||!g)return;const L=BA
 /* product blocks added in the editor */
 function lyProd(){document.querySelectorAll('.ue-prod').forEach(g=>{const by=g.dataset.by,n=+g.dataset.n||8;let L=P.slice();
  if(by==='sale')L=L.filter(p=>p.old>p.price).sort((a,b)=>disc(b)-disc(a));else if(by==='cat')L=L.filter(p=>inCat(p,g.dataset.cat));else if(by==='pop')L=sortL(L,'pop');else L=L.filter(p=>p.pop);
- g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'});if(typeof vtRender==='function')vtRender();if(typeof ktRender==='function')ktRender()}
+ g.innerHTML=L.slice(0,n).map(p=>card(p)).join('')||'<p class="empty">ამ ბლოკში ჯერ სათამაშო არ არის</p>'});if(typeof vtRender==='function')vtRender();if(typeof ktRender==='function')ktRender();if(typeof sqRender==='function')sqRender()}
 function navOn(){const v=lastView==='cat'?'cats':lastView;document.querySelectorAll('.nav a,.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
 /* every product list again (after the card design changed) */
 function cardsAll(){renderNew();renderGrid();if(!$('pgCats').hidden)renderCatsPage();if(!$('pgSale').hidden)renderSale();if(!$('pgNew').hidden)renderNewPage();if(!$('pgCat').hidden&&curCat)renderCatPage(curCat);if($('hq').value.trim())hsRun()}
